@@ -1,6 +1,39 @@
 import { Title, Markdown, Primary, Controls, Stories, useOf } from '@storybook/addon-docs/blocks';
 import { createElement, Fragment } from 'react';
+import miruMark from '../../.storybook/miru-mark.svg';
 import { componentSummary } from './component-documentation';
+import documentationLinks from './documentation-links.json';
+
+/** Keep the title plain and place the documentation badge beside it. */
+function DocumentationTitle() {
+    const { preparedMeta } = useOf('meta', ['meta']);
+    const href = (documentationLinks as Record<string, string>)[preparedMeta.title];
+    return createElement(
+        'div',
+        { className: 'miru-doc-heading' },
+        createElement(Title),
+        href &&
+            createElement(
+                'a',
+                {
+                    href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'miru-doc-badge',
+                    title: 'View on miru.at',
+                    'aria-label': 'View documentation on miru.at',
+                },
+                createElement('img', {
+                    src: miruMark,
+                    alt: '',
+                    width: 16,
+                    height: 16,
+                    className: 'miru-doc-badge-mark',
+                }),
+                'Documentation ↗',
+            ),
+    );
+}
 
 /** Keep Storybook focused on a short introduction; full guides live in VitePress. */
 function ComponentIntro() {
@@ -16,7 +49,7 @@ export function ComponentDocs({ showControls = true }: { showControls?: boolean 
     return createElement(
         Fragment,
         null,
-        createElement(Title),
+        createElement(DocumentationTitle),
         createElement(ComponentIntro),
         createElement(Primary),
         showControls && createElement('h2', null, 'Playground controls'),
