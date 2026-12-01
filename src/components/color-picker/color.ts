@@ -12,8 +12,30 @@ export function readColor(value: unknown): Color | undefined {
         return;
     }
     try {
+        const source = value.trim();
+        const functional = source.match(/^(rgb|hsl|hs[bv])a?\((.*)\)$/i);
+        if (!source.startsWith('#')) {
+            if (!functional) {
+                return;
+            }
+            const channels = functional[2]!
+                .split(',')
+                .map((channel) => Number(channel.trim().replace(/%$/, '')));
+            const limits =
+                functional[1]!.toLowerCase() === 'rgb' ? [255, 255, 255, 1] : [360, 100, 100, 1];
+            if (
+                channels.length < 3 ||
+                channels.length > 4 ||
+                !channels.every(
+                    (channel, index) =>
+                        Number.isFinite(channel) && channel >= 0 && channel <= limits[index]!,
+                )
+            ) {
+                return;
+            }
+        }
         // Reka calls this space HSB; accept our public HSV spelling on input too.
-        const color = parseColor(value.trim().replace(/^hsv(a?)\(/i, 'hsb$1('));
+        const color = parseColor(source.replace(/^hsv(a?)\(/i, 'hsb$1('));
         const values =
             color.space === 'rgb'
                 ? [color.r, color.g, color.b]

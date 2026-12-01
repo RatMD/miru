@@ -3,20 +3,31 @@ import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { renderToString } from '@vue/server-renderer';
 import { createServer } from 'vite';
-import { afterAll, test } from 'vitest';
+import { afterEach, beforeEach, test } from 'vitest';
 import { createSSRApp, h, nextTick, ref } from 'vue';
 
-const server = await createServer({
-    configFile: false,
-    plugins: [vue()],
-    root: fileURLToPath(new URL('..', import.meta.url)),
-    server: { middlewareMode: true, hmr: false },
-    appType: 'custom',
+let server;
+let messages;
+let loadLocale;
+let createMiruI18n;
+let translateI18n;
+let useI18n;
+
+beforeEach(async () => {
+    server = await createServer({
+        configFile: false,
+        plugins: [vue()],
+        root: fileURLToPath(new URL('..', import.meta.url)),
+        server: { middlewareMode: true, hmr: false },
+        appType: 'custom',
+    });
+    ({ messages, loadLocale } = await server.ssrLoadModule('/src/locales/index.ts'));
+    ({ createMiruI18n, translateI18n } = await server.ssrLoadModule('/src/plugins/i18n.ts'));
+    ({ useI18n } = await server.ssrLoadModule('/src/composables/useI18n.ts'));
 });
-afterAll(() => server.close());
-const { messages, loadLocale } = await server.ssrLoadModule('/src/locales/index.ts');
-const { createMiruI18n, translateI18n } = await server.ssrLoadModule('/src/plugins/i18n.ts');
-const { useI18n } = await server.ssrLoadModule('/src/composables/useI18n.ts');
+afterEach(async () => {
+    await server?.close();
+});
 
 test('English is immediately available without loading German', async () => {
     assert.deepEqual(Object.keys(messages), ['en']);
@@ -56,7 +67,7 @@ test('reactive locale changes preserve regional overrides and synchronize readin
 });
 
 test('server rendering waits for a local language override without changing another app', async () => {
-    delete messages.de;
+    assert.deepEqual(Object.keys(messages), ['en']);
     /**
      * Create an isolated application with a component-local language override.
      * @param locale

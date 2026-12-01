@@ -79,6 +79,11 @@ test(
 import {createApp,h,ref} from 'vue';
 import {Button} from '/src/components/button/index.ts';
 import {Badge} from '/src/components/badge/index.ts';
+import {ButtonAction} from '/src/components/button-action/index.ts';
+import {ButtonShadow} from '/src/components/button-shadow/index.ts';
+import {Avatar} from '/src/components/avatar/index.ts';
+import {Progress} from '/src/components/progress/index.ts';
+import {Alert} from '/src/components/alert/index.ts';
 import {Tabs} from '/src/components/tabs/index.ts';
 import {InputDateTime} from '/src/components/input-date-time/index.ts';
 import {InputPhone} from '/src/components/input-phone/index.ts';
@@ -89,6 +94,7 @@ import {useForm} from '/src/composables/useForm.ts';
 import FormFieldRenderer from '/src/components/form/FormFieldRenderer.vue';
 import {z} from 'zod';
 const roles=['primary','secondary','accent','info','success','warning','danger'];
+const probes=[['button',Button,{}],['badge',Badge,{appearance:'solid'}],['action',ButtonAction,{muted:false,title:'Theme action'}],['shadow',ButtonShadow,{title:'Theme shadow'}],['avatar',Avatar,{}],['progress',Progress,{modelValue:50}],['alert',Alert,{showIcon:false}]];
 createApp({setup(){const bp=useBreakpoint({min:'md'}); const checked=ref(true); const {form}=useForm({schema:z.object({generatedDate:z.string().nullable()}),initialValues:{generatedDate:null},submit:'/unused'}); window.contractForm=form; return()=>h('main',[
 h('output',{id:'breakpoint'},String(bp.matches.value)),
 h(Tabs,{tabs:[{value:'first',label:'First'},{value:'second',label:'Second'}],collapsible:false},{first:()=>h('p','First content'),second:()=>h('p','Second content')}),
@@ -98,6 +104,7 @@ h(InputPhone,{countries:[{value:'AT',label:'Austria',callingCode:'+43'}],country
 h(Checkbox,{name:'approved',modelValue:checked.value,readonly:true,'onUpdate:modelValue':v=>checked.value=v,label:'Approved'}),
 h(AutoComplete,{id:'city',name:'city',options:[],class:'city-field',wrapperClass:'city-wrapper','aria-describedby':'city-help','aria-label':'City'}),
 h('p',{id:'city-help'},'Choose a city')]),
+...probes.flatMap(([name,component,props])=>['primary','accent'].map(role=>h(component,{...props,[name==='avatar'?'tone':'variant']:role,'data-accent-probe':name+'-'+role},()=>role))),
 ...roles.flatMap(role=>[h(Button,{variant:role,'data-test':'button-'+role},()=>role),h(Badge,{variant:role,appearance:'solid','data-test':'badge-'+role},()=>role)])
 ]);}}).mount('#app');window.contractReady=true;
 </script></body></html>`,
@@ -118,6 +125,78 @@ h('p',{id:'city-help'},'Choose a city')]),
                 content:
                     '*,*::before,*::after { transition: none !important; animation: none !important; }',
             });
+            const accents = await page.evaluate(() => {
+                /**
+                 * Capture resolved paint properties for every semantic color probe.
+                 * @returns
+                 */
+                function capture() {
+                    return Object.fromEntries(
+                        [...document.querySelectorAll('[data-accent-probe]')].map((element) => {
+                            const painted =
+                                element.querySelector('[data-slot=progress-indicator]') ?? element;
+                            const style = getComputedStyle(painted);
+                            return [
+                                element.dataset.accentProbe,
+                                [
+                                    style.color,
+                                    style.backgroundColor,
+                                    style.backgroundImage,
+                                    style.borderColor,
+                                    style.boxShadow,
+                                ],
+                            ];
+                        }),
+                    );
+                }
+                const before = capture();
+                const root = document.documentElement;
+                const original = root.style.cssText;
+                try {
+                    for (const suffix of [
+                        '',
+                        '-text',
+                        '-border',
+                        '-50',
+                        '-100',
+                        '-200',
+                        '-300',
+                        '-400',
+                        '-500',
+                        '-600',
+                        '-700',
+                        '-800',
+                        '-900',
+                        '-950',
+                    ]) {
+                        root.style.setProperty('--ui-accent' + suffix, '#c00080');
+                    }
+                    return { before, after: capture() };
+                } finally {
+                    root.style.cssText = original;
+                }
+            });
+            assert.equal(Object.keys(accents.before).length, 14);
+            for (const family of [
+                'button',
+                'badge',
+                'action',
+                'shadow',
+                'avatar',
+                'progress',
+                'alert',
+            ]) {
+                assert.notDeepEqual(
+                    accents.before[family + '-accent'],
+                    accents.after[family + '-accent'],
+                    family + ' must respond to accent theme changes',
+                );
+                assert.deepEqual(
+                    accents.before[family + '-primary'],
+                    accents.after[family + '-primary'],
+                    family + ' must retain its primary appearance',
+                );
+            }
             await page.getByRole('tab', { name: 'Second', exact: true }).click();
             assert.equal(
                 await page

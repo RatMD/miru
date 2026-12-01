@@ -1,27 +1,22 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { FormApi, FieldApi } from '@tanstack/form-core';
-import ts from 'typescript';
+import { FieldApi } from '@tanstack/form-core';
+import { renderToString } from '@vue/server-renderer';
 import { test, vi } from 'vitest';
-import { computed, ref, toValue } from 'vue';
+import { createSSRApp } from 'vue';
 import { z } from 'zod';
-import { resolveFormAdapter } from '../src/components/form/adapter.ts';
-
-const source = await readFile(new URL('../src/composables/useForm.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source.replace(/^import[\s\S]*?;\r?\n/gm, ''), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-});
+import { useForm } from '../src/composables/useForm.ts';
+import { createMiruConfig } from '../src/miru.ts';
 
 /**
- * Create the fixture test fixture.
+ * Create a real Vue form controller and mount its store for transport and validation tests.
  * @param options
  * @param globals
  * @returns
  */
-function fixture(options = {}, globals = {}) {
+async function fixture(options = {}, globals = {}) {
     let submissions = 0;
     const payloads = [];
-    const exports = {};
+    let controller;
     const adapter = {
         /**
          * Submit the current payload through the configured adapter.
@@ -34,48 +29,27 @@ function fixture(options = {}, globals = {}) {
             return { status: 'success', result: { props: {} } };
         },
     };
-    new Function(
-        'exports',
-        'useTanStackForm',
-        'computed',
-        'ref',
-        'toValue',
-        'useI18n',
-        'inject',
-        'miruOptionsKey',
-        'resolveFormAdapter',
-        outputText,
-    )(
-        exports,
-        (options) => {
-            const form = new FormApi(options);
-            form.mount();
-            return form;
+    const app = createSSRApp({
+        /**
+         * Initialize the actual form composable within its Vue injection context.
+         * @returns
+         */
+        setup() {
+            controller = useForm({
+                schema: z.object({ accounts: z.array(z.object({ target: z.string().min(1) })) }),
+                submit: '/test',
+                initialValues: { accounts: [{ target: 'valid' }] },
+                adapter,
+                ...options,
+            });
+            return () => null;
         },
-        computed,
-        ref,
-        toValue,
-        () => ({
-            /**
-             * Translate a message using the active locale and replacements.
-             * @param key
-             * @returns
-             */
-            trans: (key) => key,
-        }),
-        () => globals,
-        Symbol('miru'),
-        resolveFormAdapter,
-    );
-    const controller = exports.useForm({
-        schema: z.object({ accounts: z.array(z.object({ target: z.string().min(1) })) }),
-        submit: '/test',
-        initialValues: { accounts: [{ target: 'valid' }] },
-        adapter,
-        ...options,
     });
+    app.use(createMiruConfig(globals));
+    await renderToString(app);
+    const unmountForm = controller.form.mount();
     const field = new FieldApi({ form: controller.form, name: 'accounts' });
-    const unmount = field.mount();
+    const unmountField = field.mount();
     return {
         ...controller,
         /**
@@ -84,7 +58,13 @@ function fixture(options = {}, globals = {}) {
          */
         submissions: () => submissions,
         payloads,
-        unmount,
+        /**
+         * Release the field registration and mounted form store.
+         */
+        unmount() {
+            unmountField();
+            unmountForm();
+        },
     };
 }
 
@@ -110,8 +90,8 @@ test('global adapter is used unless a form explicitly overrides it', async () =>
             return { status: 'success', result: 2 };
         },
     };
-    const a = fixture({ adapter: undefined }, { formAdapter: global });
-    const b = fixture({ adapter: local, mode: 'json' }, { formAdapter: global });
+    const a = await fixture({ adapter: undefined }, { formAdapter: global });
+    const b = await fixture({ adapter: local, mode: 'json' }, { formAdapter: global });
     try {
         assert.equal((await a.submitForm()).result, 1);
         assert.equal((await b.submitForm()).result, 2);
@@ -128,7 +108,7 @@ test('unconfigured forms submit through the plain AJAX request helper', async ()
         calls.push([url, init]);
         return Response.json({ id: 42 });
     });
-    const controller = fixture({ adapter: undefined });
+    const controller = await fixture({ adapter: undefined });
     try {
         assert.equal((await controller.submitForm()).result.id, 42);
         assert.equal(calls[0][0], '/test');
@@ -149,8 +129,11 @@ test('legacy named Inertia forms resolve only the adapter registered for their a
             return { status: 'success', result: 'inertia' };
         },
     };
-    const configured = fixture({ adapter: 'inertia' }, { formAdapters: { inertia: adapter } });
-    const missing = fixture({ adapter: 'inertia' });
+    const configured = await fixture(
+        { adapter: 'inertia' },
+        { formAdapters: { inertia: adapter } },
+    );
+    const missing = await fixture({ adapter: 'inertia' });
     try {
         assert.equal((await configured.submitForm()).result, 'inertia');
         const result = await missing.submitForm();
@@ -165,7 +148,7 @@ test('legacy named Inertia forms resolve only the adapter registered for their a
 
 test('server field arrays normalize into TanStack paths and clear on a successful retry', async () => {
     let fail = true;
-    const controller = fixture({
+    const controller = await fixture({
         adapter: {
             /**
              * Submit the current payload through the configured adapter.
@@ -213,7 +196,7 @@ test('AJAX mode stops invalid client submissions and maps real 422 responses wit
         calls++;
         return Response.json({ errors: { 'accounts.0.target': ['Rejected'] } }, { status: 422 });
     };
-    const controller = fixture({
+    const controller = await fixture({
         adapter: undefined,
         mode: 'json',
         initialValues: { accounts: [{ target: '' }] },
@@ -243,8 +226,8 @@ test('shared adapters do not share loading state and duplicate submits are block
             return new Promise((resolve) => pending.push(resolve));
         },
     };
-    const a = fixture({ adapter });
-    const b = fixture({ adapter });
+    const a = await fixture({ adapter });
+    const b = await fixture({ adapter });
     try {
         const first = a.submitForm();
         assert.equal(await a.submitForm(), undefined);
@@ -264,7 +247,7 @@ test('shared adapters do not share loading state and duplicate submits are block
 });
 
 test('custom editor metadata without either error map permits repeated saves', async () => {
-    const controller = fixture();
+    const controller = await fixture();
     try {
         controller.form.setFieldMeta('accounts[0].target', (meta) => ({
             ...meta,
@@ -281,7 +264,7 @@ test('custom editor metadata without either error map permits repeated saves', a
 });
 
 test('preparation errors release the submission lock and allow a later save', async () => {
-    const controller = fixture();
+    const controller = await fixture();
     const setErrorMap = controller.form.setErrorMap.bind(controller.form);
     try {
         controller.form.setErrorMap = () => {
@@ -300,7 +283,7 @@ test('preparation errors release the submission lock and allow a later save', as
 
 test('submit transforms and callbacks receive the parsed async Zod output on every attempt', async () => {
     const callbacks = [];
-    const controller = fixture({
+    const controller = await fixture({
         schema: z.object({
             accounts: z.array(
                 z.object({
@@ -343,7 +326,7 @@ test('submit transforms and callbacks receive the parsed async Zod output on eve
 test('validated host work receives parsed values before transport and releases the lock on failure', async () => {
     let permit = false;
     const seen = [];
-    const controller = fixture({
+    const controller = await fixture({
         schema: z.object({
             accounts: z.array(z.object({ target: z.string().transform((value) => value.trim()) })),
         }),

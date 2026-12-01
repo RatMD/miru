@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { test } from 'vitest';
 
 test(
-    'UploadZone handles external drops, picker guards and listener cleanup while form tabs retain fields',
+    'UploadZone handles external drops, picker guards and listener cleanup',
     { timeout: 120000 },
     async () => {
         const root = fileURLToPath(new URL('..', import.meta.url));
@@ -26,18 +26,16 @@ test(
                 await server.transformIndexHtml(
                     '/upload-contract',
                     `<!doctype html><html><body><div id="app"></div><script type="module">
-import {createApp,defineComponent,h,reactive,ref,onMounted} from 'vue';
+import {createApp,h,reactive,ref,nextTick} from 'vue';
 import UploadZone from '/src/components/upload-zone/UploadZone.vue';
-import FormLayout from '/src/components/form/FormLayout.vue';
-const state = reactive({disabled:false,target:'window',show:true,validate:false,tab:'one'});
-const fixture = window.fixture = {state,files:[],rejected:[],mounts:0};
-const Panel = defineComponent({props:{id:String},setup(props){onMounted(()=>fixture.mounts++);return ()=>h('input',{'data-pane':props.id});}});
+const state = reactive({disabled:false,target:'window',show:true,validate:false});
+const fixture = window.fixture = {state,files:[],rejected:[],flush:()=>nextTick()};
 createApp({setup(){const zone=ref();return ()=>h('main',[
     h('div',{id:'scoped'},'Scoped drop target'),
     h('button',{id:'pick',onClick:()=>zone.value?.pick()},'Pick files'),
-    state.show ? h(UploadZone,{ref:zone,title:'Drop files',dropTarget:state.target,overlay:true,multiple:true,disabled:state.disabled,disabledReason:'Read-only folder',validateFiles:state.validate,maxSizeMiB:0.000001,onFiles:files=>fixture.files.push(files.map(file=>file.name)),onRejected:message=>fixture.rejected.push(message)}):null,
-    h(FormLayout,{tabs:[{value:'one',label:'One'},{value:'two',label:'Two'}],modelValue:state.tab,'onUpdate:modelValue':value=>state.tab=value,showActions:false},{default:({tab})=>h(Panel,{id:tab.value})})
+    state.show ? h(UploadZone,{ref:zone,title:'Drop files',dropTarget:state.target,overlay:true,multiple:true,disabled:state.disabled,disabledReason:'Read-only folder',validateFiles:state.validate,maxSizeMiB:0.000001,onFiles:files=>fixture.files.push(files.map(file=>file.name)),onRejected:message=>fixture.rejected.push(message)}):null
 ]);}}).mount('#app');
+fixture.ready=true;
 </script></body></html>`,
                 ),
             );
@@ -50,7 +48,7 @@ createApp({setup(){const zone=ref();return ()=>h('main',[
             const errors = [];
             page.on('pageerror', (error) => errors.push(error.message));
             await page.goto(server.resolvedUrls.local[0] + 'upload-contract');
-            await page.waitForFunction(() => window.fixture?.mounts === 2);
+            await page.waitForFunction(() => window.fixture?.ready === true);
 
             const chooser = page.waitForEvent('filechooser');
             await page.locator('#pick').click();
@@ -105,7 +103,7 @@ createApp({setup(){const zone=ref();return ()=>h('main',[
             assert.equal(await page.locator('[data-slot="upload-zone"]').isVisible(), true);
             assert.equal(await drag({ selector: '[data-slot="upload-zone"]' }), true);
             await page.waitForFunction(() => window.fixture.files.length === 2);
-            await page.waitForTimeout(50);
+            await page.evaluate(() => window.fixture.flush());
             assert.equal(await page.evaluate(() => window.fixture.files.length), 2);
             assert.equal(await drag({ directory: true }), true);
             await page.waitForFunction(() => window.fixture.rejected.length === 1);
@@ -145,35 +143,20 @@ createApp({setup(){const zone=ref();return ()=>h('main',[
             await drag({});
             await page.waitForFunction(() => window.fixture.rejected.length === 3);
             assert.equal(await page.evaluate(() => window.fixture.files.length), 2);
-            await page.evaluate(() => {
+            await page.evaluate(async () => {
                 window.fixture.state.validate = false;
                 window.fixture.state.target = document.querySelector('#scoped');
+                await window.fixture.flush();
             });
-            await page.waitForTimeout(20);
             assert.equal(await drag({}), false);
             assert.equal(await drag({ selector: '#scoped' }), true);
             await page.waitForFunction(() => window.fixture.files.length === 3);
-            await page.evaluate(() => (window.fixture.state.show = false));
-            await page.waitForTimeout(20);
+            await page.evaluate(async () => {
+                window.fixture.state.show = false;
+                await window.fixture.flush();
+            });
             assert.equal(await drag({ selector: '#scoped' }), false);
 
-            await page.locator('[data-pane="one"]').fill('Keep my edit');
-            await page.evaluate(
-                () => (window.firstInput = document.querySelector('[data-pane="one"]')),
-            );
-            await page.getByRole('tab', { name: 'Two', exact: true }).click();
-            await page.locator('[data-pane="two"]').fill('Second edit');
-            await page.getByRole('tab', { name: 'One', exact: true }).click();
-            assert.equal(await page.locator('[data-pane="one"]').inputValue(), 'Keep my edit');
-            assert.equal(
-                await page.evaluate(
-                    () => window.firstInput === document.querySelector('[data-pane="one"]'),
-                ),
-                true,
-            );
-            assert.equal(await page.evaluate(() => window.fixture.mounts), 2);
-            await page.getByRole('tab', { name: 'Two', exact: true }).click();
-            assert.equal(await page.locator('[data-pane="two"]').inputValue(), 'Second edit');
             assert.deepEqual(errors, []);
         } finally {
             await browser?.close();

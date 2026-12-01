@@ -50,7 +50,7 @@ test('PageRoot renders on the server with the default Reka toast host without re
     assert.doesNotMatch(html, /Private server notice/);
 });
 const { useMiru } = await server.ssrLoadModule('/src/composables/useMiru.ts');
-const { translateI18n } = await server.ssrLoadModule('/src/plugins/i18n.ts');
+const { loadLocale } = await server.ssrLoadModule('/src/plugins/i18n.ts');
 const { useI18n } = await server.ssrLoadModule('/src/composables/useI18n.ts');
 const { createMiruConfig } = await server.ssrLoadModule('/src/miru.ts');
 const { createMiruI18n } = await server.ssrLoadModule('/src/plugins/i18n.ts');
@@ -96,6 +96,7 @@ test('form adapter defaults and configure overrides remain local to each app', (
 });
 
 test('separate Vue apps have independent reactive locales, translators and currency', async () => {
+    await loadLocale('de');
     const locale = ref('de_DE');
     const first = createApp({});
     const second = createApp({});
@@ -118,13 +119,13 @@ test('separate Vue apps have independent reactive locales, translators and curre
     assert.equal(de.locale.value, 'de-DE');
     assert.equal(de.currency, 'CHF');
     assert.equal(de.trans('host.label'), 'Host');
-    assert.equal(de.trans('common.actions.close'), translateI18n('de', 'common.actions.close'));
+    assert.equal(de.trans('common.actions.close'), 'Schließen');
     assert.equal(en.locale.value, 'en');
     assert.equal(en.currency, 'EUR');
     locale.value = 'en_GB';
     await nextTick();
     assert.equal(de.locale.value, 'en-GB');
-    assert.equal(de.trans('common.actions.close'), translateI18n('en', 'common.actions.close'));
+    assert.equal(de.trans('common.actions.close'), 'Close');
     assert.equal(en.locale.value, 'en');
     assert.equal(de.trans('missing.key'), 'missing.key');
 });
@@ -406,6 +407,7 @@ test('one installation object reused across apps keeps mutable configuration iso
 });
 
 test('adapter locale, parameters and pluralization stay reactive without a library dependency', async () => {
+    await loadLocale('de');
     const locale = ref('de_DE');
     const seen = [];
     const app = createApp({});
@@ -445,14 +447,15 @@ test('adapter locale, parameters and pluralization stay reactive without a libra
     const greeting = computed(() => context.t('host.greeting', { name: 'Miru' }));
     assert.equal(greeting.value, 'de-DE:Miru');
     assert.equal(context.tc('host.count', 2, { name: 'items' }), 'de-DE:2:items');
-    assert.equal(context.t('common.actions.close'), translateI18n('de', 'common.actions.close'));
+    assert.equal(context.t('common.actions.close'), 'Schließen');
     locale.value = 'en_US';
     await nextTick();
     assert.equal(greeting.value, 'en-US:Miru');
     assert.equal(seen.at(-1)[2], 'en-US');
 });
 
-test('custom dictionaries support locale variants, reactive replacement and fallback locale', () => {
+test('custom dictionaries support locale variants, reactive replacement and fallback locale', async () => {
+    await loadLocale('de');
     const messages = ref({
         fr: { greeting: 'Bonjour :name', count: ':count article|:count articles' },
         de: { fallback: 'Ersatz' },
@@ -464,7 +467,7 @@ test('custom dictionaries support locale variants, reactive replacement and fall
     assert.equal(greeting.value, 'Bonjour Miru');
     assert.equal(context.tc('count', 2), '2 articles');
     assert.equal(context.t('fallback'), 'Ersatz');
-    assert.equal(context.t('common.actions.close'), translateI18n('de', 'common.actions.close'));
+    assert.equal(context.t('common.actions.close'), 'Schließen');
     messages.value = { fr: { greeting: 'Salut :name' } };
     assert.equal(greeting.value, 'Salut Miru');
     assert.equal(context.t('missing'), 'missing');

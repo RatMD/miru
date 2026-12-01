@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
 import packageJson from './package.json' with { type: 'json' };
 
 const { dependencies, peerDependencies } = packageJson;
-// The public barrels are the source of truth for individual module entry points.
+
 /**
  * Build package entry points from the public module barrels.
  * @param group
@@ -47,6 +47,7 @@ const externalPackages = [
     '@inertiajs/core',
     '@inertiajs/vue3',
 ];
+
 export default defineConfig({
     base: './',
     plugins: [vue(), tailwindcss()],
