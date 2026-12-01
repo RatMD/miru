@@ -64,6 +64,7 @@ export const TicketBooking: StoryObj = {
         const accept = await document.findByRole('button', { name: /Accept|Akzeptieren|Annehmen/ });
         await userEvent.click(accept);
         await waitFor(() => expect(option).toHaveAttribute('aria-pressed', 'true'));
+        await waitFor(() => expect(document.queryByRole('dialog')).toBeNull());
         await userEvent.click(await canvas.findByRole('button', { name: /^Overbooking$/ }));
         await waitFor(() =>
             expect(canvas.queryByRole('button', { name: /09:00–17:00/ })).toBeNull(),

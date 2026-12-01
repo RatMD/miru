@@ -62,8 +62,14 @@ test(
         const root = fileURLToPath(new URL('..', import.meta.url));
         const server = await createServer({
             configFile: false,
+            cacheDir: fileURLToPath(new URL('../.qa/vite-release-contract/', import.meta.url)),
             root,
             plugins: [vue()],
+            resolve: { dedupe: ['vue'] },
+            optimizeDeps: {
+                entries: ['src/index.ts'],
+                include: ['vue', 'reka-ui', 'zod'],
+            },
             server: { host: '127.0.0.1', port: 0 },
             appType: 'custom',
         });

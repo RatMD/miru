@@ -94,6 +94,10 @@ export const Default: StoryObj = {
                 'active',
             ),
         );
+        await userEvent.keyboard('{ArrowLeft}');
+        await waitFor(() => expect(canvas.getByTestId('rating-value')).toHaveTextContent('3.5'));
+        await userEvent.click(input);
+        await waitFor(() => expect(canvas.getByTestId('rating-value')).toHaveTextContent('0'));
     },
 };
 export const ThreeStars: StoryObj = { args: { length: 3, modelValue: 1.5 } };

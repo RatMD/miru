@@ -13,8 +13,14 @@ test(
     async () => {
         const server = await createServer({
             configFile: false,
+            cacheDir: fileURLToPath(new URL('../.qa/vite-badge-parts/', import.meta.url)),
             root: fileURLToPath(new URL('..', import.meta.url)),
             plugins: [vue(), tailwind()],
+            resolve: { dedupe: ['vue'] },
+            optimizeDeps: {
+                entries: ['src/components/badge/index.ts'],
+                include: ['vue', 'reka-ui'],
+            },
             server: { host: '127.0.0.1', port: 0 },
             appType: 'custom',
         });

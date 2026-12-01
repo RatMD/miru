@@ -71,7 +71,7 @@
             :model-value="boundedValue"
             :length="count"
             :step="step"
-            :clearable="clearable"
+            :clearable="clearable && !keyboardNavigation"
             :hoverable="hoverable"
             :disabled="disabled"
             :name="name"
@@ -80,7 +80,8 @@
             :aria-label="ariaLabel || trans('common.rating.label')"
             class="flex flex-wrap items-center gap-1"
             @update:model-value="updateStars"
-            @keydown.capture="handleStarsKeydown">
+            @keydown.capture="handleStarsKeydown"
+            @pointerdown.capture="keyboardNavigation = false">
             <RatingItem
                 v-for="item in count"
                 :key="item"
@@ -250,6 +251,7 @@ const votes = [
 ];
 const pulse = ref(0);
 const lastAnimated = ref(0);
+const keyboardNavigation = ref(false);
 
 /**
  * Apply the supplied update to the current state.
@@ -271,6 +273,9 @@ function update(value: number) {
  * @param event
  */
 function handleStarsKeydown(event: KeyboardEvent) {
+    if (event.key === ' ' || event.key === 'Enter') {
+        keyboardNavigation.value = false;
+    }
     if (props.disabled || props.readonly || event.altKey || event.ctrlKey || event.metaKey) {
         return;
     }
@@ -297,6 +302,7 @@ function handleStarsKeydown(event: KeyboardEvent) {
     }
     event.preventDefault();
     event.stopImmediatePropagation();
+    keyboardNavigation.value = true;
     // Clear Reka's pointer preview when switching to keyboard input.
     group.dispatchEvent(new MouseEvent('mouseleave'));
     updateStars(next);

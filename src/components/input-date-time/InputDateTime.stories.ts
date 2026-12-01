@@ -82,9 +82,12 @@ export const TimeframeInteraction: StoryObj = {
         const body = within(canvasElement.ownerDocument.body);
         await userEvent.click(canvas.getByRole('button', { name: /^From$|^Von$/ }));
         await userEvent.click(
-            within(body.getByRole('listbox', { name: /^Hours$|^Stunden$/ })).getByRole('option', {
-                name: '10',
-            }),
+            within(await body.findByRole('listbox', { name: /^Hours$|^Stunden$/ })).getByRole(
+                'option',
+                {
+                    name: '10',
+                },
+            ),
         );
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(body.queryAllByRole('listbox')).toHaveLength(0));
@@ -92,9 +95,12 @@ export const TimeframeInteraction: StoryObj = {
         await expect(canvas.getByTestId('value')).toHaveTextContent('17:00');
         await userEvent.click(canvas.getByRole('button', { name: /^Until$|^Bis$/ }));
         await userEvent.click(
-            within(body.getByRole('listbox', { name: /^Minutes$|^Minuten$/ })).getByRole('option', {
-                name: '30',
-            }),
+            within(await body.findByRole('listbox', { name: /^Minutes$|^Minuten$/ })).getByRole(
+                'option',
+                {
+                    name: '30',
+                },
+            ),
         );
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(body.queryAllByRole('listbox')).toHaveLength(0));

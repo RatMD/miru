@@ -15,7 +15,10 @@ test(
             root: fileURLToPath(new URL('..', import.meta.url)),
             plugins: [vue()],
             resolve: { dedupe: ['vue'] },
-            optimizeDeps: { include: ['vue', 'reka-ui'] },
+            optimizeDeps: {
+                entries: ['src/components/form/FormLayout.vue'],
+                include: ['vue', 'reka-ui'],
+            },
             server: { host: '127.0.0.1', port: 0, hmr: false },
             appType: 'custom',
         });

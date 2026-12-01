@@ -12,8 +12,14 @@ test(
         const root = fileURLToPath(new URL('..', import.meta.url));
         const server = await createServer({
             configFile: false,
+            cacheDir: fileURLToPath(new URL('../.qa/vite-upload-zone/', import.meta.url)),
             root,
             plugins: [vue()],
+            resolve: { dedupe: ['vue'] },
+            optimizeDeps: {
+                entries: ['src/components/upload-zone/UploadZone.vue'],
+                include: ['vue', 'reka-ui'],
+            },
             server: { host: '127.0.0.1', port: 0 },
             appType: 'custom',
         });

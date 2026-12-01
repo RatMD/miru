@@ -294,6 +294,7 @@ async function submit(value: string | null | undefined) {
         const failure = error instanceof Error ? error.message : trans('common.editable.failed');
         displayValue.value = candidate;
         emit('error', error);
+        pending.value = false;
         await nextTick();
         root.value?.edit();
         localError.value = failure;
