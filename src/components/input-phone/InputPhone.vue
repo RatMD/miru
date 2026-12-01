@@ -51,7 +51,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { CallingCodeOption } from './types';
 import type { HTMLAttributes } from 'vue';
 import { IconPin } from '@tabler/icons-vue';
@@ -95,6 +95,10 @@ watch(
     { immediate: true, deep: true },
 );
 
+/**
+ * Parse the supplied input into its usable value.
+ * @param value
+ */
 function parseValue(value: string | null | undefined): void {
     const number = String(value ?? '').trim();
     const matches = props.countries
@@ -114,16 +118,27 @@ function parseValue(value: string | null | undefined): void {
     );
 }
 
+/**
+ * Change the country for input phone.
+ * @param value
+ */
 function changeCountry(value: string): void {
     selectedCountry.value = value;
     emitValue();
 }
 
+/**
+ * Change the number for input phone.
+ * @param value
+ */
 function changeNumber(value: string): void {
     nationalNumber.value = digits(value);
     emitValue();
 }
 
+/**
+ * Emit the normalized value to the parent model.
+ */
 function emitValue(): void {
     if (nationalNumber.value === '') {
         emit('update:modelValue', null);
@@ -136,6 +151,11 @@ function emitValue(): void {
     emit('update:modelValue', callingCode + nationalNumber.value);
 }
 
+/**
+ * Remove all non-digit characters from a phone number.
+ * @param value
+ * @returns
+ */
 function digits(value: string): string {
     return value.replace(/\D+/g, '');
 }

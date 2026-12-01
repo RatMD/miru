@@ -18,7 +18,7 @@
         @change="onChange" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
 import { useReadonlyField } from '../field/readonly';
@@ -35,7 +35,10 @@ const props = withDefaults(
 const { readonly: isReadonly, guard } = useReadonlyField(() => props.readonly);
 const emit = defineEmits<{ files: [files: File[]] }>();
 
-/** Expose selected files while retaining native file-input attributes and events. */
+/**
+ * Expose selected files while retaining native file-input attributes and events.
+ * @param event
+ */
 function onChange(event: Event): void {
     emit('files', Array.from((event.target as HTMLInputElement).files ?? []));
 }

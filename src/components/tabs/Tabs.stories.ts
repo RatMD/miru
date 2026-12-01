@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { selectionVariantsPlay } from '../../stories/selection-checks';
-import SelectionVariantsDemo from '../../stories/SelectionVariantsDemo.vue';
-import { tabsApiCopy } from '../../stories/tabs-documentation';
-import { TabsDocs } from '../../stories/TabsDocs';
-import TabsNavigationDemo from '../../stories/TabsNavigationDemo.vue';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { selectionVariantsPlay } from '../../../.storybook/stories/selection-checks';
+import SelectionVariantsDemo from '../../../.storybook/stories/SelectionVariantsDemo.vue';
+import { TabsDocs } from '../../../.storybook/stories/TabsDocs';
+import TabsNavigationDemo from '../../../.storybook/stories/TabsNavigationDemo.vue';
+import { tabsApiCopy } from '../../../docs/shared/tabs-documentation';
 import { Tabs } from './index';
 const meta = {
     ...componentControls('Tabs'),
@@ -42,6 +42,10 @@ export const Vertical: StoryObj = { ...Default, args: { orientation: 'vertical' 
 
 export const Variants: StoryObj = {
     parameters: { controls: { disable: true }, layout: 'padded' },
+    /**
+     * Render the tabs example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="tabs" />',
@@ -49,6 +53,10 @@ export const Variants: StoryObj = {
 };
 export const ItemOverrides: StoryObj = {
     parameters: { controls: { disable: true }, layout: 'padded' },
+    /**
+     * Render the tabs example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="tabs" overrides />',
@@ -57,8 +65,18 @@ export const ItemOverrides: StoryObj = {
 
 export const Interaction: StoryObj = { ...Variants, play: selectionVariantsPlay('tabs') };
 
+/**
+ * Create the default navigation configuration.
+ * @param args
+ * @param param1
+ * @returns
+ */
 const navigation: StoryObj['render'] = (args, { globals }) => ({
     components: { TabsNavigationDemo },
+    /**
+     * Initialize tabs state and expose its bindings.
+     * @returns
+     */
     setup: () => ({ args, locale: globals.locale || 'en' }),
     template: '<TabsNavigationDemo v-bind="args" :locale="locale" />',
 });
@@ -67,6 +85,11 @@ export const Buttons: StoryObj = {
     render: navigation,
     args: { appearance: 'buttons', orientation: 'vertical' },
     parameters: { layout: 'padded' },
+    /**
+     * Verify the tabs story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const first = canvas.getByRole('tab', {
@@ -101,6 +124,11 @@ export const BorderedButtons: StoryObj = {
 export const ButtonsWithActiveIndicator: StoryObj = {
     ...Buttons,
     args: { ...Buttons.args, activeIndicator: true },
+    /**
+     * Verify the tabs story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getAllByRole('tab')[2]!);
@@ -118,6 +146,10 @@ export const BorderedButtonsWithIndicator: StoryObj = {
 };
 export const ButtonColors: StoryObj = {
     parameters: { controls: { disable: true }, layout: 'padded' },
+    /**
+     * Render the tabs example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="tabs" appearance="buttons" />',
@@ -129,6 +161,10 @@ export const ButtonColorInteraction: StoryObj = {
 };
 export const ButtonItemOverrides: StoryObj = {
     ...ButtonColors,
+    /**
+     * Render the tabs example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="tabs" appearance="buttons" overrides />',
@@ -136,7 +172,11 @@ export const ButtonItemOverrides: StoryObj = {
     play: undefined,
 };
 
-/** The same checks exercise the desktop popover and mobile drawer at their actual breakpoint. */
+/**
+ * The same checks exercise the desktop popover and mobile drawer at their actual breakpoint.
+ * @param showAll
+ * @returns
+ */
 function overflowPlay(showAll: boolean): StoryObj['play'] {
     return async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -167,7 +207,9 @@ function overflowPlay(showAll: boolean): StoryObj['play'] {
             await expect(tabs[0]!).toHaveAttribute('aria-current', 'true');
         } else {
             await expect(tabs).toHaveLength(6 - visible.length);
-            for (const tab of tabs) await expect(visible).not.toContain(tab.textContent!.trim());
+            for (const tab of tabs) {
+                await expect(visible).not.toContain(tab.textContent!.trim());
+            }
         }
         await expect(tabs.at(-1)!).toBeDisabled();
         const enabled = tabs.filter((tab) => !tab.hasAttribute('disabled'));

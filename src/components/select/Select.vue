@@ -7,7 +7,7 @@
     </SelectRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectShape, SelectSize } from './context';
 import type { SelectRootEmits, SelectRootProps } from 'reka-ui';
 import { reactiveOmit } from '@vueuse/core';

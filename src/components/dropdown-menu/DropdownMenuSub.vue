@@ -4,7 +4,7 @@
     </DropdownMenuSub>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuSubEmits, DropdownMenuSubProps } from 'reka-ui';
 import { DropdownMenuSub, useForwardPropsEmits } from 'reka-ui';
 

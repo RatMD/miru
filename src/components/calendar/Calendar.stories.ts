@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import CalendarBookingDemo from '../../stories/CalendarBookingDemo.vue';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import { formStory } from '../../stories/form-fixtures';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import { formStory } from '../../../.storybook/stories/form-fixtures';
+import TimeSlotsDemo from '../../../.storybook/stories/TimeSlotsDemo.vue';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { Calendar } from './index';
 
 const meta: Meta = {
@@ -69,10 +69,20 @@ export const BlockedRange: StoryObj = {
 };
 
 export const BookingAvailability: StoryObj = {
+    /**
+     * Render the calendar example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
-        components: { CalendarBookingDemo },
+        components: { TimeSlotsDemo },
+        /**
+         * Initialize calendar state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale === 'de' ? 'de-DE' : 'en-US' }),
-        template: '<CalendarBookingDemo :locale="locale" :week-starts-on="args.weekStartsOn" />',
+        template: '<TimeSlotsDemo :locale="locale" :week-starts-on="args.weekStartsOn" />',
     }),
 };
 

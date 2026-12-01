@@ -7,10 +7,29 @@ import { miruOptionsKey } from '../miru';
 interface ValidationContext {
     z: typeof z;
     locale: ComputedRef<string>;
+    /**
+     * Translate a validation message using named replacements.
+     * @param key
+     * @param parameters
+     * @returns
+     */
     t: (key: string, parameters?: I18nParameters) => string;
+    /**
+     * Translate a count-dependent validation message.
+     * @param key
+     * @param count
+     * @param parameters
+     * @returns
+     */
     tc: (key: string, count: number, parameters?: I18nParameters) => string;
 }
 
+/**
+ * Create a Zod schema from the validation context and factory arguments.
+ * @param context
+ * @param args
+ * @returns
+ */
 type ValidationFactory = (context: ValidationContext, ...args: any[]) => z.ZodType;
 type ValidationFactories = Record<string, ValidationFactory>;
 
@@ -31,8 +50,9 @@ const reservedNames = new Set([
 
 /**
  * Check custom schema factories without changing or executing them.
- * @param factories Factories to register; built-in names are reserved.
- * @returns Nothing; invalid entries throw before installation.
+ * @param factories
+ * @throws {Error}
+ * @throws {TypeError}
  */
 function validateFactories(factories: ValidationFactories): void {
     for (const [name, factory] of Object.entries(factories)) {
@@ -48,8 +68,8 @@ function validateFactories(factories: ValidationFactories): void {
 
 /**
  * Infer a host factory map while supplying contextual types to its callbacks.
- * @param factories Custom schema factories receiving app-local Zod and translation helpers.
- * @returns The same factory map, with its concrete signatures preserved.
+ * @param factories
+ * @returns
  */
 function defineValidators<T extends ValidationFactories>(factories: T): T {
     validateFactories(factories);
@@ -59,11 +79,15 @@ function defineValidators<T extends ValidationFactories>(factories: T): T {
 
 /**
  * Install an isolated snapshot of custom schema factories in a Vue app.
- * @param factories Explicit factories; omitted values use the installed Miru configuration.
- * @returns A Vue plugin that registers factories without creating schemas or modifying Zod.
+ * @param factories
+ * @returns
  */
 function createMiruValidation(factories?: ValidationFactories): Plugin {
     return {
+        /**
+         * Install the plugin and provide its configuration to the Vue application.
+         * @param app
+         */
         install(app: App) {
             const config = app.runWithContext(() => inject(miruOptionsKey, {}));
             const entries = factories ?? config.validators ?? {};

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
-import { componentDescription } from '../../stories/component-descriptions';
-import ContextMenuDemo from '../../stories/ContextMenuDemo.vue';
-import { describeOverlayControls } from '../../stories/overlay-documentation';
-import { OverlayDocs } from '../../stories/OverlayDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import ContextMenuDemo from '../../../.storybook/stories/ContextMenuDemo.vue';
+import { OverlayDocs } from '../../../.storybook/stories/OverlayDocs';
+import { describeOverlayControls } from '../../../docs/shared/overlay-documentation';
 import { ContextMenu } from './index';
 const meta = {
     title: 'Overlays/ContextMenu',
@@ -19,8 +19,17 @@ const meta = {
     },
     args: { modal: true },
     argTypes: { modal: { control: 'boolean' } },
+    /**
+     * Render the context menu example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { ContextMenuDemo },
+        /**
+         * Initialize context menu state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<ContextMenuDemo v-bind="args" />',
     }),
@@ -30,6 +39,11 @@ export default meta;
 export const Default: StoryObj = {};
 export const NonModal: StoryObj = { args: { modal: false } };
 export const Selection: StoryObj = {
+    /**
+     * Verify the context menu story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const body = within(canvasElement.ownerDocument.body);

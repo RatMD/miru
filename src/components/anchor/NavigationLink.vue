@@ -1,7 +1,8 @@
 <template>
     <component :is="navigation.link ?? 'a'" v-bind="$attrs"><slot /></component>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import { useNavigation } from '../../composables/useNavigation';
 
 defineOptions({ inheritAttrs: false });

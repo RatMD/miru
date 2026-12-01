@@ -11,6 +11,12 @@ afterEach(() => {
     vi.unstubAllGlobals();
     vi.clearAllMocks();
 });
+
+/**
+ * Create the default context configuration.
+ * @param overrides
+ * @returns
+ */
 const context = (overrides = {}) => ({
     method: 'post',
     url: '/profile',
@@ -150,7 +156,19 @@ test('Inertia always settles cancellation, network failures, non-Inertia respons
     assert.equal((await adapter.submit(context())).message, 'Offline');
     router.visit.mockImplementation((_url, options) => options.onBefore({}));
     assert.equal(
-        (await adapter.submit(context({ options: { onBefore: () => false } }))).message,
+        (
+            await adapter.submit(
+                context({
+                    options: {
+                        /**
+                         * Handle before events for form adapters.
+                         * @returns
+                         */
+                        onBefore: () => false,
+                    },
+                }),
+            )
+        ).message,
         'Cancelled',
     );
 });

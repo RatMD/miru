@@ -3,12 +3,12 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { IconLetterCaseUpper, IconBrackets } from '@tabler/icons-vue';
 import { expect, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { EditorFrame } from './index';
 
 const meta = {
@@ -32,8 +32,17 @@ const meta = {
         readonly: { control: 'boolean' },
         counter: { control: 'boolean' },
     },
+    /**
+     * Render the editor frame example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { EditorFrame },
+        /**
+         * Initialize editor frame state and expose its bindings.
+         * @returns
+         */
         setup() {
             const extensions: EditorFrameExtension[] = [
                 {
@@ -43,12 +52,22 @@ const meta = {
                             id: 'uppercase',
                             label: 'Uppercase',
                             icon: IconLetterCaseUpper,
+                            /**
+                             * Run the requested operation with its current configuration.
+                             * @param api
+                             * @returns
+                             */
                             run: (api) => api.setValue(api.value.toUpperCase()),
                         },
                         {
                             id: 'brackets',
                             label: 'Wrap selection',
                             icon: IconBrackets,
+                            /**
+                             * Run the requested operation with its current configuration.
+                             * @param api
+                             * @returns
+                             */
                             run: (api) =>
                                 api.replaceSelection(
                                     '[' +
@@ -74,6 +93,11 @@ export const Default: StoryObj = {};
 export const Readonly: StoryObj = { args: { readonly: true } };
 export const Disabled: StoryObj = { args: { disabled: true } };
 export const Commands: StoryObj = {
+    /**
+     * Verify the editor frame story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Uppercase' }));

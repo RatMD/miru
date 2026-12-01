@@ -46,7 +46,8 @@
         </slot>
     </AutocompleteRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { AutocompleteRootProps, AutocompleteRootEmits } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconX } from '@tabler/icons-vue';
@@ -78,7 +79,16 @@ const props = withDefaults(
             readonly?: boolean;
         }
     >(),
-    { options: () => [], size: 'default', clearable: false, loading: false },
+    {
+        /**
+         * Create an empty options collection.
+         * @returns
+         */
+        options: () => [],
+        size: 'default',
+        clearable: false,
+        loading: false,
+    },
 );
 const emit = defineEmits<AutocompleteRootEmits>();
 const forwarded = useForwardPropsEmits(

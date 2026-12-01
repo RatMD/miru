@@ -10,7 +10,8 @@
         <strong class="text-xs tabular-nums">{{ count }}</strong>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableAlign } from '../types';
 import { computed } from 'vue';
 const props = withDefaults(defineProps<{ value: unknown; align?: TableAlign }>(), {

@@ -1,5 +1,5 @@
 <template><TableAddressValue :value="address" :fallback-name="recipient" /></template>
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { DataTableAddressLike } from './types';
 import type { RowData } from '@tanstack/vue-table';
 import { computed } from 'vue';
@@ -15,6 +15,12 @@ const recipient = computed(() =>
             '',
     ),
 );
+
+/**
+ * Check whether the value provides recognizable address fields.
+ * @param value
+ * @returns
+ */
 function isAddress(value: unknown): value is DataTableAddressLike {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

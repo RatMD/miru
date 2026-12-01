@@ -7,7 +7,8 @@
         :disabled="disabled"
         size="sm" />
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ListFilterOption } from './contracts';
 import { computed } from 'vue';
 import { useI18n } from '../../composables/useI18n';

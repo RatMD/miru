@@ -11,11 +11,23 @@ const source = await readFile(new URL('../src/composables/useForm.ts', import.me
 const { outputText } = ts.transpileModule(source.replace(/^import[\s\S]*?;\r?\n/gm, ''), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
+
+/**
+ * Create the fixture test fixture.
+ * @param options
+ * @param globals
+ * @returns
+ */
 function fixture(options = {}, globals = {}) {
     let submissions = 0;
     const payloads = [];
     const exports = {};
     const adapter = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @param context
+         * @returns
+         */
         async submit(context) {
             submissions++;
             payloads.push(context.payload);
@@ -43,7 +55,14 @@ function fixture(options = {}, globals = {}) {
         computed,
         ref,
         toValue,
-        () => ({ trans: (key) => key }),
+        () => ({
+            /**
+             * Translate a message using the active locale and replacements.
+             * @param key
+             * @returns
+             */
+            trans: (key) => key,
+        }),
         () => globals,
         Symbol('miru'),
         resolveFormAdapter,
@@ -57,18 +76,35 @@ function fixture(options = {}, globals = {}) {
     });
     const field = new FieldApi({ form: controller.form, name: 'accounts' });
     const unmount = field.mount();
-    return { ...controller, submissions: () => submissions, payloads, unmount };
+    return {
+        ...controller,
+        /**
+         * Read the submissions recorded by the form test fixture.
+         * @returns
+         */
+        submissions: () => submissions,
+        payloads,
+        unmount,
+    };
 }
 
 test('global adapter is used unless a form explicitly overrides it', async () => {
     const calls = [];
     const global = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
         async submit() {
             calls.push('global');
             return { status: 'success', result: 1 };
         },
     };
     const local = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
         async submit() {
             calls.push('local');
             return { status: 'success', result: 2 };
@@ -104,7 +140,15 @@ test('unconfigured forms submit through the plain AJAX request helper', async ()
 });
 
 test('legacy named Inertia forms resolve only the adapter registered for their app', async () => {
-    const adapter = { async submit() { return { status: 'success', result: 'inertia' }; } };
+    const adapter = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
+        async submit() {
+            return { status: 'success', result: 'inertia' };
+        },
+    };
     const configured = fixture({ adapter: 'inertia' }, { formAdapters: { inertia: adapter } });
     const missing = fixture({ adapter: 'inertia' });
     try {
@@ -123,6 +167,10 @@ test('server field arrays normalize into TanStack paths and clear on a successfu
     let fail = true;
     const controller = fixture({
         adapter: {
+            /**
+             * Submit the current payload through the configured adapter.
+             * @returns
+             */
             async submit() {
                 return fail
                     ? {
@@ -187,6 +235,10 @@ test('AJAX mode stops invalid client submissions and maps real 422 responses wit
 test('shared adapters do not share loading state and duplicate submits are blocked per form', async () => {
     const pending = [];
     const adapter = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
         submit() {
             return new Promise((resolve) => pending.push(resolve));
         },
@@ -260,7 +312,17 @@ test('submit transforms and callbacks receive the parsed async Zod output on eve
             ),
         }),
         initialValues: { accounts: [{ target: ' first ' }] },
+        /**
+         * Transform form values before serialization or submission.
+         * @param values
+         * @returns
+         */
         transformValues: (values) => ({ normalized: values.accounts[0].target }),
+        /**
+         * Handle success events for form validation.
+         * @param param0
+         * @returns
+         */
         onSuccess: ({ values }) => callbacks.push(values.accounts[0].target),
     });
     try {
@@ -286,10 +348,18 @@ test('validated host work receives parsed values before transport and releases t
             accounts: z.array(z.object({ target: z.string().transform((value) => value.trim()) })),
         }),
         initialValues: { accounts: [{ target: ' normalized ' }] },
+        /**
+         * Prepare and validate form state before submission.
+         * @param param0
+         * @returns
+         * @throws {Error}
+         */
         beforeSubmit: async ({ values, payload }) => {
             seen.push(values.accounts[0].target);
             assert.equal(payload.accounts[0].target, 'normalized');
-            if (!permit) throw new Error('Host work failed');
+            if (!permit) {
+                throw new Error('Host work failed');
+            }
         },
     });
     try {

@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import AuthPageDemo from '../stories/AuthPageDemo.vue';
-import { ComponentDocs } from '../stories/ComponentDocs';
+import AuthPageDemo from '../../.storybook/stories/AuthPageDemo.vue';
+import { ComponentDocs } from '../../.storybook/stories/ComponentDocs';
 import {
     layoutSummaries,
     layoutDependencyMarkdown,
     describeLayoutControls,
     layoutApiCopy,
-} from '../stories/layout-documentation';
+} from '../../docs/shared/layout-documentation';
 import { AuthPage } from './index';
 
 const meta = {
@@ -43,8 +43,18 @@ const meta = {
         panelWidth: { control: 'text' },
         height: { control: 'text' },
     },
+    /**
+     * Render the auth page example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { AuthPageDemo },
+        /**
+         * Initialize auth page state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<AuthPageDemo v-bind="args" :locale="locale" />',
     }),
@@ -60,6 +70,11 @@ export const FullBleed: Story = { args: { framed: false } };
 export const NoMobileVisual: Story = { args: { hideVisualOnMobile: true } };
 export const Embedded: Story = { args: { fullHeight: false, height: 660 } };
 export const FormInteraction: Story = {
+    /**
+     * Verify the auth page story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.type(canvas.getByLabelText(/^Email$|^E-Mail$/), 'sam@example.test');

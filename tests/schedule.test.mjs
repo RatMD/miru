@@ -17,8 +17,177 @@ const { eventDates, visibleRange, rangeDates, scheduleWeeks } = await server.ssr
     '/src/components/schedule/dates.ts',
 );
 const { useScheduleSource } = await server.ssrLoadModule('/src/composables/useScheduleSource.ts');
-const { useCalendarBooking } = await server.ssrLoadModule('/src/composables/useCalendarBooking.ts');
+const { useTimeSlots } = await server.ssrLoadModule('/src/composables/useTimeSlots.ts');
 const { parseDate } = await import('@internationalized/date');
+
+test('full-period overbooking bypasses exhausted capacity but never hard date restrictions', () => {
+    const scope = effectScope();
+    const overbookingSlot = ref({
+        value: 'whole-day',
+        start: '09:00',
+        end: '18:00',
+        warning: 'Confirm the whole period',
+    });
+    const rules = ref({
+        minValue: parseDate('2026-11-17'),
+        disabledDates: ['2026-11-21'],
+        disabledWeekdays: [0],
+        holidays: { '2026-11-20': 'Holiday' },
+        availability: {
+            '2026-11-19': { available: 0 },
+            '2026-11-24': { available: 0, closed: true },
+        },
+    });
+    const selection = scope.run(() =>
+        useTimeSlots({
+            date: '2026-11-18',
+            rules,
+            overbookingSlot,
+            maxValue: parseDate('2026-11-25'),
+            slots: [
+                {
+                    value: 'partial',
+                    label: 'Morning',
+                    available: true,
+                    used: 0,
+                    capacity: 2,
+                    warning: null,
+                    overbooking: false,
+                },
+            ],
+        }),
+    );
+    assert.equal(selection.selectDate('2026-11-19'), true);
+    assert.equal(selection.selectSlot('partial'), false);
+    assert.equal(selection.selectSlot('whole-day'), false);
+    assert.equal(selection.pending.value.value, 'whole-day');
+    assert.equal(selection.confirmSlot(), true);
+    assert.equal(selection.selectedSlot.value.start, '09:00');
+    assert.equal(selection.selectedSlot.value.end, '18:00');
+    assert.equal(selection.selectedSlot.value.overbooking, true);
+    for (const day of [
+        '2026-11-16',
+        '2026-11-20',
+        '2026-11-21',
+        '2026-11-22',
+        '2026-11-24',
+        '2026-11-26',
+    ]) {
+        assert.equal(selection.selectDate(day), false, day);
+    }
+    rules.value.availability['2026-11-19'] = { available: 0, closed: true };
+    assert.equal(selection.slot.value, null);
+    assert.equal(selection.selectSlot('whole-day'), false);
+    scope.stop();
+});
+
+test('overbooking permission and full-period changes invalidate pending and committed selections', () => {
+    const scope = effectScope();
+    const overbookingSlot = ref({
+        value: 'whole-day',
+        start: '09:00',
+        end: '18:00',
+        available: true,
+        warning: 'Confirm',
+    });
+    const selection = scope.run(() => useTimeSlots({ date: '2026-11-18', overbookingSlot }));
+    selection.selectSlot('whole-day');
+    overbookingSlot.value.available = false;
+    assert.equal(selection.pending.value, null);
+    assert.equal(selection.confirmSlot(), false);
+    overbookingSlot.value.available = true;
+    selection.selectSlot('whole-day');
+    assert.equal(selection.confirmSlot(), true);
+    overbookingSlot.value.end = '19:00';
+    assert.equal(selection.slot.value, null);
+    selection.selectSlot('whole-day');
+    overbookingSlot.value.start = '10:00';
+    assert.equal(selection.pending.value, null);
+    scope.stop();
+});
+
+test('fully booked dates remain unavailable without a permitted overbooking period', () => {
+    const scope = effectScope();
+    const selection = scope.run(() =>
+        useTimeSlots({
+            rules: { availability: { '2026-11-19': { available: 0 } } },
+        }),
+    );
+    assert.equal(selection.selectDate('2026-11-19'), false);
+    scope.stop();
+});
+
+test('TimeSlots composes Calendar and time-slot choices under its public component name', async () => {
+    const { default: TimeSlots } = await server.ssrLoadModule(
+        '/src/components/time-slots/TimeSlots.vue',
+    );
+    const html = await renderToString(
+        createSSRApp({
+            /**
+             * Render a time-slot picker with a server-provided unavailable slot.
+             * @returns
+             */
+            render: () =>
+                h(TimeSlots, {
+                    date: '2026-11-18',
+                    slots: [
+                        {
+                            value: 'full',
+                            label: 'Fully booked slot',
+                            capacity: 3,
+                            used: 3,
+                            available: false,
+                            warning: null,
+                            overbooking: false,
+                        },
+                    ],
+                }),
+        }),
+    );
+    assert.match(html, /data-slot="time-slots"/);
+    assert.match(html, /data-slot="calendar"/);
+    const fullSlot = (html.match(/<button\b[\s\S]*?<\/button>/g) ?? []).find((button) =>
+        button.includes('Fully booked slot'),
+    );
+    assert.ok(fullSlot);
+    assert.match(fullSlot, /\sdisabled(?:\s|=|>)/);
+});
+
+test('time-slot selection rejects blocked dates and resets selection when the day changes', () => {
+    const scope = effectScope();
+    const selection = scope.run(() =>
+        useTimeSlots({
+            date: '2026-11-18',
+            rules: {
+                minValue: parseDate('2026-11-17'),
+                disabledWeekdays: [0],
+                holidays: { '2026-11-20': 'Holiday' },
+                availability: { '2026-11-19': { available: 0 } },
+            },
+            maxValue: parseDate('2026-11-25'),
+            slots: [
+                {
+                    value: 'morning',
+                    label: 'Morning',
+                    capacity: 3,
+                    used: 1,
+                    available: true,
+                    warning: null,
+                    overbooking: false,
+                },
+            ],
+        }),
+    );
+    assert.equal(selection.selectSlot('morning'), true);
+    for (const day of ['2026-11-16', '2026-11-19', '2026-11-20', '2026-11-22', '2026-11-26']) {
+        assert.equal(selection.selectDate(day), false, day);
+        assert.equal(selection.date.value, '2026-11-18');
+        assert.equal(selection.slot.value, 'morning');
+    }
+    assert.equal(selection.selectDate('2026-11-23'), true);
+    assert.equal(selection.slot.value, null);
+    scope.stop();
+});
 test('month padding spans complete weeks, including year boundaries', () => {
     const r = visibleRange('2026-11-18', 'month');
     assert.deepEqual(r, { start: '2026-10-26', end: '2026-12-07' });
@@ -78,7 +247,15 @@ test('range cache reuses data and force refresh invalidates it', async () => {
     const key = ref('A');
     const scope = effectScope();
     const source = scope.run(() =>
-        useScheduleSource({ key, immediate: false, load: async () => ++calls }),
+        useScheduleSource({
+            key,
+            immediate: false,
+            /**
+             * Load the requested data or resource.
+             * @returns
+             */
+            load: async () => ++calls,
+        }),
     );
     await source.refresh(false);
     await source.refresh(false);
@@ -95,6 +272,10 @@ test('stale replies cannot overwrite a newly requested range', async () => {
         useScheduleSource({
             key,
             immediate: false,
+            /**
+             * Load the requested data or resource.
+             * @returns
+             */
             load: () => new Promise((resolve) => resolvers.push(resolve)),
         }),
     );
@@ -123,7 +304,7 @@ test('booking blocks unavailable slots and rechecks pending confirmation', async
         },
     ]);
     const scope = effectScope();
-    const booking = scope.run(() => useCalendarBooking({ date: '2026-11-18', slots }));
+    const booking = scope.run(() => useTimeSlots({ date: '2026-11-18', slots }));
     assert.equal(booking.selectSlot('a'), false);
     assert.ok(booking.pending.value);
     slots.value = [{ ...slots.value[0], available: false }];
@@ -141,6 +322,10 @@ test('single Calendar renders two months and hides outside dates', async () => {
     );
     const html = await renderToString(
         createSSRApp({
+            /**
+             * Render the schedule example.
+             * @returns
+             */
             render: () =>
                 h(Calendar, {
                     modelValue: parseDate('2026-11-18'),
@@ -161,6 +346,10 @@ test('Schedule SSR exposes connected navigation and does not mutate source event
     ]);
     const html = await renderToString(
         createSSRApp({
+            /**
+             * Render the schedule example.
+             * @returns
+             */
             render: () =>
                 h(Schedule, { date: '2026-11-18', events, views: ['month'], dayDetails: false }),
         }),
@@ -182,6 +371,10 @@ test('event details format exclusive all-day ends and render host details as tex
     );
     const html = await renderToString(
         createSSRApp({
+            /**
+             * Render the schedule example.
+             * @returns
+             */
             render: () =>
                 h(Details, {
                     locale: 'de-DE',

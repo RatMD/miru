@@ -179,7 +179,7 @@
     </ComboboxRoot>
 </template>
 
-<script setup lang="ts" generic="TValue extends string | string[] = string">
+<script lang="ts" generic="TValue extends string | string[] = string" setup>
 import type { CategoryOption } from './hierarchy';
 import type { HTMLAttributes } from 'vue';
 import { IconCheck, IconChevronDown, IconSearch } from '@tabler/icons-vue';
@@ -246,13 +246,20 @@ const props = withDefaults(
 const { guard } = useReadonlyField(() => props.readonly);
 const emit = defineEmits<{ 'update:modelValue': [value: TValue]; blur: [] }>();
 const open = ref(false);
-const combobox = ref<{ highlightSelected: () => void } | null>(null);
+const combobox = ref<{
+    /**
+     * Highlight the option matching the current hierarchy selection.
+     */
+    highlightSelected: () => void;
+} | null>(null);
 const search = ref('');
 const noneValue = '__category_none__';
 const allValue = '__category_all__';
 const selectedValues = computed<string[]>(() => {
     const value = props.modelValue;
-    if (Array.isArray(value)) return value;
+    if (Array.isArray(value)) {
+        return value;
+    }
     return value && value !== props.emptyValue ? [value] : [];
 });
 const selection = computed(() =>
@@ -263,9 +270,12 @@ const selection = computed(() =>
 );
 const selectedLabel = computed(() => {
     if (!selectedValues.value.length) {
-        if (props.clearable) return props.allLabel ?? trans('common.datatable.all');
-        if (props.allowNone && !props.multiple)
+        if (props.clearable) {
+            return props.allLabel ?? trans('common.datatable.all');
+        }
+        if (props.allowNone && !props.multiple) {
             return props.noneLabel ?? trans('common.form.hierarchy.none');
+        }
         return props.placeholder ?? trans('common.form.hierarchy.placeholder');
     }
     return selectedValues.value
@@ -280,15 +290,20 @@ const selectedLabel = computed(() => {
 /** Keep ancestor rows around matching categories so search retains hierarchy context. */
 const visibleOptions = computed(() => {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
-    if (!terms.length || !props.searchable) return props.options;
+    if (!terms.length || !props.searchable) {
+        return props.options;
+    }
     const visible = new Set<string>();
     const ancestors: CategoryOption[] = [];
     for (const option of props.options) {
-        while (ancestors.length && (ancestors.at(-1)?.depth ?? 0) >= (option.depth ?? 0))
+        while (ancestors.length && (ancestors.at(-1)?.depth ?? 0) >= (option.depth ?? 0)) {
             ancestors.pop();
+        }
         if (terms.every((term) => normalize(option.path ?? option.label).includes(term))) {
             visible.add(option.value);
-            for (const ancestor of ancestors) visible.add(ancestor.value);
+            for (const ancestor of ancestors) {
+                visible.add(ancestor.value);
+            }
         }
         ancestors.push(option);
     }
@@ -298,14 +313,28 @@ const optionGroups = computed(() => {
     const groups = new Map<string, { key: string; label?: string; options: CategoryOption[] }>();
     for (const option of visibleOptions.value) {
         const key = option.group_id ?? option.group ?? '';
-        if (!groups.has(key)) groups.set(key, { key, label: option.group, options: [] });
+        if (!groups.has(key)) {
+            groups.set(key, { key, label: option.group, options: [] });
+        }
         groups.get(key)!.options.push(option);
     }
     return [...groups.values()];
 });
+
+/**
+ * Resolve the display label of an available option.
+ * @param option
+ * @returns
+ */
 function optionLabel(option: CategoryOption): string {
     return [option.emoji, option.label].filter(Boolean).join(' ');
 }
+
+/**
+ * Convert the input into the contract expected by the consumer.
+ * @param value
+ * @returns
+ */
 function normalize(value: string): string {
     return value
         .toLocaleLowerCase()
@@ -313,14 +342,26 @@ function normalize(value: string): string {
         .replace(/\p{Diacritic}/gu, '')
         .trim();
 }
+
+/**
+ * Open the picker for the current control.
+ * @returns
+ */
 async function openPicker(): Promise<void> {
     open.value = true;
     await nextTick();
     combobox.value?.highlightSelected();
 }
+
+/**
+ * Apply the requested selection to the public model.
+ * @param value
+ */
 function updateSelection(value: unknown): void {
     if (props.multiple) {
-        if (!Array.isArray(value)) return;
+        if (!Array.isArray(value)) {
+            return;
+        }
         emit(
             'update:modelValue',
             (value.includes(allValue)

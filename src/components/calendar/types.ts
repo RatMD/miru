@@ -27,17 +27,18 @@ export interface CalendarRulesProps {
     /** Defaults to true when holiday data is supplied. */
     disableHolidays?: boolean;
     availability?: Readonly<Record<string, CalendarDayAvailability>>;
+    /** Permit selecting capacity-exhausted dates while preserving all hard date restrictions. */
+    allowFullyBookedDates?: boolean;
+    /**
+     * Check whether the supplied date is disabled.
+     * @param date
+     * @returns
+     */
     isDateDisabled?: (date: DateValue) => boolean;
+    /**
+     * Check whether the supplied date is unavailable for selection.
+     * @param date
+     * @returns
+     */
     isDateUnavailable?: (date: DateValue) => boolean;
-}
-/** Booking slot shape; the backend owns capacity and special-booking rules. */
-export interface CalendarTimeSlot {
-    value: string;
-    label: string;
-    used: number;
-    capacity: number;
-    available: boolean;
-    warning: string | null;
-    overbooking: boolean;
-    retained?: boolean;
 }

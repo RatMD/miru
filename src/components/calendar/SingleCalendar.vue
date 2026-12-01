@@ -82,7 +82,7 @@
             </CalendarNext>
         </CalendarHeader>
 
-        <div class="flex max-w-full gap-4 overflow-x-auto">
+        <div data-slot="calendar-months" class="flex max-w-full gap-4 overflow-x-auto">
             <div v-for="month in grid" :key="month.value.toString()">
                 <p v-if="grid.length > 1" class="pb-2 text-center text-sm font-medium">
                     {{
@@ -161,7 +161,7 @@
     </CalendarRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { CalendarRulesProps } from './types';
 import type { DateValue } from 'reka-ui';
 import { getLocalTimeZone, today } from '@internationalized/date';
@@ -219,8 +219,9 @@ const placeholderDate = shallowRef<DateValue>(
 watch(
     () => props.placeholder,
     (value) => {
-        if (value && value.toString() !== placeholderDate.value.toString())
+        if (value && value.toString() !== placeholderDate.value.toString()) {
             placeholderDate.value = value.copy();
+        }
     },
 );
 watch(placeholderDate, (value) => emit('update:placeholder', value));
@@ -236,14 +237,26 @@ const yearOptions = computed(() => {
 watch(
     () => props.modelValue,
     (value) => {
-        if (value) placeholderDate.value = value.copy();
+        if (value) {
+            placeholderDate.value = value.copy();
+        }
     },
 );
 
+/**
+ * Change the month for single calendar.
+ * @param date
+ * @param value
+ */
 function changeMonth(date: DateValue, value: string): void {
     placeholderDate.value = date.set({ month: Number(value) });
 }
 
+/**
+ * Change the year for single calendar.
+ * @param date
+ * @param value
+ */
 function changeYear(date: DateValue, value: string): void {
     placeholderDate.value = date.set({ year: Number(value) });
 }

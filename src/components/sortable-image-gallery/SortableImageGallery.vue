@@ -30,7 +30,8 @@
         </AttachmentList>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { AttachmentItem } from '../attachment';
 import type { FormLocaleOption } from '../form/types';
 import type { UploadImage } from './types';
@@ -63,6 +64,10 @@ const props = withDefaults(
         showType: false,
         showMime: false,
         showSize: true,
+        /**
+         * Create an empty locales collection.
+         * @returns
+         */
         locales: () => [],
     },
 );
@@ -75,6 +80,11 @@ const { trans } = useI18n();
 const attachments = computed<AttachmentItem[]>(() =>
     props.modelValue.map((image) => ({ ...image, kind: 'image' })),
 );
+
+/**
+ * Apply the supplied update to the current state.
+ * @param items
+ */
 function update(items: AttachmentItem[]) {
     emit(
         'update:modelValue',

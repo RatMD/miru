@@ -17,7 +17,7 @@
     </ProgressRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ProgressVariants } from '.';
 import type { ProgressRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

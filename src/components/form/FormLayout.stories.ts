@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import FormLayoutDemo from '../../stories/FormLayoutDemo.vue';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import FormLayoutDemo from '../../../.storybook/stories/FormLayoutDemo.vue';
 import {
     layoutSummaries,
     layoutDependencyMarkdown,
     describeLayoutControls,
     layoutApiCopy,
-} from '../../stories/layout-documentation';
+} from '../../../docs/shared/layout-documentation';
 import { FormLayout } from './index';
 
 const meta = {
@@ -34,8 +34,18 @@ const meta = {
         additionalActions: { control: false },
         modelValue: { control: false },
     },
+    /**
+     * Render the form layout example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { FormLayoutDemo },
+        /**
+         * Initialize form layout state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale || 'en',
@@ -54,6 +64,11 @@ export const Desktop: Story = { parameters: { layoutDemo: { device: 'desktop' } 
 export const Tablet: Story = { parameters: { layoutDemo: { device: 'tablet' } } };
 export const Smartphone: Story = {
     parameters: { layoutDemo: { device: 'mobile' } },
+    /**
+     * Verify the form layout story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const dock = canvasElement.querySelector(
@@ -80,6 +95,11 @@ export const Smartphone: Story = {
 };
 export const WithoutAdditionalActions: Story = {
     parameters: { layoutDemo: { device: 'mobile', additionalActions: false } },
+    /**
+     * Verify the form layout story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const dock = canvasElement.querySelector(
             '[data-slot="form-mobile-actions"]',
@@ -87,36 +107,52 @@ export const WithoutAdditionalActions: Story = {
         await waitFor(() => expect(within(dock).getAllByRole('button')).toHaveLength(2));
     },
 };
-export const WithFloatingAppBar: Story = {
-    parameters: { layoutDemo: { device: 'mobile', floatingAppBar: true } },
+export const WithAppBar: Story = {
+    parameters: { layoutDemo: { device: 'mobile', appBar: true } },
+    /**
+     * Verify the form layout story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const dock = canvasElement.querySelector('[data-slot="form-page-dock"]') as HTMLElement;
         const actions = dock.querySelector('[data-slot="form-mobile-actions"]') as HTMLElement;
-        const bar = dock.querySelector('[data-slot="floating-app-bar"]') as HTMLElement;
+        const bar = dock.querySelector('[data-slot="app-bar"]') as HTMLElement;
         await waitFor(() => expect(bar).toBeVisible());
         await expect(bar).toHaveAttribute('data-orientation', 'horizontal');
-        await expect(bar.classList.contains('ui-floating-app-bar-fixed')).toBe(false);
+        await expect(bar.classList.contains('ui-app-bar-fixed')).toBe(false);
         await expect(actions.getBoundingClientRect().bottom).toBeLessThanOrEqual(
             bar.getBoundingClientRect().top,
         );
     },
 };
 export const Hexagon: Story = {
-    parameters: { layoutDemo: { device: 'mobile', floatingAppBar: true, hexagon: true } },
+    parameters: { layoutDemo: { device: 'mobile', appBar: true, hexagon: true } },
 };
 export const Loading: Story = {
     args: { loading: true },
     parameters: { layoutDemo: { device: 'mobile' } },
+    /**
+     * Verify the form layout story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const dock = canvasElement.querySelector(
             '[data-slot="form-mobile-actions"]',
         ) as HTMLElement;
-        for (const button of within(dock).getAllByRole('button'))
+        for (const button of within(dock).getAllByRole('button')) {
             await expect(button).toBeDisabled();
+        }
     },
 };
 export const StandaloneSection: Story = {
-    parameters: { layoutDemo: { device: 'tablet', standalone: true, floatingAppBar: true } },
+    parameters: { layoutDemo: { device: 'tablet', standalone: true, appBar: true } },
+    /**
+     * Verify the form layout story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await userEvent.click(
             within(canvasElement).getByRole('tab', {
@@ -126,6 +162,6 @@ export const StandaloneSection: Story = {
         await waitFor(() =>
             expect(canvasElement.querySelector('[data-slot="form-mobile-actions"]')).toBeNull(),
         );
-        await expect(canvasElement.querySelector('[data-slot="floating-app-bar"]')).toBeVisible();
+        await expect(canvasElement.querySelector('[data-slot="app-bar"]')).toBeVisible();
     },
 };

@@ -7,7 +7,7 @@
     </RekaDropdownMenuArrow>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuArrowProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

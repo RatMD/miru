@@ -491,7 +491,8 @@
         </Overlay>
     </section>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type {
     ScheduleEvent,
     ScheduleRange,
@@ -552,6 +553,12 @@ const props = withDefaults(
         dayDetails?: boolean;
         eventDetails?: boolean;
         detailPresentation?: ScheduleDetailPresentation;
+        /**
+         * Compare two schedule events to determine their display order.
+         * @param left
+         * @param right
+         * @returns
+         */
         eventSort?: (left: ScheduleEvent, right: ScheduleEvent) => number;
         readonly?: boolean;
         canCreate?: boolean | ((date: string) => boolean);
@@ -568,8 +575,16 @@ const props = withDefaults(
     {
         presentation: 'full',
         eventDisplay: 'bars',
+        /**
+         * Provide the default views options.
+         * @returns
+         */
         views: () => ['week', 'month', 'agenda'],
         rangePresentation: 'cards',
+        /**
+         * Create an empty filters collection.
+         * @returns
+         */
         filters: () => [],
         filterMode: 'local',
         highlightSundays: true,
@@ -584,6 +599,10 @@ const props = withDefaults(
         canEdit: false,
         searchable: false,
         searchMode: 'local',
+        /**
+         * Create the default holidays configuration.
+         * @returns
+         */
         holidays: () => ({}),
         maxVisibleEvents: 4,
         markerLimit: 4,
@@ -593,13 +612,29 @@ const { trans, locale } = useI18n(() => props.locale);
 const dateModel = defineModel<string>('date');
 const initialDate = ref(props.today || dateInZone(new Date(), props.timeZone));
 const date = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => dateModel.value ?? initialDate.value,
-    set: (value: string) => { dateModel.value = value; },
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     */
+    set: (value: string) => {
+        dateModel.value = value;
+    },
 });
 const view = defineModel<ScheduleView>('view', { default: 'month' });
 const selectedDate = defineModel<string | null>('selectedDate', { default: null });
 const search = defineModel<string>('search', { default: '' });
-const filterValues = defineModel<Record<string, string>>('filterValues', { default: () => ({}) });
+const filterValues = defineModel<Record<string, string>>('filterValues', {
+    /**
+     * Create the default default configuration.
+     * @returns
+     */
+    default: () => ({}),
+});
 const filtersOpen = defineModel<boolean>('filtersOpen', { default: false });
 const filterId = useId(),
     slots = useSlots();
@@ -609,12 +644,25 @@ const activeFilterCount = computed(
         props.filters.filter((filter) => !!filterValues.value[filter.key]).length +
         (search.value.trim() ? 1 : 0),
 );
+
+/**
+ * Set the applied value of the requested filter.
+ * @param key
+ * @param value
+ */
 function setFilter(key: string, value: unknown) {
     const next = { ...filterValues.value };
-    if (!value || value === '__schedule_all__') delete next[key];
-    else next[key] = String(value);
+    if (!value || value === '__schedule_all__') {
+        delete next[key];
+    } else {
+        next[key] = String(value);
+    }
     filterValues.value = next;
 }
+
+/**
+ * Restore the default filter values.
+ */
 function resetFilters() {
     filterValues.value = {};
     search.value = '';
@@ -667,6 +715,13 @@ const touch = useMediaQuery('(hover: none), (pointer: coarse)');
 const selectedEventId = ref<string | null>(null),
     eventOpen = ref(false);
 const selectedEvent = computed(() => filtered.value.find((e) => e.id === selectedEventId.value));
+
+/**
+ * Format the supplied value for display.
+ * @param day
+ * @param options
+ * @returns
+ */
 function format(day: string, options: Intl.DateTimeFormatOptions) {
     return new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(
         new Date(day + 'T12:00:00Z'),
@@ -699,22 +754,56 @@ const currentLabel = computed(() =>
                   : 'today'),
     ),
 );
+
+/**
+ * Format a complete accessible calendar-day label.
+ * @param day
+ * @returns
+ */
 function dayLabel(day: string) {
     return format(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+/**
+ * Format the abbreviated weekday label.
+ * @param day
+ * @returns
+ */
 function weekday(day: string) {
     return format(day, { weekday: 'short' });
 }
+
+/**
+ * Apply the requested navigation state.
+ * @param offset
+ */
 function navigate(offset: number) {
     date.value = moveDate(date.value, offset, view.value);
 }
+
+/**
+ * Select today and move the schedule to the current date.
+ */
 function current() {
     date.value = today.value;
     selectedDate.value = today.value;
 }
+
+/**
+ * Change the view for schedule.
+ * @param value
+ */
 function changeView(value: unknown) {
-    if (props.views.includes(value as ScheduleView)) view.value = value as ScheduleView;
+    if (props.views.includes(value as ScheduleView)) {
+        view.value = value as ScheduleView;
+    }
 }
+
+/**
+ * Find the events associated with the requested date.
+ * @param day
+ * @returns
+ */
 function eventsFor(day: string) {
     return filtered.value
         .filter((e) => {
@@ -727,26 +816,54 @@ function eventsFor(day: string) {
         );
 }
 const agendaDays = computed(() => dates.value.filter((day) => eventsFor(day).length));
+
+/**
+ * Apply the requested calendar day.
+ * @param day
+ */
 function selectDay(day: string) {
     selectedDate.value = day;
     emit('select-date', day);
 }
+
+/**
+ * Open the selected calendar event.
+ * @param event
+ */
 function openEvent(event: ScheduleEvent) {
     selectedEventId.value = event.id;
     eventOpen.value = props.eventDetails;
     emit('select-event', event);
 }
+
+/**
+ * Translate the create-event label for the requested date.
+ * @param day
+ * @returns
+ */
 function createLabel(day: string) {
     return trans('common.schedule.create_on', {
         date: format(day, { day: 'numeric', month: 'long', year: 'numeric' }),
     });
 }
+
+/**
+ * Check whether the host permits creating an event on this date.
+ * @param day
+ * @returns
+ */
 function creatable(day: string) {
     return (
         !props.readonly &&
         (typeof props.canCreate === 'function' ? props.canCreate(day) : props.canCreate)
     );
 }
+
+/**
+ * Check whether the host permits editing this event.
+ * @param event
+ * @returns
+ */
 function editable(event: ScheduleEvent) {
     return (
         !props.readonly &&
@@ -754,29 +871,53 @@ function editable(event: ScheduleEvent) {
         (typeof props.canEdit === 'function' ? props.canEdit(event) : props.canEdit)
     );
 }
+
+/**
+ * Resolve the holiday associated with the supplied date.
+ * @param day
+ * @returns
+ */
 function holidayFor(day: string) {
     return (
         props.holidays[day] ||
         props.events.find((e) => {
-            if (!e.holiday) return false;
+            if (!e.holiday) {
+                return false;
+            }
             const r = eventDates(e, props.timeZone);
             return r.start <= day && r.end > day;
         })?.title
     );
 }
+
+/**
+ * Check whether a date should receive Sunday or holiday highlighting.
+ * @param day
+ * @returns
+ */
 function redDay(day: string) {
     return (
         (props.highlightSundays && new Date(day + 'T12:00:00Z').getUTCDay() === 0) ||
         (props.highlightHolidays && !!holidayFor(day))
     );
 }
+
+/**
+ * Calculate the create-event control opacity from hover and input state.
+ * @param index
+ * @returns
+ */
 function plusOpacity(index: number) {
     const always =
         props.createVisibility === 'always' ||
         (props.createVisibility !== 'hover' && props.presentation === 'full');
     const base = always ? 0.35 : 0;
-    if (touch.value) return 1;
-    if (hovered.value === null) return base;
+    if (touch.value) {
+        return 1;
+    }
+    if (hovered.value === null) {
+        return base;
+    }
     const row = Math.abs(Math.floor(index / 7) - Math.floor(hovered.value / 7)),
         col = Math.abs((index % 7) - (hovered.value % 7));
     return Math.max(
@@ -784,15 +925,29 @@ function plusOpacity(index: number) {
         row === 0 && col === 0 ? 1 : row + col === 1 ? 0.5 : row === 1 && col === 1 ? 0.15 : 0,
     );
 }
+
+/**
+ * Select visible event segments for a collapsed or expanded week.
+ * @param week
+ * @returns
+ */
 function segments(week: ScheduleWeek) {
     return expandedWeeks.value.has(week.dates[0]!)
         ? week.segments
         : week.segments.filter((s) => s.lane < props.maxVisibleEvents);
 }
+
+/**
+ * Toggle the requested week in the calendar selection.
+ * @param key
+ */
 function toggleWeek(key: string) {
     const next = new Set(expandedWeeks.value);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
+    if (next.has(key)) {
+        next.delete(key);
+    } else {
+        next.add(key);
+    }
     expandedWeeks.value = next;
 }
 watch(
@@ -805,9 +960,12 @@ watch(
     { immediate: true },
 );
 watch(selectedEvent, (value) => {
-    if (!value) eventOpen.value = false;
+    if (!value) {
+        eventOpen.value = false;
+    }
 });
 </script>
+
 <style scoped>
 .schedule-filters {
     display: grid;

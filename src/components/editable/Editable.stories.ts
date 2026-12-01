@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentDescription } from '../../stories/component-descriptions';
-import EditableDemo from '../../stories/EditableDemo.vue';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import EditableDemo from '../../../.storybook/stories/EditableDemo.vue';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { Editable } from './index';
 const meta: Meta = {
     title: 'FormFields/Editable',
@@ -49,8 +49,18 @@ const meta: Meta = {
         size: { control: 'select', options: ['sm', 'default', 'lg'] },
         activationMode: { control: 'select', options: ['none', 'focus', 'dblclick'] },
     },
+    /**
+     * Render the editable example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { EditableDemo },
+        /**
+         * Initialize editable state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en', asyncSave: !!parameters.asyncSave }),
         template: '<EditableDemo :args="args" :locale="locale" :async-save="asyncSave" />',
     }),
@@ -58,6 +68,11 @@ const meta: Meta = {
 describeFormFieldControls('Editable', meta.argTypes);
 export default meta;
 export const Default: StoryObj = {
+    /**
+     * Verify the editable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const area = canvasElement.querySelector<HTMLElement>('[data-slot="editable-area"]')!;
@@ -89,6 +104,11 @@ export const Default: StoryObj = {
 };
 export const AsyncSave: StoryObj = {
     parameters: { asyncSave: true },
+    /**
+     * Verify the editable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: /^(Edit|Bearbeiten)$/ }));
@@ -107,6 +127,11 @@ export const AsyncSave: StoryObj = {
 };
 export const FailedSave: StoryObj = {
     parameters: { asyncSave: true },
+    /**
+     * Verify the editable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: /^(Edit|Bearbeiten)$/ }));
@@ -140,6 +165,11 @@ export const SingleLine: StoryObj = { args: { multiline: false } };
 
 export const ContentSizing: StoryObj = {
     args: { modelValue: 'Short', minWidth: '4ch' },
+    /**
+     * Verify the editable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const area = canvasElement.querySelector<HTMLElement>('[data-slot="editable-area"]')!;

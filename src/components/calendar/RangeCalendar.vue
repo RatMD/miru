@@ -83,7 +83,7 @@
                 </Button>
             </RangeCalendarNext>
         </RangeCalendarHeader>
-        <div class="flex gap-4">
+        <div data-slot="calendar-months" class="flex gap-4">
             <div v-for="month in grid" :key="month.value.toString()">
                 <p v-if="numberOfMonths > 1" class="pb-3 text-center text-sm font-medium">
                     {{ monthCaption(month.value) }}
@@ -151,7 +151,7 @@
     </RangeCalendarRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { CalendarRulesProps } from './types';
 import type { DateRange, DateValue } from 'reka-ui';
 import { endOfMonth, getLocalTimeZone, startOfMonth, today } from '@internationalized/date';
@@ -194,6 +194,10 @@ const props = withDefaults(
         }
     >(),
     {
+        /**
+         * Create the default model value configuration.
+         * @returns
+         */
         modelValue: () => ({ start: undefined, end: undefined }),
 
         numberOfMonths: 2,
@@ -217,8 +221,9 @@ const resolvedHideOutsideDays = computed(() => props.hideOutsideDays ?? props.nu
 watch(
     () => props.placeholder,
     (value) => {
-        if (value && value.toString() !== placeholderDate.value.toString())
+        if (value && value.toString() !== placeholderDate.value.toString()) {
             placeholderDate.value = value.copy();
+        }
     },
 );
 watch(placeholderDate, (value) => emit('update:placeholder', value));
@@ -232,22 +237,46 @@ const yearOptions = computed(() =>
 watch(
     () => props.modelValue.start,
     (value) => {
-        if (value) placeholderDate.value = value.copy();
+        if (value) {
+            placeholderDate.value = value.copy();
+        }
     },
 );
+
+/**
+ * Change the month for range calendar.
+ * @param value
+ */
 function changeMonth(value: string): void {
     placeholderDate.value = placeholderDate.value.set({ month: Number(value) });
     navigationRevision.value++;
 }
+
+/**
+ * Change the year for range calendar.
+ * @param value
+ */
 function changeYear(value: string): void {
     placeholderDate.value = placeholderDate.value.set({ year: Number(value) });
     navigationRevision.value++;
 }
+
+/**
+ * Format the calendar month and year in the active locale.
+ * @param value
+ * @returns
+ */
 function monthCaption(value: DateValue): string {
     return new Intl.DateTimeFormat(resolvedLocale.value, { month: 'long', year: 'numeric' }).format(
         value.toDate(getLocalTimeZone()),
     );
 }
+
+/**
+ * Check whether the date lies outside the visible calendar range.
+ * @param value
+ * @returns
+ */
 function outsideVisibleRange(value: DateValue): boolean {
     return (
         value.compare(startOfMonth(placeholderDate.value)) < 0 ||
@@ -256,8 +285,16 @@ function outsideVisibleRange(value: DateValue): boolean {
     );
 }
 
+/**
+ * Check whether a date outside the displayed month should be hidden.
+ * @param value
+ * @param month
+ * @returns
+ */
 function hiddenOutsideDay(value: DateValue, month: DateValue): boolean {
-    if (!resolvedHideOutsideDays.value) return false;
+    if (!resolvedHideOutsideDays.value) {
+        return false;
+    }
 
     const outsideMonth =
         value.compare(startOfMonth(month)) < 0 || value.compare(endOfMonth(month)) > 0;

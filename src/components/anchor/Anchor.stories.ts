@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { defineComponent, h, ref } from 'vue';
-import { anchorApiCopy } from '../../stories/anchor-documentation';
-import { AnchorDocs } from '../../stories/AnchorDocs';
-import { componentDescription } from '../../stories/component-descriptions';
+import { AnchorDocs } from '../../../.storybook/stories/AnchorDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { anchorApiCopy } from '../../../docs/shared/anchor-documentation';
 import { inlineColorVariants } from '../inline-variants';
 import { Anchor } from './index';
 
@@ -46,8 +46,17 @@ const meta = {
             },
         ]),
     ),
+    /**
+     * Render the anchor example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Anchor },
+        /**
+         * Initialize anchor state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template:
             '<p>Continue to <Anchor v-bind="args" @click.prevent>your workspace</Anchor>.</p>',
@@ -56,8 +65,16 @@ const meta = {
 export default meta;
 export const Default: StoryObj = {};
 export const Variants: StoryObj = {
+    /**
+     * Render the anchor example.
+     * @returns
+     */
     render: () => ({
         components: { Anchor },
+        /**
+         * Initialize anchor state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ variants: inlineColorVariants }),
         template:
             '<div class="flex flex-wrap gap-5"><Anchor v-for="variant in variants" :key="variant" href="#example" :variant="variant" underline="always" @click.prevent>{{ variant }}</Anchor></div>',
@@ -69,12 +86,25 @@ export const WithoutUnderline: StoryObj = { args: { underline: 'none' } };
 export const Disabled: StoryObj = { args: { disabled: true } };
 export const NewTab: StoryObj = { args: { href: 'https://miru.at', target: '_blank' } };
 export const AsChild: StoryObj = {
+    /**
+     * Render the anchor example.
+     * @returns
+     */
     render: () => ({
         components: { Anchor },
+        /**
+         * Initialize anchor state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ clicks: ref(0) }),
         template:
             '<div><Anchor as-child disabled><a href="#blocked" @click="clicks++">Disabled router adapter</a></Anchor><output data-testid="clicks">{{ clicks }}</output></div>',
     }),
+    /**
+     * Verify the anchor story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('link'));
@@ -84,11 +114,20 @@ export const AsChild: StoryObj = {
 
 export const External: StoryObj = { args: { external: true, href: 'https://miru.at' } };
 export const AsChildExternal: StoryObj = {
+    /**
+     * Render the anchor example.
+     * @returns
+     */
     render: () => ({
         components: { Anchor },
         template:
             '<Anchor as-child external target="_blank"><a href="https://miru.at">External adapter</a></Anchor>',
     }),
+    /**
+     * Verify the anchor story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const link = within(canvasElement).getByRole('link');
         await expect(link.querySelector('[data-slot="anchor-external-icon"]')).not.toBeNull();
@@ -97,10 +136,20 @@ export const AsChildExternal: StoryObj = {
 };
 
 export const RouterAdapterExternal: StoryObj = {
+    /**
+     * Render the anchor example.
+     * @returns
+     */
     render: () => ({
         components: {
             Anchor,
             RouterAdapter: defineComponent({
+                /**
+                 * Initialize anchor state and expose its bindings.
+                 * @param _
+                 * @param param1
+                 * @returns
+                 */
                 setup:
                     (_, { slots }) =>
                     () =>
@@ -110,6 +159,11 @@ export const RouterAdapterExternal: StoryObj = {
         template:
             '<Anchor as-child external href="https://miru.at" target="_blank"><RouterAdapter>External router destination</RouterAdapter></Anchor>',
     }),
+    /**
+     * Verify the anchor story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const link = within(canvasElement).getByRole('link');
         await expect(link.querySelector('[data-slot="anchor-external-icon"]')).not.toBeNull();

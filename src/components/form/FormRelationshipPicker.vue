@@ -34,7 +34,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormOption } from './types';
 import { computed, ref } from 'vue';
 import { useI18n } from '../../composables/useI18n';
@@ -53,17 +53,29 @@ const emit = defineEmits<{
 const search = ref('');
 const filteredOptions = computed(() => {
     const query = search.value.trim().toLocaleLowerCase();
-    if (query === '') return props.options;
+    if (query === '') {
+        return props.options;
+    }
 
     return props.options.filter((option) => optionText(option).toLocaleLowerCase().includes(query));
 });
 
+/**
+ * Resolve the searchable text of an available option.
+ * @param option
+ * @returns
+ */
 function optionText(option: FormOption): string {
     return 'translation' in option.label
         ? trans(option.label.translation, stringReplacements(option.label.replacements))
         : option.label.value;
 }
 
+/**
+ * Apply named replacements to a translated string.
+ * @param replacements
+ * @returns
+ */
 function stringReplacements(
     replacements?: Record<string, string | number>,
 ): Record<string, string> | undefined {
@@ -74,6 +86,11 @@ function stringReplacements(
           );
 }
 
+/**
+ * Toggle the selected value or open state.
+ * @param value
+ * @param selected
+ */
 function toggle(value: string, selected: boolean): void {
     emit(
         'update:modelValue',

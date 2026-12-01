@@ -1,5 +1,5 @@
 @import '../src/styles/index.css';
-@source '../src/stories';
+@source './stories';
 @source '../src/components/**/*.stories.ts';
 
 html,

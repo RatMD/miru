@@ -9,7 +9,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { InputGroupVariants } from '.';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
@@ -25,6 +25,10 @@ const props = withDefaults(
     },
 );
 
+/**
+ * Forward addon clicks to the input when appropriate.
+ * @param e
+ */
 function handleInputGroupAddonClick(e: MouseEvent) {
     const currentTarget = e.currentTarget as HTMLElement | null;
     const target = e.target as HTMLElement | null;

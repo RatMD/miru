@@ -21,11 +21,19 @@ test('promise notifications preserve fulfilled results, async messages and final
     const calls = [];
     const handle = toast.promise(Promise.resolve({ id: 42 }), {
         loading: 'Saving',
+        /**
+         * Resolve the success for the current context.
+         * @param value
+         * @returns
+         */
         success: async (value) => {
             calls.push(value.id);
             return { message: 'Saved', description: String(value.id) };
         },
         error: 'Failed',
+        /**
+         * Run the registered cleanup after the operation settles.
+         */
         finally: () => {
             calls.push('finally');
         },
@@ -42,6 +50,11 @@ test('promise notification failures remain observable to callers without storing
     let received;
     const handle = toast.promise(() => Promise.reject(cause), {
         loading: 'Saving',
+        /**
+         * Resolve the error for the current context.
+         * @param error
+         * @returns
+         */
         error: (error) => {
             received = error;
             return 'Failed';

@@ -75,7 +75,8 @@
         <span class="sr-only" role="status" aria-live="polite">{{ announcement }}</span>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { FormLocaleOption } from '../form/types';
 import type { AttachmentItem } from './types';
 import type Sortable from 'sortablejs';
@@ -139,6 +140,10 @@ const props = withDefaults(
         mimeMaxLength: 40,
         sizeDigits: 1,
         sizeMetric: false,
+        /**
+         * Create an empty locales collection.
+         * @returns
+         */
         locales: () => [],
     },
 );
@@ -154,6 +159,12 @@ const list = ref<HTMLElement | null>(null);
 const announcement = ref('');
 let instance: Sortable | undefined;
 let disposed = false;
+
+/**
+ * Move the selected item in the requested direction.
+ * @param from
+ * @param to
+ */
 function move(from: number, to: number) {
     if (
         props.disabled ||
@@ -163,8 +174,9 @@ function move(from: number, to: number) {
         from === to ||
         props.modelValue[from]?.disabled ||
         props.modelValue[to]?.disabled
-    )
+    ) {
         return;
+    }
     const items = [...props.modelValue];
     const item = items.splice(from, 1)[0]!;
     items.splice(to, 0, item);
@@ -178,21 +190,34 @@ function move(from: number, to: number) {
         position: to + 1,
     });
 }
+
+/**
+ * Remove the selected item and update the collection.
+ * @param id
+ */
 function remove(id: string) {
     if (
         props.disabled ||
         !props.removable ||
         props.modelValue.find((item) => item.id === id)?.disabled
-    )
+    ) {
         return;
+    }
     emit(
         'update:modelValue',
         props.modelValue.filter((item) => item.id !== id),
     );
     emit('remove', id);
 }
+
+/**
+ * Apply changes to the requested collection item.
+ * @param item
+ */
 function updateItem(item: AttachmentItem) {
-    if (props.disabled || props.modelValue.find((value) => value.id === item.id)?.disabled) return;
+    if (props.disabled || props.modelValue.find((value) => value.id === item.id)?.disabled) {
+        return;
+    }
     emit(
         'update:modelValue',
         props.modelValue.map((value) => (value.id === item.id ? item : value)),
@@ -201,20 +226,33 @@ function updateItem(item: AttachmentItem) {
 }
 onMounted(async () => {
     const { default: Sortable } = await import('sortablejs');
-    if (disposed || !list.value) return;
+    if (disposed || !list.value) {
+        return;
+    }
     instance = Sortable.create(list.value, {
         handle: '[data-slot="attachment-drag-handle"]',
         animation: 150,
         ghostClass: 'opacity-30',
         disabled: props.disabled || !props.sortable || !props.dragHandle,
+        /**
+         * Handle move events for attachment list.
+         * @param event
+         * @returns
+         */
         onMove(event) {
             return (
                 !event.dragged.querySelector('[data-slot="attachment-drag-handle"]:disabled') &&
                 !event.related.querySelector('[data-slot="attachment-drag-handle"]:disabled')
             );
         },
+        /**
+         * Handle end events for attachment list.
+         * @param event
+         */
         onEnd(event) {
-            if (event.oldIndex === undefined || event.newIndex === undefined) return;
+            if (event.oldIndex === undefined || event.newIndex === undefined) {
+                return;
+            }
             const siblings = Array.from(event.to.children).filter((child) => child !== event.item);
             event.to.insertBefore(event.item, siblings[event.oldIndex] ?? null);
             move(event.oldIndex, event.newIndex);

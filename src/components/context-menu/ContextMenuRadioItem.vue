@@ -18,6 +18,7 @@
         <slot />
     </ContextMenuRadioItem>
 </template>
+
 <script lang="ts" setup>
 import type { ContextMenuRadioItemEmits, ContextMenuRadioItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

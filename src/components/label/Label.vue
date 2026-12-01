@@ -37,7 +37,7 @@
     </Label>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { UiLabelProps } from './types';
 import { IconCheck, IconX } from '@tabler/icons-vue';
 import { reactiveOmit } from '@vueuse/core';

@@ -21,12 +21,26 @@ declare module '../types/adapters' {
     }
 }
 
-/** Explicit optional entry point; the host application provides Inertia. */
+/**
+ * Explicit optional entry point; the host application provides Inertia.
+ * @param defaults
+ * @returns
+ */
 export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): FormAdapter {
     return {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @param context
+         * @returns
+         */
         submit(context) {
             return new Promise<FormAdapterResult>((resolve, reject) => {
                 let settled = false;
+
+                /**
+                 * Complete the pending operation once and ignore later results.
+                 * @param result
+                 */
                 const settle = (result: FormAdapterResult) => {
                     if (!settled) {
                         settled = true;
@@ -40,22 +54,39 @@ export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): For
                         ...options,
                         method: context.method,
                         data: context.payload as RequestPayload,
+                        /**
+                         * Handle before events for inertia.
+                         * @param visit
+                         * @returns
+                         */
                         onBefore: (visit) => {
                             const result = options.onBefore?.(visit);
-                            if (result === false)
+                            if (result === false) {
                                 settle({
                                     status: 'error',
                                     source: 'transport',
                                     message: context.cancelledMessage,
                                 });
+                            }
                             return result;
                         },
+                        /**
+                         * Handle success events for inertia.
+                         * @param page
+                         */
                         onSuccess: (page) => {
                             settle({ status: 'success', result: page });
                         },
+                        /**
+                         * Handle error events for inertia.
+                         * @param errors
+                         */
                         onError: (errors) => {
                             settle({ status: 'error', source: 'server', errors });
                         },
+                        /**
+                         * Handle cancel events for inertia.
+                         */
                         onCancel: () => {
                             settle({
                                 status: 'error',
@@ -63,6 +94,11 @@ export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): For
                                 message: context.cancelledMessage,
                             });
                         },
+                        /**
+                         * Handle network error events for inertia.
+                         * @param error
+                         * @returns
+                         */
                         onNetworkError: (error) => {
                             settle({
                                 status: 'error',
@@ -71,6 +107,11 @@ export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): For
                             });
                             return options.onNetworkError?.(error);
                         },
+                        /**
+                         * Handle http exception events for inertia.
+                         * @param event
+                         * @returns
+                         */
                         onHttpException: (event) => {
                             settle({
                                 status: 'error',
@@ -79,6 +120,10 @@ export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): For
                             });
                             return options.onHttpException?.(event);
                         },
+                        /**
+                         * Handle finish events for inertia.
+                         * @param visit
+                         */
                         onFinish: (visit) => {
                             settle({
                                 status: 'error',
@@ -96,10 +141,18 @@ export function createInertiaFormAdapter(defaults: InertiaFormOptions = {}): For
     };
 }
 
-/** Adapt Inertia navigation without exposing its runtime in Miru's core entry points. */
+/**
+ * Adapt Inertia navigation without exposing its runtime in Miru's core entry points.
+ * @returns
+ */
 export function createInertiaNavigationAdapter(): NavigationAdapter {
     return {
         link: Link,
+        /**
+         * Navigate to the requested URL using the configured transport.
+         * @param url
+         * @param options
+         */
         visit(url, options = {}) {
             router.visit(url, { ...options, data: options.data as RequestPayload });
         },
@@ -111,14 +164,26 @@ interface UiPageProps {
     app?: { locale?: string; toasts?: PageToast[] };
 }
 
-/** Supply Inertia transport, navigation and reactive page defaults to createMiru(). */
+/**
+ * Supply Inertia transport, navigation and reactive page defaults to createMiru().
+ * @param options
+ * @returns
+ */
 export function inertiaAdapter(options: InertiaFormOptions = {}): MiruAdapter {
     const page = usePage<UiPageProps>();
     return {
         formAdapter: 'inertia',
         formAdapters: { inertia: createInertiaFormAdapter(options) },
         navigation: createInertiaNavigationAdapter(),
+        /**
+         * Read the locale supplied by the Inertia page.
+         * @returns
+         */
         locale: () => page.props?.app?.locale,
+        /**
+         * Read the notifications supplied by the Inertia page.
+         * @returns
+         */
         pageToasts: () => page.props?.app?.toasts,
     };
 }

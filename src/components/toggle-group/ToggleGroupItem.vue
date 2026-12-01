@@ -23,7 +23,7 @@
     </ToggleGroupItem>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ToggleVariants } from '../toggle';
 import type { ToggleGroupItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

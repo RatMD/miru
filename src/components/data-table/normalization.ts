@@ -1,145 +1,69 @@
 import type {
-    DataTableFormat,
     DataTableBackendAdapter,
     DataTableSource,
-    LaravelPagination,
-    LaravelListPayload,
+    ListPagination,
     ListPayload,
     ListState,
-    LucidPagination,
-    LucidListPayload,
 } from './contracts';
 
-/** Keep pager availability consistent even when a JSON endpoint omits navigation URLs. */
+/** Required page facts plus optional native metadata, without backend-specific fields. */
+export type ListPaginationInput<T> = Pick<
+    ListPagination<T>,
+    'data' | 'current_page' | 'last_page' | 'per_page' | 'total'
+> &
+    Partial<Omit<ListPagination<T>, 'from' | 'to'>> & { from?: number | null; to?: number | null };
+
+/**
+ * Complete native pagination metadata and synthesize missing page URLs.
+ * @param pagination
+ * @param path
+ * @returns
+ */
 export function normalizePagination<T>(
-    pagination: LucidPagination<T>,
+    pagination: ListPaginationInput<T>,
     path = '',
-): ListPayload<T>['results'] {
-    const { data, meta } = pagination;
+): ListPagination<T> {
+    const { data, current_page, per_page, total } = pagination;
+    path = pagination.path || path;
+    const last_page = Math.max(1, pagination.last_page);
+
+    /**
+     * Build a page URL while preserving the existing query parameters.
+     * @param page
+     * @returns
+     */
     const pageUrl = (page: number): string => {
         const [pathname, query = ''] = path.split('?');
         const parameters = new URLSearchParams(query);
         parameters.set('page', String(page));
         return pathname + '?' + parameters.toString();
     };
-    const from = meta.total === 0 ? 0 : (meta.currentPage - 1) * meta.perPage + 1;
     return {
         data,
-        current_page: meta.currentPage,
-        first_page: meta.firstPage ?? 1,
-        last_page: Math.max(1, meta.lastPage),
-        per_page: meta.perPage,
-        total: meta.total,
-        from,
-        to: meta.total === 0 ? 0 : Math.min(meta.currentPage * meta.perPage, meta.total),
+        current_page,
+        first_page: pagination.first_page ?? 1,
+        last_page,
+        per_page,
+        total,
+        from: total ? (pagination.from ?? (current_page - 1) * per_page + 1) : 0,
+        to: total ? (pagination.to ?? Math.min(current_page * per_page, total)) : 0,
         path,
-        first_page_url: meta.firstPageUrl ?? pageUrl(1),
-        last_page_url: meta.lastPageUrl ?? pageUrl(Math.max(1, meta.lastPage)),
+        first_page_url: pagination.first_page_url ?? pageUrl(1),
+        last_page_url: pagination.last_page_url ?? pageUrl(last_page),
         prev_page_url:
-            meta.currentPage > 1 ? meta.previousPageUrl || pageUrl(meta.currentPage - 1) : null,
+            current_page > 1 ? pagination.prev_page_url || pageUrl(current_page - 1) : null,
         next_page_url:
-            meta.currentPage < meta.lastPage
-                ? meta.nextPageUrl || pageUrl(meta.currentPage + 1)
-                : null,
-        links: [],
+            current_page < last_page ? pagination.next_page_url || pageUrl(current_page + 1) : null,
+        links: pagination.links ?? [],
     };
 }
 
-/** Accept Laravel's paginator without requiring first_page or non-null ranges. */
-export function adaptLaravelPagination<T>(
-    pagination: LaravelPagination<T>,
-    path = '',
-): ListPayload<T>['results'] {
-    const normalized = normalizePagination(
-        {
-            data: pagination.data,
-            meta: {
-                currentPage: pagination.current_page,
-                lastPage: pagination.last_page,
-                perPage: pagination.per_page,
-                total: pagination.total,
-                firstPageUrl: pagination.first_page_url,
-                lastPageUrl: pagination.last_page_url,
-                previousPageUrl: pagination.prev_page_url,
-                nextPageUrl: pagination.next_page_url,
-            },
-        },
-        pagination.path || path,
-    );
-    return {
-        ...normalized,
-        from: pagination.data.length ? (pagination.from ?? normalized.from) : 0,
-        to: pagination.data.length ? (pagination.to ?? normalized.to) : 0,
-        links: pagination.links ?? normalized.links,
-    };
-}
-
-export function adaptLaravelList<T>(list: LaravelListPayload<T>, path = ''): ListPayload<T> {
-    const results = adaptLaravelPagination(list.results, path);
-    const search =
-        list.state?.search ??
-        (typeof list.filters.search === 'string' ? list.filters.search : null);
-    return {
-        results,
-        config: list.config,
-        filters: { ...list.filters, search: list.filters.search ?? search ?? undefined },
-        state: {
-            page: list.state?.page ?? results.current_page,
-            per_page: list.state?.per_page ?? results.per_page,
-            order_by: list.state?.order_by ?? '',
-            order: list.state?.order ?? 'ASC',
-            search,
-        },
-    };
-}
-
-export const adaptLucidPagination = normalizePagination;
-
-/** Normalize once at the boundary; rendering and all column factories use the same contract. */
-export function adaptLucidList<T>(list: LucidListPayload<T>, path = ''): ListPayload<T> {
-    const results = adaptLucidPagination(list.results, path);
-    return {
-        results,
-        config: list.config,
-        filters: {
-            ...list.filters,
-            search: list.filters.search ?? list.state?.search ?? undefined,
-        },
-        state: {
-            page: list.state?.page ?? results.current_page,
-            per_page: list.state?.perPage ?? results.per_page,
-            order_by: list.state?.orderBy ?? '',
-            order: list.state?.order === 'desc' ? 'DESC' : 'ASC',
-            search:
-                list.state?.search ??
-                (typeof list.filters.search === 'string' ? list.filters.search : null),
-        },
-    };
-}
-
-export interface LucidQueryOptions {
-    /** Applications choose their endpoint's page-size parameter, e.g. perPage or limit. */
-    perPageKey?: string;
-    /** Flatten ranges, encode multi-values or apply domain-specific names in the host. */
-    serializeFilters?: (filters: Record<string, unknown>) => Record<string, unknown>;
-}
-
-/** Lucid supplies pagination metadata, not an endpoint query convention; these defaults are configurable. */
-export function serializeLucidQuery(
-    state: ListState,
-    filters: Record<string, unknown>,
-    options: LucidQueryOptions = {},
-): Record<string, unknown> {
-    return {
-        ...(options.serializeFilters?.(filters) ?? filters),
-        page: state.page,
-        [options.perPageKey ?? 'perPage']: state.per_page,
-        orderBy: state.order_by,
-        order: state.order.toLowerCase(),
-        search: state.search,
-    };
-}
-
+/**
+ * Serialize native DataTable state and filters for navigation.
+ * @param state
+ * @param filters
+ * @returns
+ */
 export function serializeMiruQuery(state: ListState, filters: Record<string, unknown>) {
     return {
         page: state.page,
@@ -150,36 +74,28 @@ export function serializeMiruQuery(state: ListState, filters: Record<string, unk
     };
 }
 
-/** Resolve component data conventions without importing any transport integration. */
-export function resolveDataTableAdapter(
-    format: DataTableFormat,
-    options: LucidQueryOptions = {},
-): DataTableBackendAdapter {
-    if (format === 'lucid')
-        return {
-            format,
-            normalize: <T>(source: DataTableSource<T>, path?: string) =>
-                adaptLucidList(source as LucidListPayload<T>, path),
-            serializeQuery: (state, filters) => serializeLucidQuery(state, filters, options),
-        };
-    if (format === 'laravel')
-        return {
-            format,
-            normalize: <T>(source: DataTableSource<T>, path?: string) =>
-                adaptLaravelList(source as LaravelListPayload<T>, path),
-            serializeQuery: serializeMiruQuery,
-            queryProps: ['list'],
-        };
-    return {
-        format: 'default',
-        normalize: <T>(source: DataTableSource<T>) => source as ListPayload<T>,
-        serializeQuery: serializeMiruQuery,
-        queryProps: ['list'],
-    };
-}
+/** Native list handling; importing the core does not load backend adapters. */
+export const defaultDataTableAdapter: DataTableBackendAdapter = {
+    format: 'default',
+    /**
+     * Convert the input into the contract expected by the consumer.
+     * @param source
+     * @returns
+     */
+    normalize: <T>(source: DataTableSource<T>) => source as ListPayload<T>,
+    serializeQuery: serializeMiruQuery,
+    queryProps: ['list'],
+};
+
+/**
+ * Normalize through an explicitly supplied adapter or retain the native list as-is.
+ * @param source
+ * @param adapter
+ * @returns
+ */
 export function normalizeDataTableList<T>(
     source: DataTableSource<T>,
-    format: DataTableFormat,
+    adapter: DataTableBackendAdapter = defaultDataTableAdapter,
 ): ListPayload<T> {
-    return resolveDataTableAdapter(format).normalize(source);
+    return adapter.normalize(source);
 }

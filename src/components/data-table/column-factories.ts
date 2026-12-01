@@ -45,6 +45,10 @@ type DataTableDerivedValueColumnOptions<TData extends RowData> = Omit<
     accessorFn: AccessorFn<TData>;
 };
 
+/**
+ * Create a typed DataTable column for selection content.
+ * @returns
+ */
 export function createSelectionColumn<TData extends RowData>(): DataTableColumnDef<TData> {
     const { trans } = useI18n();
     const selectAll = computed(() => trans('common.datatable.select_all'));
@@ -54,20 +58,40 @@ export function createSelectionColumn<TData extends RowData>(): DataTableColumnD
         id: 'select',
         size: 42,
         enableHiding: false,
+        /**
+         * Render the table column header and its available controls.
+         * @param param0
+         * @returns
+         */
         header: ({ table }) =>
             h(Checkbox, {
                 modelValue:
                     table.getIsAllPageRowsSelected() ||
                     (table.getIsSomePageRowsSelected() && 'indeterminate'),
+                /**
+                 * Apply the updated component model value.
+                 * @param value
+                 * @returns
+                 */
                 'onUpdate:modelValue': (value: boolean | 'indeterminate') =>
                     table.toggleAllPageRowsSelected(Boolean(value)),
                 'aria-label': selectAll.value,
                 disabled: !table.getRowModel().rows.some((row) => row.getCanSelect()),
             }),
+        /**
+         * Render the current table cell using its row and column context.
+         * @param param0
+         * @returns
+         */
         cell: ({ row }) =>
             h(Checkbox, {
                 modelValue: row.getIsSelected(),
                 disabled: !row.getCanSelect(),
+                /**
+                 * Apply the updated component model value.
+                 * @param value
+                 * @returns
+                 */
                 'onUpdate:modelValue': (value: boolean | 'indeterminate') =>
                     row.toggleSelected(Boolean(value)),
                 'aria-label': selectRow.value,
@@ -75,6 +99,11 @@ export function createSelectionColumn<TData extends RowData>(): DataTableColumnD
     };
 }
 
+/**
+ * Create a typed DataTable column for expansion content.
+ * @param options
+ * @returns
+ */
 export function createExpansionColumn<TData extends RowData>(
     options: { icon?: Component; label?: DataTableText } = {},
 ): DataTableColumnDef<TData> {
@@ -83,6 +112,11 @@ export function createExpansionColumn<TData extends RowData>(
         size: 42,
         enableHiding: false,
         header: '',
+        /**
+         * Render the current table cell using its row and column context.
+         * @param param0
+         * @returns
+         */
         cell: ({ row }) =>
             h(DataTableExpandCell, {
                 row,
@@ -93,6 +127,11 @@ export function createExpansionColumn<TData extends RowData>(
     };
 }
 
+/**
+ * Create a typed DataTable column for actions content.
+ * @param options
+ * @returns
+ */
 export function createActionsColumn<TData extends RowData>(
     options: {
         size?: number;
@@ -113,6 +152,11 @@ export function createActionsColumn<TData extends RowData>(
     };
 }
 
+/**
+ * Create a typed DataTable column for date time content.
+ * @param options
+ * @returns
+ */
 export function createDateTimeColumn<TData extends RowData>(
     options: DataTableValueColumnOptions<TData> & {
         display?: 'date' | 'time' | 'date-time';
@@ -124,12 +168,22 @@ export function createDateTimeColumn<TData extends RowData>(
     });
 }
 
+/**
+ * Create a typed DataTable column for count content.
+ * @param options
+ * @returns
+ */
 export function createCountColumn<TData extends RowData>(
     options: DataTableValueColumnOptions<TData>,
 ): DataTableColumnDef<TData> {
     return valueColumn(options, DataTableCountCell, { align: options.align ?? 'center' });
 }
 
+/**
+ * Create a typed DataTable column for badge content.
+ * @param options
+ * @returns
+ */
 export function createBadgeColumn<TData extends RowData>(
     options: DataTableValueColumnOptions<TData> & { translationPrefix?: string },
 ): DataTableColumnDef<TData> {
@@ -138,8 +192,18 @@ export function createBadgeColumn<TData extends RowData>(
     });
 }
 
+/**
+ * Create a typed DataTable column for sort order content.
+ * @param options
+ * @returns
+ */
 export function createSortOrderColumn<TData extends RowData & DataTableSortOrderRow>(options: {
     labelKey: string;
+    /**
+     * Build the endpoint URL for moving a table record.
+     * @param item
+     * @returns
+     */
     moveUrl?: (item: TData) => string;
     /** Overrides the navigation adapter's PATCH endpoint for local data or another transport. */
     moveHandler?: DataTableMoveHandler<TData>;
@@ -149,6 +213,10 @@ export function createSortOrderColumn<TData extends RowData & DataTableSortOrder
         id: 'sort_order',
         accessorKey: 'sort_order',
         size: 120,
+        /**
+         * Render the table column header and its available controls.
+         * @returns
+         */
         header: () =>
             h(DataTableMultiCountsHeader, {
                 counts: [
@@ -159,6 +227,11 @@ export function createSortOrderColumn<TData extends RowData & DataTableSortOrder
                     },
                 ],
             }),
+        /**
+         * Render the current table cell using its row and column context.
+         * @param param0
+         * @returns
+         */
         cell: ({ row }) =>
             h(DataTableSortOrderCell, {
                 item: row.original,
@@ -167,10 +240,23 @@ export function createSortOrderColumn<TData extends RowData & DataTableSortOrder
                     ? (direction) => options.moveHandler!(row.original, direction)
                     : undefined,
             }),
-        meta: { label: () => trans(options.labelKey), align: 'center', mobileHidden: true },
+        meta: {
+            /**
+             * Resolve the display label for the current item.
+             * @returns
+             */
+            label: () => trans(options.labelKey),
+            align: 'center',
+            mobileHidden: true,
+        },
     };
 }
 
+/**
+ * Create a typed DataTable column for status content.
+ * @param options
+ * @returns
+ */
 export function createStatusColumn<TData extends RowData>(
     options: (DataTableValueColumnOptions<TData> | DataTableDerivedValueColumnOptions<TData>) & {
         statuses?: Record<string, DataTableStatusDefinition>;
@@ -184,12 +270,22 @@ export function createStatusColumn<TData extends RowData>(
     });
 }
 
+/**
+ * Create a typed DataTable column for address content.
+ * @param options
+ * @returns
+ */
 export function createAddressColumn<TData extends RowData>(
     options: DataTableValueColumnOptions<TData>,
 ): DataTableColumnDef<TData> {
     return valueColumn(options, DataTableAddressCell);
 }
 
+/**
+ * Create a typed DataTable column for multi counts content.
+ * @param options
+ * @returns
+ */
 export function createMultiCountsColumn<TData extends RowData>(
     options: Omit<DataTableValueColumnOptions<TData>, 'accessorKey' | 'id'> & {
         id: string;
@@ -198,6 +294,10 @@ export function createMultiCountsColumn<TData extends RowData>(
 ): DataTableColumnDef<TData> {
     return {
         id: options.id,
+        /**
+         * Render the table column header and its available controls.
+         * @returns
+         */
         header: () => h(DataTableMultiCountsHeader, { counts: options.counts }),
         size: options.size,
         meta: {
@@ -212,6 +312,13 @@ export function createMultiCountsColumn<TData extends RowData>(
     };
 }
 
+/**
+ * Build a value column with shared accessor, rendering and metadata options.
+ * @param options
+ * @param component
+ * @param meta
+ * @returns
+ */
 function valueColumn<TData extends RowData>(
     options: DataTableValueColumnOptions<TData> | DataTableDerivedValueColumnOptions<TData>,
     component: DataTableColumnMeta['component'],
@@ -222,6 +329,10 @@ function valueColumn<TData extends RowData>(
         ...('accessorFn' in options
             ? { accessorFn: options.accessorFn }
             : { accessorKey: options.accessorKey }),
+        /**
+         * Render the table column header and its available controls.
+         * @returns
+         */
         header: () => toValue(options.label),
         size: options.size,
         enableHiding: options.enableHiding,

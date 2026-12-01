@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import CompositionDemo from '../../stories/CompositionDemo.vue';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import CompositionDemo from '../../../.storybook/stories/CompositionDemo.vue';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { AspectRatio } from './index';
 const meta = {
     title: 'Utilities/AspectRatio',
@@ -36,8 +36,18 @@ const meta = {
         },
         gallery: { control: 'boolean' },
     },
+    /**
+     * Render the aspect ratio example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { CompositionDemo },
+        /**
+         * Initialize aspect ratio state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<CompositionDemo mode="aspect" :args="args" :locale="locale"/>',
     }),

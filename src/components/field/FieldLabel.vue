@@ -16,7 +16,7 @@
     </Label>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { UiLabelProps } from '../label';
 import { reactiveOmit } from '@vueuse/core';
 import { cn } from '../../support/classNames';

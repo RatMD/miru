@@ -11,7 +11,11 @@ export type NumberFormatBinding =
           options?: Intl.NumberFormatOptions;
       };
 
-/** Text-only formatter; locale changes also refresh bindings whose numeric value is unchanged. */
+/**
+ * Text-only formatter; locale changes also refresh bindings whose numeric value is unchanged.
+ * @param locale
+ * @returns
+ */
 export function createNumberFormatDirective(
     locale: () => string = () => 'de-DE',
 ): ObjectDirective<HTMLElement, NumberFormatBinding> {
@@ -19,6 +23,12 @@ export function createNumberFormatDirective(
         HTMLElement,
         { value: NumberFormatBinding; stop: WatchStopHandle }
     >();
+
+    /**
+     * Render the number format example.
+     * @param el
+     * @param value
+     */
     const render = (el: HTMLElement, value: NumberFormatBinding): void => {
         const settings = typeof value === 'object' && value !== null ? value : { value };
         el.textContent = formatNumber(
@@ -29,17 +39,39 @@ export function createNumberFormatDirective(
     };
     return {
         deep: true,
+        /**
+         * Initialize the binding after its element is mounted.
+         * @param el
+         * @param binding
+         */
         mounted(el, binding) {
-            const state = { value: binding.value, stop: (() => {}) as WatchStopHandle };
+            const state = {
+                value: binding.value,
+                /**
+                 * Provide an initial cleanup callback before observation starts.
+                 */
+                stop: (() => {}) as WatchStopHandle,
+            };
             state.stop = watch(locale, () => render(el, state.value));
             elements.set(el, state);
             render(el, binding.value);
         },
+        /**
+         * Refresh the binding after its value changes.
+         * @param el
+         * @param binding
+         */
         updated(el, binding) {
             const state = elements.get(el);
-            if (state) state.value = binding.value;
+            if (state) {
+                state.value = binding.value;
+            }
             render(el, binding.value);
         },
+        /**
+         * Release component resources before unmounting.
+         * @param el
+         */
         beforeUnmount(el) {
             elements.get(el)?.stop();
             elements.delete(el);

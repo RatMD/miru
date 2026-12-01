@@ -95,7 +95,8 @@
         </template>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CalendarRulesProps } from '../calendar';
 import type { InputDateTimeMode, InputDateTimeValue, TimeframeValue } from './types';
 import type { DateValue } from 'reka-ui';
@@ -139,6 +140,11 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [value: InputDateTimeValue] }>();
 const attrs = useAttrs();
 const root = ref<HTMLElement>();
+
+/**
+ * Focus the first invalid field in the current form.
+ * @param event
+ */
 function focusInvalid(event: Event) {
     event.preventDefault();
     root.value
@@ -147,9 +153,19 @@ function focusInvalid(event: Event) {
         )
         ?.focus();
 }
+
+/**
+ * Build the attributes passed to a form field.
+ * @returns
+ */
 function fieldAttrs() {
     return { ...attrs, 'aria-label': props.label || attrs['aria-label'] };
 }
+
+/**
+ * Resolve accessibility attributes from the field validation state.
+ * @returns
+ */
 function validationAttrs() {
     return {
         'aria-invalid': attrs['aria-invalid'],
@@ -158,6 +174,11 @@ function validationAttrs() {
         onBlur: attrs.onBlur,
     };
 }
+
+/**
+ * Check whether the current value has validation errors.
+ * @returns
+ */
 function isInvalid(): boolean {
     return attrs['aria-invalid'] === true || attrs['aria-invalid'] === 'true';
 }
@@ -185,26 +206,45 @@ const range = computed<TimeframeValue>(() =>
         ? props.modelValue
         : { start: null, end: null },
 );
-/** Update the local date while preserving its clock time. */
+
+/**
+ * Update the local date while preserving its clock time.
+ * @param value
+ */
 function updateDate(value: string | null): void {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     emit(
         'update:modelValue',
         props.mode === 'date' ? value : value ? `${value}T${time.value}` : null,
     );
 }
-/** Update a clock time without parsing it in the browser timezone. */
+
+/**
+ * Update a clock time without parsing it in the browser timezone.
+ * @param value
+ */
 function updateTime(value: string): void {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     if (props.mode === 'time') {
         emit('update:modelValue', value);
     } else if (date.value) {
         emit('update:modelValue', `${date.value}T${value}`);
     }
 }
-/** Preserve both endpoints, including partial and overnight timeframes. */
+
+/**
+ * Preserve both endpoints, including partial and overnight timeframes.
+ * @param endpoint
+ * @param value
+ */
 function updateRange(endpoint: keyof TimeframeValue, value: string): void {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     emit('update:modelValue', { ...range.value, [endpoint]: value });
 }
 </script>

@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { Breakpoint } from './index';
 const meta = {
     title: 'Utilities/Breakpoint',
@@ -26,8 +26,17 @@ const meta = {
         max: { control: 'text' },
         orientation: { control: 'select', options: [undefined, 'portrait', 'landscape'] },
     },
+    /**
+     * Render the breakpoint example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Breakpoint },
+        /**
+         * Initialize breakpoint state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template:
             '<div class="rounded-xl border border-border p-6 text-foreground"><Breakpoint v-bind="args"><template #default="state"><p data-testid="matched">Matching viewport</p><pre>{{ state }}</pre></template><template #else="state"><p data-testid="fallback">Outside the configured range</p><pre>{{ state }}</pre></template></Breakpoint><p class="mt-4 text-sm text-muted-foreground">Resize the preview to switch branches.</p></div>',

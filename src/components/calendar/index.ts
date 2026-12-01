@@ -5,5 +5,4 @@ export type {
     CalendarWeekday,
     CalendarRulesProps,
     CalendarDayAvailability,
-    CalendarTimeSlot,
 } from './types';

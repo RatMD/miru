@@ -5,7 +5,7 @@
     </Badge>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { BadgeVariants } from '../../badge';
 import type { TableStatusDefinition } from '../types';
 import {
@@ -29,19 +29,29 @@ const props = defineProps<{
 const value = computed(() => String(props.value ?? ''));
 const definition = computed(() => props.statuses?.[value.value]);
 const label = computed(() => {
-    if (definition.value?.label) return toValue(definition.value.label);
-    if (definition.value?.labelKey) return trans(definition.value.labelKey);
+    if (definition.value?.label) {
+        return toValue(definition.value.label);
+    }
+    if (definition.value?.labelKey) {
+        return trans(definition.value.labelKey);
+    }
     return props.translationPrefix
         ? trans(`${props.translationPrefix}.${value.value}`)
         : value.value;
 });
 const variant = computed<BadgeVariants['variant']>(() => {
-    if (props.variant) return props.variant;
-    if (['deleted', 'cancelled', 'failed', 'blocked', 'inactive'].includes(value.value))
+    if (props.variant) {
+        return props.variant;
+    }
+    if (['deleted', 'cancelled', 'failed', 'blocked', 'inactive'].includes(value.value)) {
         return 'danger';
-    if (['active', 'paid', 'completed', 'released', 'confirmed'].includes(value.value))
+    }
+    if (['active', 'paid', 'completed', 'released', 'confirmed'].includes(value.value)) {
         return 'default';
-    if (['pending', 'draft', 'open', 'processing'].includes(value.value)) return 'ghostly';
+    }
+    if (['pending', 'draft', 'open', 'processing'].includes(value.value)) {
+        return 'ghostly';
+    }
     return 'outline';
 });
 const icon = computed(

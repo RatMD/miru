@@ -22,7 +22,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TableAlign, TableCountDefinition } from '../types';
 import { toValue } from 'vue';
 import { useI18n } from '../../../composables/useI18n';
@@ -31,10 +31,21 @@ const { trans } = useI18n();
 
 const props = defineProps<{ item: unknown; counts: TableCountDefinition[]; align?: TableAlign }>();
 
+/**
+ * Read a finite numeric count from the current record.
+ * @param key
+ * @returns
+ */
 function count(key: string): number {
     const value = Number((props.item as Record<string, unknown> | null)?.[key] ?? 0);
     return Number.isFinite(value) ? value : 0;
 }
+
+/**
+ * Resolve the display label for the current item.
+ * @param counter
+ * @returns
+ */
 function label(counter: TableCountDefinition): string {
     return counter.label !== undefined
         ? toValue(counter.label)

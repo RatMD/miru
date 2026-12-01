@@ -12,7 +12,8 @@
         <slot v-bind="slotProps" />
     </SplitterPanel>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ResizablePanelApi } from './types';
 import type { SplitterPanelProps, SplitterPanelEmits } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -24,7 +25,9 @@ import { resizableContextKey } from './context';
 const props = defineProps<SplitterPanelProps & { class?: HTMLAttributes['class'] }>();
 const emit = defineEmits<SplitterPanelEmits>();
 const group = inject(resizableContextKey);
-if (!group) throw new Error('ResizablePanel must be inside Resizable.');
+if (!group) {
+    throw new Error('ResizablePanel must be inside Resizable.');
+}
 const instanceId = useId();
 const resolvedId = computed(() => props.id ?? `${group.id.value}-panel-${instanceId}`);
 const forwarded = useForwardPropsEmits(reactiveOmit(props, 'class', 'id'), emit);
@@ -32,7 +35,17 @@ const panel = ref<ResizablePanelApi>();
 const collapsed = computed(() => panel.value?.isCollapsed ?? false);
 const fullyCollapsed = computed(() => collapsed.value && (props.collapsedSize ?? 0) <= 0);
 const expanded = computed(() => panel.value?.isExpanded ?? true);
+
+/**
+ * Collapse the selected panel or item.
+ * @returns
+ */
 const collapse = () => panel.value?.collapse();
+
+/**
+ * Expand the selected panel or item.
+ * @returns
+ */
 const expand = () => panel.value?.expand();
 watchEffect((onCleanup) => {
     const id = resolvedId.value;
@@ -48,7 +61,16 @@ onBeforeUnmount(() => group.panels.delete(resolvedId.value));
 defineExpose({
     collapse,
     expand,
+    /**
+     * Apply the requested dimensions to the active panel.
+     * @param size
+     * @returns
+     */
     resize: (size: number) => panel.value?.resize(size),
+    /**
+     * Resolve the current size of the requested item.
+     * @returns
+     */
     getSize: () => panel.value?.getSize() ?? 0,
     isCollapsed: collapsed,
     isExpanded: expanded,

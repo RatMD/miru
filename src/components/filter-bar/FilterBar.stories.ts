@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { computed, ref } from 'vue';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import CompositionDemo from '../../stories/CompositionDemo.vue';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import CompositionDemo from '../../../.storybook/stories/CompositionDemo.vue';
 import {
     extensionSummaries,
     extensionDependencyMarkdown,
     describeExtensionControls,
-} from '../../stories/extensions-documentation';
+} from '../../../docs/shared/extensions-documentation';
 import { FilterBar } from './index';
 const meta = {
     title: 'Extensions/FilterBar',
@@ -31,8 +31,18 @@ const meta = {
         narrow: { control: 'boolean' },
         disabled: { control: 'boolean' },
     },
+    /**
+     * Render the filter bar example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { CompositionDemo },
+        /**
+         * Initialize filter bar state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<CompositionDemo mode="badges" :args="args" :locale="locale"/>',
     }),
@@ -43,8 +53,18 @@ meta.parameters = {
     controls: { ...meta.parameters?.controls, include: Object.keys(meta.argTypes ?? {}) },
 };
 export default meta;
+
+/**
+ * Create the default categories configuration.
+ * @param args
+ * @returns
+ */
 const categories: StoryObj['render'] = (args) => ({
     components: { FilterBar },
+    /**
+     * Initialize filter bar state and expose its bindings.
+     * @returns
+     */
     setup() {
         const selected = ref('all');
         const items = computed(() => [
@@ -85,6 +105,11 @@ const categories: StoryObj['render'] = (args) => ({
 export const Default: StoryObj = {};
 export const Categories: StoryObj = {
     render: categories,
+    /**
+     * Verify the filter bar story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const components = await canvas.findByRole('button', { name: 'Components (30)' });
@@ -104,6 +129,11 @@ export const Categories: StoryObj = {
 export const LightMode: StoryObj = {
     render: categories,
     globals: { theme: 'light' },
+    /**
+     * Verify the filter bar story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await waitFor(() =>
             expect(

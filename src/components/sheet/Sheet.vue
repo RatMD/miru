@@ -4,7 +4,7 @@
     </DialogRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DialogRootEmits, DialogRootProps } from 'reka-ui';
 import { DialogRoot, useForwardPropsEmits } from 'reka-ui';
 

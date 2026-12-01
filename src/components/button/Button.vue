@@ -28,7 +28,7 @@
     </Primitive>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ButtonVariants } from './index';
 import type { PrimitiveProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -62,15 +62,26 @@ const props = withDefaults(defineProps<Props>(), {
 
 const unavailable = computed(() => props.disabled || props.loading);
 
-/** Native buttons and slotted links both reject activation while unavailable. */
+/**
+ * Native buttons and slotted links both reject activation while unavailable.
+ * @param event
+ */
 function guardInteraction(event: Event): void {
-    if (!unavailable.value) return;
+    if (!unavailable.value) {
+        return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
 }
 
+/**
+ * Prevent keyboard activation when the control is unavailable.
+ * @param event
+ */
 function guardKeyboard(event: KeyboardEvent): void {
-    if (event.key === 'Enter' || event.key === ' ') guardInteraction(event);
+    if (event.key === 'Enter' || event.key === ' ') {
+        guardInteraction(event);
+    }
 }
 </script>
 
@@ -155,72 +166,72 @@ function guardKeyboard(event: KeyboardEvent): void {
 </style>
 
 <style scoped>
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='primary']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-primary-hover-foreground, var(--ui-primary-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='primary']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-primary-active-foreground, var(--ui-primary-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='secondary']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-secondary-hover-foreground, var(--ui-secondary-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='secondary']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-secondary-active-foreground, var(--ui-secondary-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='accent']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-accent-hover-foreground, var(--ui-accent-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='accent']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-accent-active-foreground, var(--ui-accent-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='info']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-info-hover-foreground, var(--ui-info-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='info']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-info-active-foreground, var(--ui-info-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='success']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-success-hover-foreground, var(--ui-success-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='success']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-success-active-foreground, var(--ui-success-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='warning']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-warning-hover-foreground, var(--ui-warning-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='warning']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-warning-active-foreground, var(--ui-warning-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='danger']:not(:disabled):not([aria-disabled='true']):hover {
     color: var(--ui-danger-hover-foreground, var(--ui-danger-foreground));
 }
-.miru-button:not(
+.miru-button:not(.miru-button-action):not(
         :where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *)
     )[data-variant='danger']:not(:disabled):not([aria-disabled='true']):active {
     color: var(--ui-danger-active-foreground, var(--ui-danger-foreground));

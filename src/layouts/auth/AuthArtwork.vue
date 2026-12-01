@@ -55,7 +55,8 @@
         </g>
     </svg>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import { useId } from 'vue';
 const id = `auth-art-${useId()}`;
 </script>

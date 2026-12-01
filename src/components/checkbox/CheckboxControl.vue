@@ -36,7 +36,7 @@
     </CheckboxRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { CheckboxRootEmits, CheckboxRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

@@ -11,7 +11,8 @@
         <slot />
     </StepperTrigger>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { StepperTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
@@ -22,16 +23,33 @@ import { stepperKey, stepperItemKey } from './context';
 const props = defineProps<StepperTriggerProps & { class?: HTMLAttributes['class'] }>();
 const group = inject(stepperKey);
 const item = inject(stepperItemKey);
-if (!group || !item) throw new Error('StepperTrigger must be inside StepperItem.');
+if (!group || !item) {
+    throw new Error('StepperTrigger must be inside StepperItem.');
+}
 const forwarded = reactiveOmit(props, 'class');
 // Activate on click for mouse, touch and assistive technology; retain Reka arrow navigation.
+/**
+ * Activate the requested item and update its interaction state.
+ * @param event
+ */
 function activate(event: MouseEvent) {
-    if (!event.ctrlKey && !event.metaKey) void group!.goToStep(item!.step.value);
+    if (!event.ctrlKey && !event.metaKey) {
+        void group!.goToStep(item!.step.value);
+    }
 }
+
+/**
+ * Activate the step from an Enter or Space key press.
+ * @param event
+ */
 function keyboard(event: KeyboardEvent) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.key !== 'Enter' && event.key !== ' ') {
+        return;
+    }
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat) void group!.goToStep(item!.step.value);
+    if (!event.repeat) {
+        void group!.goToStep(item!.step.value);
+    }
 }
 </script>

@@ -68,7 +68,8 @@
         </div>
     </section>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import { computed, useId } from 'vue';
 import { cn } from '../support/classNames';
@@ -105,6 +106,12 @@ const props = withDefaults(
     },
 );
 const titleId = `auth-title-${useId()}`;
+
+/**
+ * Convert a numeric dimension to pixels while retaining CSS lengths.
+ * @param value
+ * @returns
+ */
 const length = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
 const layoutStyle = computed<CSSProperties>(() => ({
     '--auth-panel-width': length(props.panelWidth),
@@ -112,6 +119,7 @@ const layoutStyle = computed<CSSProperties>(() => ({
     '--auth-height': length(props.height),
 }));
 </script>
+
 <style scoped>
 .miru-auth-page {
     display: flex;

@@ -107,7 +107,9 @@ test('queue bounds concurrency and records only exhausted failures once', async 
             maximum = Math.max(maximum, active);
             try {
                 await wait(1);
-                if (item === 2) throw new Error('retry');
+                if (item === 2) {
+                    throw new Error('retry');
+                }
                 return item * 2;
             } finally {
                 active--;
@@ -176,7 +178,9 @@ test('throttle resumes after an async rejection', async () => {
     let calls = 0;
     const action = throttle(async () => {
         calls++;
-        if (calls === 1) throw new Error('first');
+        if (calls === 1) {
+            throw new Error('first');
+        }
         return calls;
     }, 5);
     await assert.rejects(action(), /first/);

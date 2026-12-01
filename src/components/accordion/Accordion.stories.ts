@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { accordionApiCopy, accordionCommonProps } from '../../stories/accordion-documentation';
-import { AccordionDocs } from '../../stories/AccordionDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { AccordionDocs } from '../../../.storybook/stories/AccordionDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import {
+    accordionApiCopy,
+    accordionCommonProps,
+} from '../../../docs/shared/accordion-documentation';
 import {
     Accordion,
     AccordionItem,
@@ -98,6 +101,10 @@ export const Operator: StoryObj = { ...Default, args: { iconMode: 'operator' } }
 
 export const IconModes: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the accordion example.
+     * @returns
+     */
     render: () => ({
         components: {
             Accordion,
@@ -121,6 +128,11 @@ export const IconModes: StoryObj = {
             </Accordion>
         </div>`,
     }),
+    /**
+     * Verify the accordion story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         for (const mode of ['default', 'modern', 'operator']) {

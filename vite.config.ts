@@ -8,6 +8,11 @@ import packageJson from './package.json' with { type: 'json' };
 
 const { dependencies, peerDependencies } = packageJson;
 // The public barrels are the source of truth for individual module entry points.
+/**
+ * Build package entry points from the public module barrels.
+ * @param group
+ * @returns
+ */
 function publicModuleEntries(group: 'composables' | 'support'): Record<string, string> {
     const url = new URL(`./src/${group}/index.ts`, import.meta.url);
     const source = ts.createSourceFile(
@@ -33,6 +38,7 @@ function publicModuleEntries(group: 'composables' | 'support'): Record<string, s
         ]),
     );
 }
+
 // Optional adapters use the host's Inertia installation, even though MIRU only
 // installs it as a development dependency for building and testing those entries.
 const externalPackages = [
@@ -82,10 +88,21 @@ export default defineConfig({
                 styles: fileURLToPath(new URL('./src/styles.ts', import.meta.url)),
             },
             formats: ['es'],
+            /**
+             * Build the output filename for a package entry point.
+             * @param _format
+             * @param entryName
+             * @returns
+             */
             fileName: (_format, entryName) => `${entryName}.js`,
             cssFileName: 'style',
         },
         rollupOptions: {
+            /**
+             * Keep runtime dependencies external while bundling stylesheet assets.
+             * @param id
+             * @returns
+             */
             external: (id) =>
                 !id.includes('.css') &&
                 externalPackages.some((name) => id === name || id.startsWith(`${name}/`)),

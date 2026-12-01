@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { formStory, nextFormStoryId } from '../../stories/form-fixtures';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { formStory, nextFormStoryId } from '../../../.storybook/stories/form-fixtures';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { Label } from '../label';
 import { Switch } from './index';
 
@@ -38,8 +38,18 @@ export const Success: StoryObj = { args: { variant: 'success' } };
 export const DangerSuccess: StoryObj = { args: { variant: 'danger-success' } };
 export const Variants: StoryObj = {
     parameters: { controls: { include: ['size', 'trackPadding', 'disabled'] } },
+    /**
+     * Render the switch example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Switch, Label },
+        /**
+         * Initialize switch state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             instanceId: nextFormStoryId(),

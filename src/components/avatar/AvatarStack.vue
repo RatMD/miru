@@ -21,8 +21,8 @@ const overlaps = { sm: 0.15, default: 0.25, lg: 0.4 };
 
 /**
  * Flatten slot fragments so v-for children count individually and v-if comments do not count.
- * @param nodes Default-slot nodes containing avatars.
- * @returns The renderable avatar nodes in their original order.
+ * @param nodes
+ * @returns
  */
 function flattenAvatars(nodes: VNode[]): VNode[] {
     return nodes.flatMap((node) => {
@@ -42,7 +42,16 @@ export default defineComponent({
     name: 'AvatarStack',
     inheritAttrs: false,
     slots: Object as SlotsType<{
+        /**
+         * Render the default slot content.
+         * @returns
+         */
         default: () => VNode[];
+        /**
+         * Render the overflow indicator for hidden avatars.
+         * @param props
+         * @returns
+         */
         overflow: (props: { count: number }) => VNode[];
     }>,
     props: {
@@ -61,6 +70,12 @@ export default defineComponent({
         label: { type: String, default: undefined },
         class: { type: [String, Object, Array] as PropType<HTMLAttributes['class']> },
     },
+    /**
+     * Initialize avatar stack state and expose its bindings.
+     * @param props
+     * @param param1
+     * @returns
+     */
     setup(props, { attrs, slots }) {
         return () => {
             const overlapRatio =
@@ -132,8 +147,16 @@ export default defineComponent({
                                 Avatar,
                                 { size: props.size, shape: props.shape, tone: 'ghostly' },
                                 {
+                                    /**
+                                     * Render the default slot content.
+                                     * @returns
+                                     */
                                     default: () =>
                                         h(AvatarFallback, null, {
+                                            /**
+                                             * Render the default slot content.
+                                             * @returns
+                                             */
                                             default: () =>
                                                 slots.overflow?.({ count: hidden }) ?? `+${hidden}`,
                                         }),

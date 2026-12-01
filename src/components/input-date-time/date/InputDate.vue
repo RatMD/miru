@@ -54,7 +54,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { CalendarRulesProps } from '../../calendar';
 import type { DateValue } from 'reka-ui';
 import { DateFormatter, getLocalTimeZone, parseDate, today } from '@internationalized/date';
@@ -114,7 +114,9 @@ const maximumDate = computed(
     () => props.maxValue ?? (props.allowFuture ? undefined : today(getLocalTimeZone())),
 );
 const dateValue = computed<DateValue | undefined>(() => {
-    if (!props.modelValue) return undefined;
+    if (!props.modelValue) {
+        return undefined;
+    }
 
     try {
         return parseDate(props.modelValue);
@@ -123,13 +125,19 @@ const dateValue = computed<DateValue | undefined>(() => {
     }
 });
 const formattedValue = computed(() => {
-    if (!dateValue.value) return '';
+    if (!dateValue.value) {
+        return '';
+    }
 
     return new DateFormatter(resolvedLocale.value, { dateStyle: 'medium' }).format(
         dateValue.value.toDate(getLocalTimeZone()),
     );
 });
 
+/**
+ * Apply the requested value to the public model.
+ * @param value
+ */
 function updateValue(value: DateValue | undefined): void {
     if (props.disabled) {
         return;

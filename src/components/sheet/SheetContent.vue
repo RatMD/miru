@@ -32,7 +32,7 @@
     </DialogPortal>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DialogContentEmits, DialogContentProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconX } from '@tabler/icons-vue';

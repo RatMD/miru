@@ -73,7 +73,7 @@
     </Popover>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ColorPickerMode, ColorPickerOutputFormat, ColorPickerSwatch } from './types';
 import type { Color } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -119,11 +119,19 @@ const props = withDefaults(
         disabled: false,
         invalid: false,
         size: 'default',
+        /**
+         * Provide the default modes options.
+         * @returns
+         */
         modes: () => ['hex', 'rgb', 'hsl', 'hsv'],
         defaultMode: 'rgb',
         outputFormat: 'hex',
         alpha: false,
         showEyeDropper: true,
+        /**
+         * Create an empty swatches collection.
+         * @returns
+         */
         swatches: () => [],
         showRecent: false,
         recentLimit: 8,
@@ -140,6 +148,11 @@ const open = ref(false);
 const eyeDropperAvailable = ref(false);
 const picking = ref(false);
 type EyeDropperConstructor = new () => {
+    /**
+     * Open the color picker from its custom trigger slot.
+     * @param options
+     * @returns
+     */
     open(options: { signal: AbortSignal }): Promise<{ sRGBHex: string }>;
 };
 let eyeDropperConstructor: EyeDropperConstructor | undefined;
@@ -150,13 +163,22 @@ onMounted(() => {
     eyeDropperAvailable.value = !!eyeDropperConstructor;
 });
 onUnmounted(() => sampling?.abort());
+
+/**
+ * Select a color using the browser eyedropper.
+ * @returns
+ */
 async function pickFromScreen() {
-    if (props.disabled || picking.value || !eyeDropperConstructor) return;
+    if (props.disabled || picking.value || !eyeDropperConstructor) {
+        return;
+    }
     sampling = new AbortController();
     picking.value = true;
     try {
         const result = await new eyeDropperConstructor().open({ signal: sampling.signal });
-        if (!sampling.signal.aborted && !props.disabled) pick(result.sRGBHex);
+        if (!sampling.signal.aborted && !props.disabled) {
+            pick(result.sRGBHex);
+        }
     } catch {
         /* Cancellation or unavailable browser sampling leaves the value unchanged. */
     } finally {
@@ -195,17 +217,36 @@ const normalizedRecent = computed(() =>
         limit.value,
     ),
 );
+
+/**
+ * Apply the requested interaction or display mode.
+ * @param mode
+ */
 function setMode(mode: ColorPickerMode) {
-    if (props.disabled || !availableModes.value.includes(mode)) return;
+    if (props.disabled || !availableModes.value.includes(mode)) {
+        return;
+    }
     internalMode.value = mode;
     emit('update:mode', mode);
 }
+
+/**
+ * Update the editable draft without committing it.
+ * @param value
+ */
 function updateDraft(value: string | number) {
     draft.value = String(value);
     draftEdited = true;
 }
+
+/**
+ * Apply the selected color to the public model.
+ * @param value
+ */
 function updateColor(value: Color) {
-    if (props.disabled) return;
+    if (props.disabled) {
+        return;
+    }
     color.value = props.alpha ? value : { ...value, alpha: 1 };
     const formatted = formatColor(color.value, props.outputFormat);
     draft.value = formatted;
@@ -214,8 +255,14 @@ function updateColor(value: Color) {
     changed = true;
     emit('update:modelValue', formatted);
 }
+
+/**
+ * Commit the editable draft and exit editing mode.
+ */
 function commitDraft() {
-    if (props.disabled || !draftEdited) return;
+    if (props.disabled || !draftEdited) {
+        return;
+    }
     if (!draft.value.trim()) {
         if (props.modelValue !== null) {
             lastEmitted = null;
@@ -227,19 +274,34 @@ function commitDraft() {
         return;
     }
     const value = readColor(draft.value);
-    if (!value) return;
+    if (!value) {
+        return;
+    }
     updateColor(value);
     commit();
 }
+
+/**
+ * Handle blur events for color picker.
+ * @param event
+ */
 function onBlur(event: FocusEvent) {
     commitDraft();
     emit('blur', event);
 }
+
+/**
+ * Commit the pending value to the public model.
+ */
 function commit() {
-    if (!changed || props.disabled) return;
+    if (!changed || props.disabled) {
+        return;
+    }
     changed = false;
     emit('change', formatColor(color.value, props.outputFormat));
-    if (!props.showRecent || !limit.value) return;
+    if (!props.showRecent || !limit.value) {
+        return;
+    }
     const value = formatColor(color.value);
     const recent = [
         value,
@@ -255,15 +317,27 @@ function commit() {
         }
     }
 }
+
+/**
+ * Select the requested value from the available choices.
+ * @param value
+ */
 function pick(value: string) {
     const parsed = readColor(value);
-    if (!parsed) return;
+    if (!parsed) {
+        return;
+    }
     updateColor(parsed);
     commit();
 }
+
+/**
+ * Restore the selected entry from the editing history.
+ */
 function restoreHistory() {
-    if (typeof window === 'undefined' || !props.historyKey || props.recentColors !== undefined)
+    if (typeof window === 'undefined' || !props.historyKey || props.recentColors !== undefined) {
         return;
+    }
     try {
         const values: unknown = JSON.parse(window.localStorage.getItem(props.historyKey) ?? '[]');
         internalRecent.value = Array.isArray(values)
@@ -294,16 +368,22 @@ watch(
         draftEdited = false;
         const isEcho = value === lastEmitted;
         lastEmitted = undefined;
-        if (isEcho) return;
+        if (isEcho) {
+            return;
+        }
         const parsed = readColor(value);
-        if (parsed) color.value = props.alpha ? parsed : { ...parsed, alpha: 1 };
+        if (parsed) {
+            color.value = props.alpha ? parsed : { ...parsed, alpha: 1 };
+        }
         changed = false;
     },
 );
 watch(
     () => props.alpha,
     (alpha) => {
-        if (!alpha) color.value = { ...color.value, alpha: 1 };
+        if (!alpha) {
+            color.value = { ...color.value, alpha: 1 };
+        }
     },
 );
 watch(
@@ -316,6 +396,8 @@ watch(
     },
 );
 watch(open, (value) => {
-    if (!value) commit();
+    if (!value) {
+        commit();
+    }
 });
 </script>

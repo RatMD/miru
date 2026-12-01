@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { Editor } from './index';
 const meta = {
     title: 'FormFields/EditorTinyMCE',
@@ -31,8 +31,18 @@ const meta = {
 describeFormFieldControls('Editor', meta.argTypes);
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+    /**
+     * Render the editor example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Editor },
+        /**
+         * Initialize editor state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale,

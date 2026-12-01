@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentStory } from '../../stories/component-fixtures';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
 import {
     extensionSummaries,
     extensionDependencyMarkdown,
     describeExtensionControls,
-} from '../../stories/extensions-documentation';
+} from '../../../docs/shared/extensions-documentation';
 import { ApexChart } from './index';
 const meta = {
     ...componentControls('ApexChart'),

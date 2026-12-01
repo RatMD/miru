@@ -5,7 +5,8 @@
         <slot />
     </RekaDrawerDescription>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { DrawerDescription as RekaDrawerDescription } from 'reka-ui';
 import { cn } from '../../support/classNames';

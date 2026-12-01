@@ -19,7 +19,9 @@ test(
             appType: 'custom',
         });
         server.middlewares.use(async (request, response, next) => {
-            if (request.url !== '/badge-parts') return next();
+            if (request.url !== '/badge-parts') {
+                return next();
+            }
             response.setHeader('Content-Type', 'text/html');
             response.end(
                 await server.transformIndexHtml(

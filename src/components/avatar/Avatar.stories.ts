@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { avatarApiCopy } from '../../stories/avatar-documentation';
-import { AvatarDocs } from '../../stories/AvatarDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { AvatarDocs } from '../../../.storybook/stories/AvatarDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { avatarApiCopy } from '../../../docs/shared/avatar-documentation';
 import { Avatar } from './index';
 const meta = {
     ...componentControls('Avatar'),
@@ -45,6 +45,11 @@ export const WithImage: StoryObj<{ onImageStatus: ReturnType<typeof fn> }> = {
         "<Avatar v-bind=\"controlProps()\"><AvatarImage @loading-status-change=\"args.onImageStatus\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%234f46e5'/%3E%3Ctext x='40' y='50' text-anchor='middle' fill='white' font-size='24'%3ESH%3C/text%3E%3C/svg%3E\" :alt=\"labels.current\"/><AvatarFallback>SH</AvatarFallback></Avatar>",
         'Avatar',
     ),
+    /**
+     * Verify the avatar story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ args, canvasElement }) => {
         await waitFor(() => expect(args.onImageStatus).toHaveBeenCalledWith('loaded'));
         await expect(within(canvasElement).getByRole('img')).toBeVisible();

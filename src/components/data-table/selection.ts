@@ -1,4 +1,11 @@
-/** Resolve stable selection keys independently of row order or pagination. */
+/**
+ * Resolve stable selection keys independently of row order or pagination.
+ * @param item
+ * @param index
+ * @param rowKey
+ * @returns
+ * @throws {Error}
+ */
 export function dataTableRowId<T>(
     item: T,
     index: number,
@@ -10,7 +17,11 @@ export function dataTableRowId<T>(
             : item !== null && typeof item === 'object'
               ? (item as Record<string, unknown>)[rowKey ?? 'id']
               : undefined;
-    if (typeof value === 'string' || typeof value === 'number') return String(value);
-    if (rowKey) throw new Error('DataTable rowKey must resolve to a string or number.');
+    if (typeof value === 'string' || typeof value === 'number') {
+        return String(value);
+    }
+    if (rowKey) {
+        throw new Error('DataTable rowKey must resolve to a string or number.');
+    }
     return String(index);
 }

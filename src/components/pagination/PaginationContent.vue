@@ -9,7 +9,7 @@
     </PaginationList>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { PaginationListProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

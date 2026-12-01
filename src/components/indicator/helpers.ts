@@ -1,6 +1,16 @@
 import type { CSSProperties } from 'vue';
 
-/** Cut the measured pill/circle out of the target's alpha channel, preserving surrounding shadows. */
+/**
+ * Cut the measured pill/circle out of the target's alpha channel, preserving surrounding shadows.
+ * @param targetWidth
+ * @param targetHeight
+ * @param x
+ * @param y
+ * @param width
+ * @param height
+ * @param gap
+ * @returns
+ */
 export function indicatorMask(
     targetWidth: number,
     targetHeight: number,
@@ -12,6 +22,12 @@ export function indicatorMask(
 ): CSSProperties {
     const spacing = Number.isFinite(gap) ? Math.max(0, gap) : 2;
     const padding = Math.max(32, spacing);
+
+    /**
+     * Round the supplied value to the requested precision.
+     * @param value
+     * @returns
+     */
     const round = (value: number) => Math.round(value * 1000) / 1000;
     const canvasWidth = round(targetWidth + padding * 2),
         canvasHeight = round(targetHeight + padding * 2);
@@ -35,20 +51,34 @@ export function indicatorMask(
     };
 }
 
-/** Preserve labels verbatim; only numeric values participate in the optional count cap. */
+/**
+ * Preserve labels verbatim; only numeric values participate in the optional count cap.
+ * @param value
+ * @param max
+ * @returns
+ */
 export function indicatorValue(
     value: string | number | null | undefined,
     max?: number,
 ): string | undefined {
-    if (value === undefined || value === null || value === '') return undefined;
+    if (value === undefined || value === null || value === '') {
+        return undefined;
+    }
     return typeof value === 'number' && max !== undefined && Number.isFinite(max) && value > max
         ? `${max}+`
         : String(value);
 }
-/** Choose readable text for opaque custom hex colors; other CSS colors can override foreground. */
+
+/**
+ * Choose readable text for opaque custom hex colors; other CSS colors can override foreground.
+ * @param color
+ * @returns
+ */
 export function indicatorInk(color: string): string {
     const hex = color.replace(/^#/, '');
-    if (!color.startsWith('#') || !/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex)) return '#ffffff';
+    if (!color.startsWith('#') || !/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex)) {
+        return '#ffffff';
+    }
     const full = hex.length === 3 ? [...hex].map((char) => char + char).join('') : hex;
     const rgb = [0, 2, 4].map((offset) => {
         const channel = parseInt(full.slice(offset, offset + 2), 16) / 255;

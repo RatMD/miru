@@ -20,7 +20,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormLocaleOption, FormText } from './types';
 import type { HTMLAttributes } from 'vue';
 import { IconLanguage } from '@tabler/icons-vue';
@@ -47,6 +47,11 @@ const currentLocale = computed<FormText>(
             value: trans('common.form.unknown_locale'),
         },
 );
+
+/**
+ * Activate the requested locale for localized fields.
+ * @param value
+ */
 function selectLocale(value: unknown): void {
     emit('update:modelValue', String(value));
 }

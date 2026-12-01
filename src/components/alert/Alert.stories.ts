@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, within } from 'storybook/test';
-import { alertApiCopy } from '../../stories/alert-documentation';
-import { AlertDocs } from '../../stories/AlertDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { AlertDocs } from '../../../.storybook/stories/AlertDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { alertApiCopy } from '../../../docs/shared/alert-documentation';
 import { Alert, AlertDescription, AlertTitle } from './index';
 const meta = {
     ...componentControls('Alert'),
@@ -164,8 +164,18 @@ const softExamples = {
 
 export const SoftVariants: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the alert example.
+     * @param _args
+     * @param param1
+     * @returns
+     */
     render: (_args, { globals }) => ({
         components: { Alert, AlertTitle, AlertDescription },
+        /**
+         * Initialize alert state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ examples: softExamples[globals.locale === 'de' ? 'de' : 'en'] }),
         template: `<div class="grid w-[min(28rem,calc(100vw-3rem))] gap-4">
             <Alert v-for="example in examples" :key="example.variant" :variant="example.variant" appearance="soft">
@@ -174,6 +184,11 @@ export const SoftVariants: StoryObj = {
             </Alert>
         </div>`,
     }),
+    /**
+     * Verify the alert story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const alerts = within(canvasElement).getAllByRole('alert');
         await expect(alerts).toHaveLength(6);

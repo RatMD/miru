@@ -125,14 +125,14 @@
             <template v-if="$slots['mobile-actions']" #mobile-additional-actions="slotProps">
                 <slot name="mobile-actions" v-bind="slotProps" />
             </template>
-            <template v-if="$slots['floating-app-bar']" #floating-app-bar="slotProps">
-                <slot name="floating-app-bar" v-bind="slotProps" />
+            <template v-if="$slots['app-bar']" #app-bar="slotProps">
+                <slot name="app-bar" v-bind="slotProps" />
             </template>
         </FormLayout>
     </section>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type {
     FormLocalizationConfig,
@@ -179,12 +179,28 @@ const props = withDefaults(
     {
         loading: false,
         primaryVariant: 'success',
+        /**
+         * Create an empty additional actions collection.
+         * @returns
+         */
         additionalActions: () => [],
         formError: undefined,
         initialSection: undefined,
         activeSection: undefined,
+        /**
+         * Resolve the cancellation button label.
+         * @returns
+         */
         cancelLabel: () => translated('common.actions.cancel'),
+        /**
+         * Resolve the save button label.
+         * @returns
+         */
         saveLabel: () => translated('common.actions.save'),
+        /**
+         * Resolve the loading-state label.
+         * @returns
+         */
         loadingLabel: () => translated('common.states.loading'),
     },
 );
@@ -203,7 +219,15 @@ const activeLocale = ref(
 );
 const internalActiveSectionId = ref(props.initialSection ?? props.sections[0]?.id ?? '');
 const activeSectionId = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => props.activeSection ?? internalActiveSectionId.value,
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     */
     set: (value: string) => {
         internalActiveSectionId.value = value;
         emit('update:activeSection', value);
@@ -231,6 +255,11 @@ const layoutActions = computed(() =>
     })),
 );
 interface ReactiveFormApi extends FormRendererApi {
+    /**
+     * Subscribe to a selected portion of the form state.
+     * @param selector
+     * @returns
+     */
     useSelector<TSelected>(
         selector: (state: AnyFormApi['state']) => TSelected,
     ): Readonly<Ref<TSelected>>;
@@ -258,23 +287,40 @@ watch(
     },
 );
 
+/**
+ * Resolve static or reactive text for display.
+ * @param text
+ * @returns
+ */
 function resolveText(text: FormTextDefinition): string {
     return 'translation' in text
         ? trans(text.translation, stringReplacements(text.replacements))
         : text.value;
 }
 
+/**
+ * Count validation errors belonging to a form section.
+ * @param section
+ * @returns
+ */
 function sectionErrorCount(section: FormSectionDefinition): number {
     return sectionErrors(section).length;
 }
 
+/**
+ * Collect validation errors belonging to a form section.
+ * @param section
+ * @returns
+ */
 function sectionErrors(section: FormSectionDefinition): { field: string; messages: string[] }[] {
     return Object.entries(fieldMeta.value).flatMap(([fieldName, metadata]) => {
         if (!fieldBelongsToSection(fieldName, section) || !metadata?.errors?.length) {
             return [];
         }
         const messages = metadata.errors.flatMap((error: unknown) => {
-            if (typeof error === 'string' && error) return [error];
+            if (typeof error === 'string' && error) {
+                return [error];
+            }
             if (
                 error &&
                 typeof error === 'object' &&
@@ -297,6 +343,11 @@ function sectionErrors(section: FormSectionDefinition): { field: string; message
     });
 }
 
+/**
+ * Check whether the form section contains localized fields.
+ * @param section
+ * @returns
+ */
 function sectionHasLocalizedFields(section: FormSectionDefinition): boolean {
     return (
         Boolean(props.localization) &&
@@ -306,6 +357,12 @@ function sectionHasLocalizedFields(section: FormSectionDefinition): boolean {
     );
 }
 
+/**
+ * Check whether a field belongs to the requested form section.
+ * @param fieldName
+ * @param section
+ * @returns
+ */
 function fieldBelongsToSection(fieldName: string, section: FormSectionDefinition): boolean {
     return section.fields.some((definition) => {
         if (!('name' in definition)) {
@@ -327,6 +384,12 @@ function fieldBelongsToSection(fieldName: string, section: FormSectionDefinition
     });
 }
 
+/**
+ * Check whether two field paths refer to the same field or subtree.
+ * @param fieldName
+ * @param sectionFieldName
+ * @returns
+ */
 function fieldPathMatches(fieldName: string, sectionFieldName: string): boolean {
     return (
         fieldName === sectionFieldName ||
@@ -335,6 +398,11 @@ function fieldPathMatches(fieldName: string, sectionFieldName: string): boolean 
     );
 }
 
+/**
+ * Apply named replacements to a translated string.
+ * @param replacements
+ * @returns
+ */
 function stringReplacements(
     replacements?: Record<string, string | number>,
 ): Record<string, string> | undefined {

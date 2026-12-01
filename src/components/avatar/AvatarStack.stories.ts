@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
-import { avatarApiCopy } from '../../stories/avatar-documentation';
-import { AvatarStackDocs } from '../../stories/AvatarStackDocs';
-import { componentDescription } from '../../stories/component-descriptions';
+import { AvatarStackDocs } from '../../../.storybook/stories/AvatarStackDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { avatarApiCopy } from '../../../docs/shared/avatar-documentation';
 import { Avatar, AvatarFallback, AvatarImage, AvatarStack } from './index';
 
 const names = [
@@ -36,8 +36,17 @@ const meta = {
             description: { component: componentDescription('AvatarStack') },
         },
     },
+    /**
+     * Render the avatar stack example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Avatar, AvatarFallback, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, names, initials, tones }),
         template: `<AvatarStack v-bind="args">
             <Avatar v-for="(name, index) in names" :key="name" :aria-label="name" :tone="tones[index]">
@@ -60,6 +69,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const stack = canvasElement.querySelector('[data-slot="avatar-stack"]')!;
         const items = stack.querySelectorAll('[data-slot="avatar-stack-item"]');
@@ -78,6 +92,11 @@ export const AllAvatars: Story = { args: { max: undefined } };
 export const Squircle: Story = { args: { shape: 'squircle' } };
 export const Hexagon: Story = {
     args: { shape: 'hexagon' },
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const avatar = canvasElement.querySelector('[data-slot="avatar"]')!;
         await expect(avatar).toHaveAttribute('data-shape', 'hexagon');
@@ -90,6 +109,11 @@ export const Hexagon: Story = {
 export const OverflowOnly: Story = { args: { max: 0 } };
 export const RightToLeft: Story = {
     decorators: [() => ({ template: '<div dir="rtl"><story /></div>' })],
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const items = canvasElement.querySelectorAll('[data-slot="avatar-stack-item"]');
         const first = items[0]!.getBoundingClientRect();
@@ -100,8 +124,17 @@ export const RightToLeft: Story = {
 };
 
 export const ImagesAndCustomOverflow: Story = {
+    /**
+     * Render the avatar stack example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Avatar, AvatarFallback, AvatarImage, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             names,
@@ -121,8 +154,16 @@ export const ImagesAndCustomOverflow: Story = {
 
 export const AllShapes: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the avatar stack example.
+     * @returns
+     */
     render: () => ({
         components: { Avatar, AvatarFallback, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ names, initials, tones }),
         template: `<div class="grid gap-8 p-4">
             <div v-for="shape in ['round', 'square', 'squircle', 'hexagon']" :key="shape" class="grid gap-2">
@@ -139,8 +180,16 @@ export const AllShapes: Story = {
 
 export const TransparentCutouts: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the avatar stack example.
+     * @returns
+     */
     render: () => ({
         components: { Avatar, AvatarFallback, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ names, initials, tones }),
         template: `<div class="grid gap-4">
             <div v-for="background in ['#f88379', 'linear-gradient(110deg, #4f46e5, #ec4899, #f59e0b)']" :key="background" :style="{ background }" class="grid gap-5 rounded-xl p-8">
@@ -152,6 +201,11 @@ export const TransparentCutouts: Story = {
             </div>
         </div>`,
     }),
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const items = canvasElement.querySelectorAll('[data-slot="avatar-stack-item"]');
         await expect(items).toHaveLength(24);
@@ -172,8 +226,16 @@ export const TransparentCutouts: Story = {
 
 export const SquareRadiiAndSizes: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the avatar stack example.
+     * @returns
+     */
     render: () => ({
         components: { Avatar, AvatarFallback, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ names, initials, tones }),
         template: `<div class="grid gap-4">
             <div v-for="radius in ['0px', '8px', '16px']" :key="radius" :style="{ '--ui-radius': radius, background: 'linear-gradient(110deg, #f88379, #f7bb83)' }" class="grid gap-4 rounded-xl p-6">
@@ -192,6 +254,11 @@ export const SquareRadiiAndSizes: Story = {
             </div>
         </div>`,
     }),
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const items = canvasElement.querySelectorAll('[data-slot="avatar-stack-item"]');
         await expect(items).toHaveLength(36);
@@ -205,8 +272,16 @@ export const SquareRadiiAndSizes: Story = {
 
 export const Density: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the avatar stack example.
+     * @returns
+     */
     render: () => ({
         components: { Avatar, AvatarFallback, AvatarStack },
+        /**
+         * Initialize avatar stack state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ names, initials, tones }),
         template: `<div class="grid gap-5">
             <div v-for="overlap in [0, .15, .25, .4, .6]" :key="overlap" class="grid justify-items-start gap-2">
@@ -219,6 +294,11 @@ export const Density: Story = {
             </div>
         </div>`,
     }),
+    /**
+     * Verify the avatar stack story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const ratios = [0, 0.15, 0.25, 0.4, 0.6];
         const stacks = canvasElement.querySelectorAll('[data-slot="avatar-stack"]');

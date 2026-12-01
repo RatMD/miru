@@ -6,7 +6,8 @@
         <slot />
     </DrawerRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DrawerRootProps, DrawerRootEmits } from 'reka-ui';
 import { DrawerRoot, useForwardPropsEmits } from 'reka-ui';
 import { computed } from 'vue';

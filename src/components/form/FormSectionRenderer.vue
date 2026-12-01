@@ -41,7 +41,7 @@
     </section>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormRendererApi, FormSectionDefinition, FormSectionItemDefinition } from './types';
 import FormFieldRenderer from './FormFieldRenderer.vue';
 import FormHeader from './FormHeader.vue';
@@ -55,6 +55,12 @@ defineProps<{
     localeFieldPath?: 'nested' | 'locale_suffix';
 }>();
 
+/**
+ * Resolve the stable key of a collection item.
+ * @param definition
+ * @param index
+ * @returns
+ */
 function itemKey(definition: FormSectionItemDefinition, index: number): string {
     if (definition.type === 'header') {
         return `header-${definition.id}`;

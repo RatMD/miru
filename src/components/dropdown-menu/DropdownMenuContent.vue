@@ -14,7 +14,7 @@
     </DropdownMenuPortal>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuContentEmits, DropdownMenuContentProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

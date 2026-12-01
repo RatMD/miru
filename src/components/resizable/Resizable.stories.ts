@@ -1,20 +1,34 @@
 import type { Meta, StoryObj, StoryContext } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import ResizableDemo from '../../stories/ResizableDemo.vue';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import ResizableDemo from '../../../.storybook/stories/ResizableDemo.vue';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { Resizable } from './index';
 
+/**
+ * Generate the source displayed for the resizable-panel example.
+ * @param args
+ * @param preset
+ * @param targetNext
+ * @param persist
+ * @returns
+ */
 function sourceExample(
     args: Record<string, unknown>,
     preset = 'basic',
     targetNext = false,
     persist = false,
 ) {
+    /**
+     * Normalize a boolean-like property for the current control.
+     * @param value
+     * @param name
+     * @returns
+     */
     const flag = (value: unknown, name: string) => (value ? ` ${name}` : '');
     const handle = `<ResizableHandle${flag(args.showGrip, 'show-grip')}${flag(args.showToggle, 'show-toggle')}${targetNext ? ' toggle-target="content"' : ''} />`;
     const content =
@@ -54,6 +68,12 @@ const meta: Meta = {
             },
             source: {
                 language: 'html',
+                /**
+                 * Transform the supplied value for the next processing stage.
+                 * @param _source
+                 * @param context
+                 * @returns
+                 */
                 transform: (_source: string, context: StoryContext) =>
                     sourceExample(
                         context.args,
@@ -92,8 +112,18 @@ const meta: Meta = {
         sizeUnit: { control: 'select', options: ['%', 'px'], table: { category: 'Panel' } },
         height: { control: { type: 'number', min: 160, max: 640 }, table: { category: 'Preview' } },
     },
+    /**
+     * Render the resizable example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { ResizableDemo },
+        /**
+         * Initialize resizable state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale || 'en',
@@ -108,13 +138,30 @@ const meta: Meta = {
 meta.parameters = { ...meta.parameters, controls: { include: Object.keys(meta.argTypes ?? {}) } };
 describeUtilityControls('Resizable', meta.argTypes ?? {}, meta);
 export default meta;
+
+/**
+ * Find the first panel in the current resizable group.
+ * @param canvas
+ * @returns
+ */
 function firstPanel(canvas: HTMLElement) {
     return canvas.querySelector<HTMLElement>('[data-slot="resizable-panel"]')!;
 }
+
+/**
+ * Resolve the resizable handle associated with the current panel.
+ * @param canvas
+ * @returns
+ */
 function handle(canvas: HTMLElement) {
     return canvas.querySelector<HTMLElement>('[data-slot="resizable-handle"]')!;
 }
 export const Default: StoryObj = {
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const separator = handle(canvasElement);
@@ -145,6 +192,11 @@ export const Default: StoryObj = {
 };
 export const WithoutGrip: StoryObj = {
     args: { showGrip: false },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await expect(canvasElement.querySelector('[data-slot="resizable-grip"]')).toBeNull();
         await expect(handle(canvasElement)).toHaveAttribute('role', 'separator');
@@ -152,6 +204,11 @@ export const WithoutGrip: StoryObj = {
 };
 export const Vertical: StoryObj = {
     args: { direction: 'vertical', height: 400 },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await waitFor(() =>
             expect(Number(firstPanel(canvasElement).dataset.panelSize)).toBeGreaterThan(0),
@@ -166,6 +223,11 @@ export const Vertical: StoryObj = {
 };
 export const Collapsible: StoryObj = {
     args: { collapsible: true, showToggle: true },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const button = canvasElement.querySelector<HTMLElement>('[data-slot="resizable-toggle"]')!;
@@ -196,6 +258,11 @@ export const VerticalCollapsible: StoryObj = {
 export const ToggleNextPanel: StoryObj = {
     args: { showToggle: true, maxSize: 100 },
     parameters: { resizableTargetNext: true },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const panels = canvasElement.querySelectorAll('[data-slot="resizable-panel"]');
         const button = canvasElement.querySelector<HTMLElement>('[data-slot="resizable-toggle"]')!;
@@ -213,6 +280,11 @@ export const ThreePanels: StoryObj = {
 };
 export const PixelSidebar: StoryObj = {
     args: { sizeUnit: 'px', defaultSize: 240, minSize: 140, maxSize: 360 },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await waitFor(() =>
             expect(firstPanel(canvasElement).getBoundingClientRect().width).toBeGreaterThan(230),
@@ -223,6 +295,11 @@ export const PixelSidebar: StoryObj = {
 export const CollapsedRail: StoryObj = {
     ...Collapsible,
     args: { collapsible: true, showToggle: true, collapsedSize: 8 },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const button = canvasElement.querySelector<HTMLElement>('[data-slot="resizable-toggle"]')!;
         await userEvent.click(button);
@@ -236,6 +313,11 @@ export const CollapsedRail: StoryObj = {
 };
 export const Disabled: StoryObj = {
     args: { disabled: true, collapsible: true, showToggle: true },
+    /**
+     * Verify the resizable story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await expect(handle(canvasElement)).toHaveAttribute('tabindex', '-1');
         await expect(handle(canvasElement)).toHaveAttribute('data-disabled');

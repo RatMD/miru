@@ -236,7 +236,7 @@
     </section>
 </template>
 
-<script setup lang="ts" generic="T">
+<script lang="ts" generic="T" setup>
 import type {
     CarouselEffect,
     CarouselPagination,
@@ -269,6 +269,12 @@ import { Progress } from '../progress';
 const props = withDefaults(
     defineProps<{
         items: readonly T[];
+        /**
+         * Resolve the stable key of a carousel item.
+         * @param item
+         * @param index
+         * @returns
+         */
         getKey?: (item: T, index: number) => string | number;
         modelValue?: number;
         slidesPerView?: number | CarouselResponsive<number>;
@@ -362,9 +368,20 @@ let disposed = false,
 let effectNodes: HTMLElement[] = [];
 const initialIndex = props.modelValue ?? props.options?.startSnap ?? 0;
 
+/**
+ * Convert the supplied dimension to a valid CSS length.
+ * @param value
+ * @returns
+ */
 function cssLength(value: number | string): string {
     return typeof value === 'number' ? `${Math.max(0, value)}px` : value;
 }
+
+/**
+ * Normalize a scalar or breakpoint map into responsive options.
+ * @param value
+ * @returns
+ */
 function responsive<TValue>(
     value: TValue | CarouselResponsive<TValue>,
 ): CarouselResponsive<TValue> {
@@ -377,13 +394,15 @@ const layoutStyle = computed(() => {
     const sizes = responsive(props.slidesPerView),
         gaps = responsive(props.gap);
     for (const size of ['base', 'sm', 'md', 'lg', 'xl'] as const) {
-        if (sizes[size] !== undefined)
+        if (sizes[size] !== undefined) {
             style[`--carousel-count-${size}`] = String(
                 props.effect === 'fade' ? 1 : Math.max(1, sizes[size]!),
             );
-        if (gaps[size] !== undefined)
+        }
+        if (gaps[size] !== undefined) {
             style[`--carousel-gap-${size}`] =
                 props.effect === 'fade' ? '0px' : cssLength(gaps[size]!);
+        }
     }
     if (props.effect === 'fade') {
         style['--carousel-count-base'] = '1';
@@ -407,20 +426,50 @@ const emblaOptions = computed<CarouselOptions>(() => ({
 const plugins = computed<EmblaPluginType[]>(() => {
     const list: EmblaPluginType[] = [
         Accessibility({
+            /**
+             * Resolve the root of the current rendering tree.
+             * @returns
+             */
             rootNode: () => root.value ?? null,
             carouselAriaLabel: props.label || trans('common.carousel.label'),
             carouselAriaRoleDescription: trans('common.carousel.role'),
             slideAriaRoleDescription: trans('common.carousel.slide_role'),
             previousButtonAriaLabel: trans('common.carousel.previous'),
             nextButtonAriaLabel: trans('common.carousel.next'),
+            /**
+             * Resolve an accessible label for the slide.
+             * @param _grouped
+             * @param first
+             * @param last
+             * @param total
+             * @returns
+             */
             slideAriaLabel: (_grouped, first, last, total) =>
                 trans('common.carousel.slides', {
                     first: first + 1,
                     last: last + 1,
                     total,
                 }),
+            /**
+             * Resolve an accessible label for the dot button.
+             * @param _grouped
+             * @param _first
+             * @param _last
+             * @param _total
+             * @param index
+             * @param total
+             * @returns
+             */
             dotButtonAriaLabel: (_grouped, _first, _last, _total, index, total) =>
                 trans('common.carousel.go_to', { number: index + 1, total }),
+            /**
+             * Translate the visible slide range for the live region.
+             * @param _grouped
+             * @param first
+             * @param last
+             * @param total
+             * @returns
+             */
             liveRegionContent: (_grouped, first, last, total) =>
                 trans('common.carousel.slides', {
                     first: first + 1,
@@ -429,26 +478,39 @@ const plugins = computed<EmblaPluginType[]>(() => {
                 }),
         }),
     ];
-    if (props.effect === 'fade') list.push(Fade());
-    if (props.autoHeight && props.orientation === 'horizontal') list.push(AutoHeight());
+    if (props.effect === 'fade') {
+        list.push(Fade());
+    }
+    if (props.autoHeight && props.orientation === 'horizontal') {
+        list.push(AutoHeight());
+    }
     if (!reducedMotion.value && !props.disabled) {
-        if (props.autoScroll && props.effect !== 'fade')
+        if (props.autoScroll && props.effect !== 'fade') {
             list.push(
                 AutoScroll({
                     speed: Math.max(0.1, props.autoScrollSpeed),
                     direction: props.autoScrollDirection,
                     defaultInteraction: false,
+                    /**
+                     * Resolve the root of the current rendering tree.
+                     * @returns
+                     */
                     rootNode: () => root.value ?? null,
                 }),
             );
-        else if (props.autoplay)
+        } else if (props.autoplay) {
             list.push(
                 Autoplay({
                     delay: Math.max(100, props.autoplayDelay),
                     defaultInteraction: false,
+                    /**
+                     * Resolve the root of the current rendering tree.
+                     * @returns
+                     */
                     rootNode: () => root.value ?? null,
                 }),
             );
+        }
     }
     return list;
 });
@@ -468,10 +530,19 @@ const nextIcon = computed(() =>
           : IconChevronRight,
 );
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value));
+
+/**
+ * Format a numeric value for the requested locale.
+ * @param value
+ * @returns
+ */
 function formatNumber(value: number): string {
     return numberFormat.value.format(value);
 }
 
+/**
+ * Apply the requested playback state.
+ */
 function updatePlaying(): void {
     const value = !!(
         api.value?.plugins().autoplay?.isPlaying() || api.value?.plugins().autoScroll?.isPlaying()
@@ -482,9 +553,15 @@ function updatePlaying(): void {
     }
     api.value?.plugins().accessibility?.setUpdateLiveRegion(!value);
 }
+
+/**
+ * Synchronize motion state with the current playback configuration.
+ */
 function syncMotion(): void {
     const instance = api.value;
-    if (!instance) return;
+    if (!instance) {
+        return;
+    }
     const shouldPlay =
         !disposed &&
         motionRequested.value &&
@@ -497,65 +574,125 @@ function syncMotion(): void {
         !pointerDown.value;
     const { autoplay, autoScroll } = instance.plugins();
     if (shouldPlay) {
-        if (autoScroll) autoScroll.play(0);
-        else autoplay?.play();
+        if (autoScroll) {
+            autoScroll.play(0);
+        } else {
+            autoplay?.play();
+        }
     } else {
         autoplay?.stop();
         autoScroll?.stop();
     }
     updatePlaying();
 }
+
+/**
+ * Exercise the component story and verify its interactions.
+ */
 function play(): void {
     userPaused.value = false;
     hovered.value = false;
     focused.value = false;
     syncMotion();
 }
+
+/**
+ * Pause the active playback or timer.
+ */
 function pause(): void {
     userPaused.value = true;
     syncMotion();
 }
+
+/**
+ * Return to the previous item in the sequence.
+ */
 function previous(): void {
-    if (!props.disabled) api.value?.goToPrev(reducedMotion.value);
+    if (!props.disabled) {
+        api.value?.goToPrev(reducedMotion.value);
+    }
 }
+
+/**
+ * Advance to the next item in the sequence.
+ */
 function next(): void {
-    if (!props.disabled) api.value?.goToNext(reducedMotion.value);
+    if (!props.disabled) {
+        api.value?.goToNext(reducedMotion.value);
+    }
 }
+
+/**
+ * Navigate to the requested position or step.
+ * @param index
+ * @param instant
+ */
 function goTo(index: number, instant = false): void {
-    if (!props.disabled && Number.isFinite(index))
+    if (!props.disabled && Number.isFinite(index)) {
         api.value?.goTo(
             Math.max(0, Math.min(count.value - 1, Math.floor(index))),
             instant || reducedMotion.value,
         );
+    }
 }
+
+/**
+ * Handle mouse enter events for carousel.
+ */
 function onMouseEnter(): void {
     if (props.pauseOnHover) {
         hovered.value = true;
         syncMotion();
     }
 }
+
+/**
+ * Handle mouse leave events for carousel.
+ */
 function onMouseLeave(): void {
     hovered.value = false;
     syncMotion();
 }
+
+/**
+ * Handle focus in events for carousel.
+ */
 function onFocusIn(): void {
     focused.value = true;
     syncMotion();
 }
+
+/**
+ * Handle focus out events for carousel.
+ * @param event
+ */
 function onFocusOut(event: FocusEvent): void {
     if (!(event.relatedTarget instanceof Node) || !root.value?.contains(event.relatedTarget)) {
         focused.value = false;
         syncMotion();
     }
 }
+
+/**
+ * Handle pointer down events for carousel.
+ */
 function onPointerDown(): void {
     pointerDown.value = true;
     syncMotion();
 }
+
+/**
+ * Handle pointer up events for carousel.
+ */
 function onPointerUp(): void {
     pointerDown.value = false;
     syncMotion();
 }
+
+/**
+ * Handle keydown events for carousel.
+ * @param event
+ */
 function onKeydown(event: KeyboardEvent): void {
     if (
         props.disabled ||
@@ -566,8 +703,9 @@ function onKeydown(event: KeyboardEvent): void {
         (event.target as HTMLElement).closest(
             'input,textarea,select,[contenteditable]:not([contenteditable="false"])',
         )
-    )
+    ) {
         return;
+    }
     const prevKey =
         props.orientation === 'vertical'
             ? 'ArrowUp'
@@ -597,6 +735,11 @@ function onKeydown(event: KeyboardEvent): void {
         goTo(count.value - 1);
     }
 }
+
+/**
+ * Apply the supplied component state changes.
+ * @param instance
+ */
 function updateState(instance: EmblaCarouselType): void {
     const nextIndex = instance.selectedSnap();
     snaps.value = instance.snapList();
@@ -610,18 +753,31 @@ function updateState(instance: EmblaCarouselType): void {
     }
     updateScroll(instance);
 }
+
+/**
+ * Refresh the tracked scroll position.
+ * @param instance
+ */
 function updateScroll(instance: EmblaCarouselType): void {
     progress.value = Math.max(0, Math.min(1, instance.scrollProgress()));
-    if (animationFrame !== undefined || typeof requestAnimationFrame === 'undefined') return;
+    if (animationFrame !== undefined || typeof requestAnimationFrame === 'undefined') {
+        return;
+    }
     animationFrame = requestAnimationFrame(() => {
         animationFrame = undefined;
         applyEffects();
     });
 }
+
 // Measure the actual translated slides, so tween effects also work across loop boundaries.
+/**
+ * Apply the effects for carousel.
+ */
 function applyEffects(): void {
     const instance = api.value;
-    if (!instance || disposed) return;
+    if (!instance || disposed) {
+        return;
+    }
     const view = instance.rootNode().getBoundingClientRect(),
         vertical = props.orientation === 'vertical';
     const viewSize = vertical ? view.height : view.width,
@@ -636,10 +792,14 @@ function applyEffects(): void {
     );
     instance.slideNodes().forEach((slide, index) => {
         const node = effectNodes[index];
-        if (!node) return;
+        if (!node) {
+            return;
+        }
         node.style.transform = '';
         node.style.opacity = '';
-        if (reducedMotion.value || !['scale', 'parallax', 'opacity'].includes(props.effect)) return;
+        if (reducedMotion.value || !['scale', 'parallax', 'opacity'].includes(props.effect)) {
+            return;
+        }
         const rect = slide.getBoundingClientRect(),
             size = vertical ? rect.height : rect.width,
             center = vertical ? rect.top + size / 2 : rect.left + size / 2;
@@ -647,26 +807,47 @@ function applyEffects(): void {
             -1,
             Math.min(1, (center - viewCenter) / Math.max(1, (viewSize + size) / 2)),
         );
-        if (props.effect === 'scale')
+        if (props.effect === 'scale') {
             node.style.transform = `scale(${1 - Math.abs(distance) * strength})`;
-        if (props.effect === 'opacity')
+        }
+        if (props.effect === 'opacity') {
             node.style.opacity = String(1 - Math.abs(distance) * strength);
-        if (props.effect === 'parallax')
+        }
+        if (props.effect === 'parallax') {
             node.style.transform = `scale(${1 + strength}) translate${vertical ? 'Y' : 'X'}(${distance * size * strength * 0.5}px)`;
+        }
     });
 }
+
+/**
+ * Connect external controls to the current component state.
+ * @returns
+ */
 async function connectControls(): Promise<void> {
     await nextTick();
-    if (disposed || !root.value || !api.value) return;
+    if (disposed || !root.value || !api.value) {
+        return;
+    }
     const accessibility = api.value.plugins().accessibility;
     const prev = root.value.querySelector<HTMLElement>('[data-slot="carousel-previous"]'),
         next = root.value.querySelector<HTMLElement>('[data-slot="carousel-next"]');
-    if (prev && next) accessibility?.setupPrevAndNextButtons(prev, next);
+    if (prev && next) {
+        accessibility?.setupPrevAndNextButtons(prev, next);
+    }
     const pages = root.value.querySelector<HTMLElement>('[data-slot="carousel-pages"]');
-    if (pages) accessibility?.setupDotButtons(pages);
-    if (liveRegion.value) accessibility?.setupLiveRegion(liveRegion.value);
+    if (pages) {
+        accessibility?.setupDotButtons(pages);
+    }
+    if (liveRegion.value) {
+        accessibility?.setupLiveRegion(liveRegion.value);
+    }
     updatePlaying();
 }
+
+/**
+ * Handle re init events for carousel.
+ * @param instance
+ */
 function onReInit(instance: EmblaCarouselType): void {
     effectNodes = instance
         .slideNodes()
@@ -675,6 +856,11 @@ function onReInit(instance: EmblaCarouselType): void {
     void connectControls();
     syncMotion();
 }
+
+/**
+ * Detach listeners and bindings from the current target.
+ * @param instance
+ */
 function detach(instance: EmblaCarouselType): void {
     instance
         .off('select', updateState)
@@ -688,7 +874,9 @@ function detach(instance: EmblaCarouselType): void {
         .off('autoscroll:stop', updatePlaying);
 }
 watch(api, (instance, previous) => {
-    if (previous) detach(previous);
+    if (previous) {
+        detach(previous);
+    }
     ready.value = !!instance;
     if (!instance) {
         snaps.value = [];
@@ -714,27 +902,39 @@ watch(api, (instance, previous) => {
 watch(
     () => props.modelValue,
     (index) => {
-        if (index !== undefined && index !== selected.value) goTo(index);
+        if (index !== undefined && index !== selected.value) {
+            goTo(index);
+        }
     },
 );
 watch([() => props.navigation, () => props.navigationPosition, () => props.pagination], () => {
     void connectControls();
 });
 watch([() => props.disabled, () => props.pauseOnHover, reducedMotion], () => {
-    if (!props.pauseOnHover) hovered.value = false;
+    if (!props.pauseOnHover) {
+        hovered.value = false;
+    }
     syncMotion();
 });
 watch(layoutStyle, async () => {
     await nextTick();
-    if (!disposed) api.value?.reInit();
+    if (!disposed) {
+        api.value?.reInit();
+    }
 });
 watch([() => props.effect, () => props.effectStrength, reducedMotion], () => {
-    if (api.value) updateScroll(api.value);
+    if (api.value) {
+        updateScroll(api.value);
+    }
 });
 onBeforeUnmount(() => {
     disposed = true;
-    if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
-    if (api.value) detach(api.value);
+    if (animationFrame !== undefined) {
+        cancelAnimationFrame(animationFrame);
+    }
+    if (api.value) {
+        detach(api.value);
+    }
 });
 defineExpose({
     api,
@@ -743,6 +943,10 @@ defineExpose({
     goTo,
     play,
     pause,
+    /**
+     * Reinitialize the component after its configuration changes.
+     * @returns
+     */
     reInit: () => api.value?.reInit(),
 });
 </script>

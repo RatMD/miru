@@ -58,7 +58,7 @@
     </AccordionTrigger>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AccordionIconMode } from './context';
 import type { AccordionTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

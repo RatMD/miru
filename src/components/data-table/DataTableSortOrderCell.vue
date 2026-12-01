@@ -46,7 +46,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ListPayload } from './contracts';
 import type { DataTableSortOrderRow, DataTableMoveDirection } from './types';
 import { IconChevronDown, IconChevronUp } from '@tabler/icons-vue';
@@ -61,6 +61,11 @@ const navigation = useNavigation();
 const props = defineProps<{
     item: DataTableSortOrderRow;
     moveUrl?: string;
+    /**
+     * Move the record in the requested sort direction.
+     * @param direction
+     * @returns
+     */
     moveHandler?: (direction: DataTableMoveDirection) => void | Promise<void>;
 }>();
 const listContext = inject(dataTableListKey, undefined);
@@ -71,14 +76,20 @@ const unavailable = computed(() =>
 const moving = ref(false);
 const failed = ref(false);
 
+/**
+ * Move the selected item in the requested direction.
+ * @param direction
+ * @returns
+ */
 async function move(direction: DataTableMoveDirection): Promise<void> {
     if (
         unavailable.value ||
         moving.value ||
         !props.item.can_reorder ||
         !(direction === 'up' ? props.item.can_move_up : props.item.can_move_down)
-    )
+    ) {
         return;
+    }
     failed.value = false;
     if (props.moveHandler) {
         moving.value = true;
@@ -91,17 +102,26 @@ async function move(direction: DataTableMoveDirection): Promise<void> {
         }
         return;
     }
-    if (!props.moveUrl) return;
+    if (!props.moveUrl) {
+        return;
+    }
     const list = listContext?.value;
-    if (!list) return;
+    if (!list) {
+        return;
+    }
     const filters: Record<string, string | boolean | null> = {};
     for (const key of Object.keys(list.filters)) {
         const value = list.filters[key];
-        if (value === undefined) continue;
-        if (value === null) filters[key] = null;
-        else if (typeof value === 'boolean') filters[key] = value;
-        else if (typeof value === 'string' || typeof value === 'number')
+        if (value === undefined) {
+            continue;
+        }
+        if (value === null) {
+            filters[key] = null;
+        } else if (typeof value === 'boolean') {
+            filters[key] = value;
+        } else if (typeof value === 'string' || typeof value === 'number') {
             filters[key] = String(value);
+        }
     }
     navigation.visit(props.moveUrl, {
         method: 'patch',
@@ -113,12 +133,21 @@ async function move(direction: DataTableMoveDirection): Promise<void> {
         },
         preserveScroll: true,
         preserveState: true,
+        /**
+         * Handle start events for data table sort order cell.
+         */
         onStart: () => {
             moving.value = true;
         },
+        /**
+         * Handle error events for data table sort order cell.
+         */
         onError: () => {
             failed.value = true;
         },
+        /**
+         * Handle finish events for data table sort order cell.
+         */
         onFinish: () => {
             moving.value = false;
         },

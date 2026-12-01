@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { provide } from 'vue';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import FormAdapterDemo from '../../../.storybook/stories/FormAdapterDemo.vue';
+import { FormDocs } from '../../../.storybook/stories/FormDocs';
+import FormPreview from '../../../.storybook/stories/FormPreview.vue';
+import FormShowcase from '../../../.storybook/stories/FormShowcase.vue';
+import { formComponentApiCopy } from '../../../docs/shared/form-components-documentation';
 import { miruOptionsKey } from '../../miru';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { formComponentApiCopy } from '../../stories/form-components-documentation';
-import FormAdapterDemo from '../../stories/FormAdapterDemo.vue';
-import { FormDocs } from '../../stories/FormDocs';
-import FormPreview from '../../stories/FormPreview.vue';
-import FormShowcase from '../../stories/FormShowcase.vue';
 import { Form } from './index';
 const meta: Meta = {
     ...componentControls('Form'),
@@ -26,8 +26,18 @@ const meta: Meta = {
             template: '<FormPreview><story /></FormPreview>',
         }),
     ],
+    /**
+     * Render the form example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { FormShowcase },
+        /**
+         * Initialize form state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<FormShowcase v-bind="args" :locale="locale"/>',
     }),
@@ -54,6 +64,11 @@ Object.assign(
 );
 export default meta;
 export const Default: StoryObj = {
+    /**
+     * Verify the form story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const tabs = canvas.getByRole('tablist');
@@ -75,11 +90,23 @@ export const Default: StoryObj = {
 
 export const AdapterValidation: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the form example.
+     * @returns
+     */
     render: () => ({
         components: { FormAdapterDemo },
+        /**
+         * Initialize form state and expose its bindings.
+         */
         setup() {
             provide(miruOptionsKey, {
                 formAdapter: {
+                    /**
+                     * Submit the current payload through the configured adapter.
+                     * @param param0
+                     * @returns
+                     */
                     async submit({ values }) {
                         return values.name === 'Rejected'
                             ? {
@@ -94,6 +121,11 @@ export const AdapterValidation: StoryObj = {
         },
         template: '<FormAdapterDemo />',
     }),
+    /**
+     * Verify the form story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const save = canvas.getByRole('button', { name: 'Save' });
@@ -114,6 +146,11 @@ export const AdapterValidation: StoryObj = {
 };
 
 export const WithSectionErrors: StoryObj = {
+    /**
+     * Verify the form story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const body = within(canvasElement.ownerDocument.body);
         await waitFor(() =>
@@ -131,8 +168,18 @@ export const WithSectionErrors: StoryObj = {
         await expect(await body.findByRole('dialog')).toHaveTextContent('email');
         await userEvent.keyboard('{Escape}');
     },
+    /**
+     * Render the form example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { FormShowcase },
+        /**
+         * Initialize form state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<FormShowcase v-bind="args" :locale="locale" with-errors/>',
     }),

@@ -11,7 +11,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FieldVariants } from '.';
 import type { ValidationProps } from './validation';
 import type { HTMLAttributes } from 'vue';

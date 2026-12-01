@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { badgeApiCopy } from '../../stories/badge-documentation';
-import { BadgeCopyDocs } from '../../stories/BadgeCopyDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { BadgeCopyDocs } from '../../../.storybook/stories/BadgeCopyDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { badgeApiCopy } from '../../../docs/shared/badge-documentation';
 import { BadgeCopy } from './index';
 const meta = {
     ...componentControls('BadgeCopy'),

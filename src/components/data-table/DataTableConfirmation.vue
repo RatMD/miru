@@ -31,7 +31,7 @@
     </OverlayChoice>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { Component } from 'vue';
 import { ref, useId, watch } from 'vue';

@@ -3,7 +3,8 @@
         <TableMultiCountsValue :item="item" :counts="counts" :align="align" />
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableAlign, TableCountDefinition } from './types';
 import TableCell from './TableCell.vue';
 import TableMultiCountsValue from './values/TableMultiCountsValue.vue';

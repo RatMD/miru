@@ -3,7 +3,8 @@
         <TableMoneyValue :value="value" :currency="currency" />
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableAlign } from './types';
 import TableCell from './TableCell.vue';
 import TableMoneyValue from './values/TableMoneyValue.vue';

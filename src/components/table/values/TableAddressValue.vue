@@ -51,7 +51,7 @@
     <span v-else class="text-muted-foreground">—</span>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TableAddressLike } from '../types';
 import {
     IconBuilding,
@@ -77,8 +77,15 @@ const street = computed(() =>
 const region = computed(() => name(address.value?.state));
 const country = computed(() => name(address.value?.country));
 
+/**
+ * Resolve the visible country name from a string or country record.
+ * @param value
+ * @returns
+ */
 function name(value: TableAddressLike['state']): string {
-    if (typeof value === 'string') return value;
+    if (typeof value === 'string') {
+        return value;
+    }
     return value?.name ?? '';
 }
 </script>

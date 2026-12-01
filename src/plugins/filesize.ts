@@ -1,7 +1,12 @@
 import type { ObjectDirective, DirectiveBinding } from 'vue';
 import { filesize } from '../support/filesize';
 export type FilesizeValue = number | string | null | undefined;
-/** Use v-filesize:2.metric for two SI decimal places; .digits remains the legacy one-decimal modifier. */
+
+/**
+ * Use v-filesize:2.metric for two SI decimal places; .digits remains the legacy one-decimal modifier.
+ * @param el
+ * @param binding
+ */
 function render(el: HTMLElement, binding: DirectiveBinding<FilesizeValue>): void {
     const value = binding.value;
     const bytes = Number(value);

@@ -13,15 +13,41 @@ const settings: ToasterProps = {
     toastOptions: { duration: 5000, classes: { title: 'font-bold' } },
 };
 createMiru({ toast: settings });
-const notifications = useToast({ toasterId: () => settings.id });
+const notifications = useToast({
+    /**
+     * Resolve the toaster identifier for the current notification.
+     * @returns
+     */
+    toasterId: () => settings.id,
+});
 const id: ToastId = notifications.success('Saved', {
-    action: { label: 'Undo', closeOnClick: false, onClick: (event) => event.preventDefault() },
+    action: {
+        label: 'Undo',
+        closeOnClick: false,
+        /**
+         * Handle click events for toast types.
+         * @param event
+         * @returns
+         */
+        onClick: (event) => event.preventDefault(),
+    },
 });
 notifications.update(id, { title: 'Synced', type: 'info' });
 notifications.dismiss(id);
-toast(h('strong', 'Saved'), { description: () => h('span', 'Your document is ready') });
+toast(h('strong', 'Saved'), {
+    /**
+     * Resolve the descriptive text for the current context.
+     * @returns
+     */
+    description: () => h('span', 'Your document is ready'),
+});
 const handle = notifications.promise(Promise.resolve({ id: 42 }), {
     loading: 'Saving',
+    /**
+     * Create the default success configuration.
+     * @param document
+     * @returns
+     */
     success: (document) => ({ message: 'Saved', description: String(document.id) }),
     error: 'Failed',
 });

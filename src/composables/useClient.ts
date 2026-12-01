@@ -21,7 +21,11 @@ export interface ClientOptions {
     window?: Window | null;
 }
 
-/** Reactive browser information. UA detection is best effort, not feature detection. */
+/**
+ * Reactive browser information. UA detection is best effort, not feature detection.
+ * @param options
+ * @returns
+ */
 export function useClient(options: ClientOptions = {}) {
     const host =
         options.window === undefined
@@ -54,13 +58,24 @@ export function useClient(options: ClientOptions = {}) {
     let started = false;
     let disposed = false;
 
+    /**
+     * Register a listener and retain its cleanup callback.
+     * @param target
+     * @param name
+     * @param callback
+     */
     function listen(target: EventTarget, name: string, callback: EventListener) {
         target.addEventListener(name, callback);
         cleanups.push(() => target.removeEventListener(name, callback));
     }
 
+    /**
+     * Refresh the current data or derived state.
+     */
     function refresh() {
-        if (!host || disposed) return;
+        if (!host || disposed) {
+            return;
+        }
         const nav = host.navigator;
         agent.value = nav.userAgent || '';
         // Order matters: Chromium-based browsers also contain Chrome and Safari tokens.
@@ -106,12 +121,24 @@ export function useClient(options: ClientOptions = {}) {
         supported.value = true;
     }
 
+    /**
+     * Start the requested operation and initialize its state.
+     */
     function start() {
-        if (!host || started || disposed) return;
+        if (!host || started || disposed) {
+            return;
+        }
         started = true;
         refresh();
-        for (const event of ['resize', 'orientationchange', 'online', 'offline', 'languagechange'])
+        for (const event of [
+            'resize',
+            'orientationchange',
+            'online',
+            'offline',
+            'languagechange',
+        ]) {
             listen(host, event, refresh);
+        }
         if (typeof host.matchMedia === 'function') {
             for (const [query, state] of [
                 ['(prefers-color-scheme: dark)', dark],
@@ -119,6 +146,10 @@ export function useClient(options: ClientOptions = {}) {
                 ['(display-mode: standalone)', standalone],
             ] as const) {
                 const media = host.matchMedia(query);
+
+                /**
+                 * Apply the supplied update to the current state.
+                 */
                 const update = () => {
                     state.value =
                         media.matches ||
@@ -132,15 +163,23 @@ export function useClient(options: ClientOptions = {}) {
         }
     }
 
+    /**
+     * Release the resources owned by this instance.
+     */
     function dispose() {
         disposed = true;
         cleanups.splice(0).forEach((cleanup) => cleanup());
     }
 
     // Defer reads in component setup to avoid server/client hydration differences.
-    if (getCurrentInstance()) onMounted(start);
-    else start();
-    if (getCurrentScope()) onScopeDispose(dispose);
+    if (getCurrentInstance()) {
+        onMounted(start);
+    } else {
+        start();
+    }
+    if (getCurrentScope()) {
+        onScopeDispose(dispose);
+    }
 
     return {
         isSupported: readonly(supported),

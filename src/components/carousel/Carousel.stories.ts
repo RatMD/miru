@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { carouselApiCopy } from '../../stories/carousel-documentation';
-import { CarouselDocs } from '../../stories/CarouselDocs';
-import CarouselExamples from '../../stories/CarouselExamples.vue';
-import { componentDescription } from '../../stories/component-descriptions';
+import { CarouselDocs } from '../../../.storybook/stories/CarouselDocs';
+import CarouselExamples from '../../../.storybook/stories/CarouselExamples.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { carouselApiCopy } from '../../../docs/shared/carousel-documentation';
 import { Carousel } from './index';
 const boolean = { control: 'boolean' as const };
+
+/**
+ * Select the requested item and update the public value.
+ * @param options
+ * @returns
+ */
 const select = (options: readonly unknown[]) => ({
     control: 'select' as const,
     options,
@@ -83,8 +89,18 @@ const meta: Meta = {
         options: { control: 'object' },
         modelValue: { table: { disable: true } },
     },
+    /**
+     * Render the carousel example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { CarouselExamples },
+        /**
+         * Initialize carousel state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<CarouselExamples :args="args" :locale="locale"/>',
     }),
@@ -103,12 +119,23 @@ Object.assign(
     ),
 );
 export default meta;
+
+/**
+ * Find the root associated with the supplied element.
+ * @param canvasElement
+ * @returns
+ */
 async function rootOf(canvasElement: HTMLElement) {
     const root = canvasElement.querySelector<HTMLElement>('[data-slot="carousel"]')!;
     await waitFor(() => expect(root).toHaveAttribute('data-ready', 'true'));
     return root;
 }
 export const Default: StoryObj = {
+    /**
+     * Verify the carousel story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const root = await rootOf(canvasElement),
             canvas = within(root);
@@ -149,6 +176,11 @@ export const AlignEnd: StoryObj = {
 };
 export const Loop: StoryObj = {
     args: { loop: true },
+    /**
+     * Verify the carousel story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const root = await rootOf(canvasElement);
         await userEvent.click(
@@ -207,6 +239,11 @@ export const Autoplay: StoryObj = {
 };
 export const AutoplayControls: StoryObj = {
     args: { autoplay: true, autoplayDelay: 300, loop: true },
+    /**
+     * Verify the carousel story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const root = await rootOf(canvasElement);
         await waitFor(() => expect(root).toHaveAttribute('data-playing', 'true'));

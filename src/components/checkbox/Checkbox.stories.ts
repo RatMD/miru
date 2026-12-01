@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { formStory } from '../../stories/form-fixtures';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
-import { selectionVariantsPlay } from '../../stories/selection-checks';
-import SelectionVariantsDemo from '../../stories/SelectionVariantsDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { formStory } from '../../../.storybook/stories/form-fixtures';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { selectionVariantsPlay } from '../../../.storybook/stories/selection-checks';
+import SelectionVariantsDemo from '../../../.storybook/stories/SelectionVariantsDemo.vue';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { inlineColorVariants } from '../inline-variants';
 import { Checkbox } from './index';
 
@@ -34,6 +34,10 @@ export const Large: StoryObj = { args: { size: 'lg' } };
 
 export const Variants: StoryObj = {
     parameters: { controls: { disable: true }, layout: 'padded' },
+    /**
+     * Render the checkbox example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="checkbox" />',
@@ -41,6 +45,10 @@ export const Variants: StoryObj = {
 };
 export const ItemOverrides: StoryObj = {
     parameters: { controls: { disable: true }, layout: 'padded' },
+    /**
+     * Render the checkbox example.
+     * @returns
+     */
     render: () => ({
         components: { SelectionVariantsDemo },
         template: '<SelectionVariantsDemo kind="checkbox" overrides />',

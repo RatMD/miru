@@ -52,7 +52,8 @@
         </template>
     </Overlay>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CodeSection } from '../code-panel';
 import type { DialogSize } from '../dialog';
 import { IconX } from '@tabler/icons-vue';
@@ -94,10 +95,19 @@ const activeTab = defineModel<string>('activeTab');
 const emit = defineEmits<{ close: [] }>();
 const { trans } = useI18n();
 const selected = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () =>
         props.sections.some((s) => s.id === activeTab.value)
             ? activeTab.value!
             : (props.sections[0]?.id ?? ''),
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     * @returns
+     */
     set: (value) => (activeTab.value = value),
 });
 const current = computed(() => props.sections.find((s) => s.id === selected.value));
@@ -105,12 +115,20 @@ const tabs = computed(() => props.sections.map((s) => ({ value: s.id, label: s.l
 watch(
     () => props.sections.map((s) => s.id),
     (ids) => {
-        if (!ids.includes(activeTab.value ?? '')) activeTab.value = ids[0] ?? '';
+        if (!ids.includes(activeTab.value ?? '')) {
+            activeTab.value = ids[0] ?? '';
+        }
     },
     { immediate: true },
 );
+
+/**
+ * Close the active interface and update its open state.
+ */
 function close(): void {
-    if (props.loading) return;
+    if (props.loading) {
+        return;
+    }
     open.value = false;
     emit('close');
 }

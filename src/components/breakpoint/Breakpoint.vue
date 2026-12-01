@@ -13,7 +13,8 @@
         :orientation="state.orientation.value"
         :current="state.current.value" />
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { BreakpointOptions } from '../../composables/useBreakpoint';
 import { useBreakpoint } from '../../composables/useBreakpoint';
 const props = defineProps<BreakpointOptions>();

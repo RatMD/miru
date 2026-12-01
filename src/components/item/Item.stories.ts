@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { IconArrowUpRight, IconFileText, IconCloud } from '@tabler/icons-vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { itemApiCopy } from '../../stories/item-documentation';
-import { ItemDocs } from '../../stories/ItemDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { ItemDocs } from '../../../.storybook/stories/ItemDocs';
+import { itemApiCopy } from '../../../docs/shared/item-documentation';
 import { Button } from '../button';
 import {
     Item,
@@ -52,8 +52,17 @@ const meta = {
         variant: { control: 'select', options: ['default', 'outline', 'muted'] },
         size: { control: 'select', options: ['default', 'sm'] },
     },
+    /**
+     * Render the item example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components,
+        /**
+         * Initialize item state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template:
             '<Item v-bind="args" class="mx-auto max-w-xl"><ItemMedia variant="icon"><IconFileText /></ItemMedia><ItemContent><ItemTitle>Project notes</ItemTitle><ItemDescription>Shared information for your next release.</ItemDescription></ItemContent><ItemActions><Button variant="outline" size="sm">Open</Button></ItemActions></Item>',
@@ -75,6 +84,10 @@ Object.assign(
 export default meta;
 export const Default: StoryObj = {};
 export const Variants: StoryObj = {
+    /**
+     * Render the item example.
+     * @returns
+     */
     render: () => ({
         components,
         template:
@@ -82,6 +95,10 @@ export const Variants: StoryObj = {
     }),
 };
 export const Group: StoryObj = {
+    /**
+     * Render the item example.
+     * @returns
+     */
     render: () => ({
         components,
         template:
@@ -89,6 +106,10 @@ export const Group: StoryObj = {
     }),
 };
 export const Link: StoryObj = {
+    /**
+     * Render the item example.
+     * @returns
+     */
     render: () => ({
         components,
         template:
@@ -96,6 +117,10 @@ export const Link: StoryObj = {
     }),
 };
 export const HeaderAndFooter: StoryObj = {
+    /**
+     * Render the item example.
+     * @returns
+     */
     render: () => ({
         components,
         template:

@@ -78,7 +78,7 @@
     </ComboboxRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectShape, SelectSize } from './context';
 import { IconCheck, IconChevronDown, IconSearch } from '@tabler/icons-vue';
 import {
@@ -131,7 +131,14 @@ const filteredOptions = computed(() => {
             option.pinned || terms.every((term) => option.label.toLocaleLowerCase().includes(term)),
     );
 });
+
+/**
+ * Select the requested item and update the public value.
+ * @param value
+ */
 function select(value: unknown): void {
-    if (typeof value === 'string') model.value = value;
+    if (typeof value === 'string') {
+        model.value = value;
+    }
 }
 </script>

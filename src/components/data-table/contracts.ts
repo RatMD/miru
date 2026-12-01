@@ -98,33 +98,20 @@ export interface ListPayload<T> {
     state: ListState;
 }
 
-/** A Laravel length-aware paginator, before Miru's extra list configuration. */
-export interface LaravelPagination<T> {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    path?: string;
-    from?: number | null;
-    to?: number | null;
-    first_page_url?: string | null;
-    last_page_url?: string | null;
-    prev_page_url?: string | null;
-    next_page_url?: string | null;
-    links?: ListPagination<T>['links'];
-}
-
-export interface LaravelListPayload<T> {
-    results: LaravelPagination<T>;
-    filters: Record<string, unknown>;
-    config: ListPayload<T>['config'];
-    state?: Partial<ListState>;
-}
-
 /** Normalize at the host boundary, then pass the regular list and serializer props. */
 export interface DataTableAdapter<TSource, TData> {
+    /**
+     * Convert the input into the contract expected by the consumer.
+     * @param source
+     * @returns
+     */
     normalize: (source: TSource) => ListPayload<TData>;
+    /**
+     * Serialize table state and filters using the selected backend conventions.
+     * @param state
+     * @param filters
+     * @returns
+     */
     serializeQuery?: (
         state: ListState,
         filters: Record<string, unknown>,
@@ -137,45 +124,32 @@ export interface ListFilterRange {
     to?: string | number;
 }
 
-export interface LucidPagination<T> {
-    data: T[];
-    meta: {
-        currentPage: number;
-        firstPage?: number;
-        lastPage: number;
-        perPage: number;
-        total: number;
-        firstPageUrl?: string | null;
-        lastPageUrl?: string | null;
-        previousPageUrl?: string | null;
-        nextPageUrl?: string | null;
-    };
+/** Minimum row envelope accepted at the adapter boundary; framework metadata belongs to adapters. */
+export interface DataTableSource<T> {
+    results: { data: T[] };
 }
 
-export interface LucidListState {
-    page?: number;
-    perPage?: number;
-    orderBy?: string;
-    order?: 'asc' | 'desc';
-    search?: string | null;
-}
-
-export interface LucidListPayload<T> {
-    results: LucidPagination<T>;
-    filters: Record<string, unknown>;
-    config: ListPayload<T>['config'];
-    state?: LucidListState;
-}
-
-export type DataTableFormat = 'default' | 'lucid' | 'laravel';
-
-export type DataTableSource<T> = ListPayload<T> | LucidListPayload<T> | LaravelListPayload<T>;
-
-/** Backend data conventions, independent of AJAX/Inertia navigation. */
+/** Backend data conventions, independent of framework payloads and navigation transports. */
 export interface DataTableBackendAdapter {
-    format: DataTableFormat;
+    /** Informational identifier; the core never switches on framework names. */
+    format: string;
+    /**
+     * Convert the input into the contract expected by the consumer.
+     * @param source
+     * @param path
+     * @returns
+     */
     normalize<T>(source: DataTableSource<T>, path?: string): ListPayload<T>;
+    /**
+     * Serialize table state and filters using the selected backend conventions.
+     * @param state
+     * @param filters
+     * @returns
+     */
     serializeQuery(state: ListState, filters: Record<string, unknown>): Record<string, unknown>;
-    /** Partial-reload prop defaults used by navigation integrations that support them. */
+    /** Optional partial-reload prop defaults for navigation integrations. */
     queryProps?: string[];
 }
+
+/** Use an explicit adapter, inherit app configuration, or opt into the native list contract. */
+export type DataTableAdapterSelection = DataTableBackendAdapter | 'default';

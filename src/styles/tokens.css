@@ -273,7 +273,7 @@
     --ui-danger-hover-foreground: var(--ui-danger-foreground);
     --ui-danger-active-foreground: var(--ui-danger-foreground);
 }
-:where(.dark, [data-theme="dark"]) {
+:where(.dark, [data-theme='dark']) {
     --ui-primary-border: var(--ui-primary-600);
     --ui-secondary-border: var(--ui-secondary-600);
     --ui-accent-border: var(--ui-accent-600);

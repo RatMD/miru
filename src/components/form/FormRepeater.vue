@@ -78,7 +78,7 @@
     </section>
 </template>
 
-<script setup lang="ts" generic="TItem">
+<script lang="ts" generic="TItem" setup>
 import type { FormText as FormTextDefinition } from './types';
 import { IconPlus, IconTrash } from '@tabler/icons-vue';
 import { nextTick, ref, watch } from 'vue';
@@ -100,7 +100,18 @@ const props = withDefaults(
         addLabel?: FormTextDefinition;
         removeLabel?: FormTextDefinition;
         emptyLabel?: FormTextDefinition;
+        /**
+         * Resolve the display label of a collection item.
+         * @param index
+         * @returns
+         */
         itemLabel?: (index: number) => FormTextDefinition;
+        /**
+         * Resolve the stable key of a collection item.
+         * @param item
+         * @param index
+         * @returns
+         */
         itemKey?: (item: TItem, index: number) => string | number;
         canAdd?: boolean;
         disabled?: boolean;
@@ -108,10 +119,33 @@ const props = withDefaults(
         hideAdd?: boolean;
     }>(),
     {
+        /**
+         * Add the label for form repeater.
+         * @returns
+         */
         addLabel: () => translated('common.actions.add'),
+        /**
+         * Remove the selected label from the collection.
+         * @returns
+         */
         removeLabel: () => translated('common.actions.delete'),
+        /**
+         * Resolve the label displayed when no items are available.
+         * @returns
+         */
         emptyLabel: () => translated('common.states.empty'),
+        /**
+         * Resolve the display label of a collection item.
+         * @param index
+         * @returns
+         */
         itemLabel: (index: number) => translated('common.form.item_number', { number: index + 1 }),
+        /**
+         * Resolve the stable key of a collection item.
+         * @param _item
+         * @param index
+         * @returns
+         */
         itemKey: (_item: TItem, index: number) => index,
         canAdd: true,
         disabled: false,
@@ -129,7 +163,9 @@ const openItems = ref<string[]>([]);
 watch(
     () => props.items.length,
     async (length, previousLength) => {
-        if (!props.accordion || length <= previousLength || length === 0) return;
+        if (!props.accordion || length <= previousLength || length === 0) {
+            return;
+        }
 
         await nextTick();
         const index = length - 1;
@@ -139,6 +175,11 @@ watch(
     },
 );
 
+/**
+ * Resolve static or reactive text for display.
+ * @param value
+ * @returns
+ */
 function resolveText(value: FormTextDefinition): string {
     return 'translation' in value ? trans(value.translation) : value.value;
 }

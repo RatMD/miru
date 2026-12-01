@@ -75,7 +75,7 @@
     </component>
 </template>
 
-<script setup lang="ts" generic="TData">
+<script lang="ts" generic="TData" setup>
 import type { ListPayload } from './contracts';
 import { IconFilter } from '@tabler/icons-vue';
 import { computed, reactive, ref, watch } from 'vue';
@@ -127,9 +127,14 @@ const { matches: isDesktop } = useBreakpoint({ min: 'md' });
 const draftFilters = reactive<Record<string, unknown>>({});
 
 watch(open, (value) => {
-    if (value) resetDraft();
+    if (value) {
+        resetDraft();
+    }
 });
 
+/**
+ * Restore the editable draft from the committed value.
+ */
 function resetDraft(): void {
     Object.keys(draftFilters).forEach((key) => delete draftFilters[key]);
     Object.keys(props.list.config.filters).forEach((key) => {
@@ -137,8 +142,13 @@ function resetDraft(): void {
     });
 }
 
+/**
+ * Commit valid draft filters and close the filter sheet.
+ */
 function apply(): void {
-    if (props.disabled || invalid.value) return;
+    if (props.disabled || invalid.value) {
+        return;
+    }
     const filters = { ...props.list.filters };
     Object.keys(props.list.config.filters).forEach((key) => {
         filters[key] = appliedFilterValue(draftFilters[key]);
@@ -147,8 +157,13 @@ function apply(): void {
     open.value = false;
 }
 
+/**
+ * Clear the current value or stored state.
+ */
 function clear(): void {
-    if (props.disabled) return;
+    if (props.disabled) {
+        return;
+    }
     emit('clear');
     open.value = false;
 }

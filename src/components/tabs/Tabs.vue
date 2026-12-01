@@ -342,7 +342,7 @@ export interface TabItem {
 export type TabsAppearance = 'line' | 'buttons';
 </script>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { IconDots } from '@tabler/icons-vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
@@ -364,14 +364,29 @@ import { Popover, PopoverContent, PopoverTrigger } from '../popover';
 import { buttonTabVariants } from './variants';
 const { trans, transChoice, locale } = useI18n();
 
-/** Prefer an item's explicit variant, then its legacy status tone, then the root variant. */
+/**
+ * Prefer an item's explicit variant, then its legacy status tone, then the root variant.
+ * @param tab
+ * @returns
+ */
 function tabVariant(tab?: TabItem): InlineVariant {
     return tab?.variant ?? (tab?.tone && tab.tone !== 'default' ? tab.tone : props.variant);
 }
+
+/**
+ * Resolve the active text class for the current tabs state.
+ * @param tab
+ * @returns
+ */
 function activeTextClass(tab: TabItem): string {
     return inlineActiveTextVariants({ variant: tabVariant(tab) });
 }
 
+/**
+ * Resolve the button tab class for the current tabs state.
+ * @param tab
+ * @returns
+ */
 function buttonTabClass(tab: TabItem) {
     return [
         'rounded-md disabled:hover:bg-transparent [&:not(:disabled):not([data-state=active])]:hover:bg-muted/50',
@@ -433,13 +448,29 @@ const triggerSpacingClass = computed(() =>
 let resizeObserver: ResizeObserver | undefined;
 
 const internalValue = ref(props.defaultValue ?? props.tabs[0]?.value ?? '');
-watch(() => props.modelValue, (value) => {
-    if (value !== undefined) internalValue.value = value;
-}, { immediate: true });
+watch(
+    () => props.modelValue,
+    (value) => {
+        if (value !== undefined) {
+            internalValue.value = value;
+        }
+    },
+    { immediate: true },
+);
 const model = computed<string>({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => props.modelValue ?? internalValue.value,
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     */
     set: (value) => {
-        if (props.modelValue === undefined) internalValue.value = String(value);
+        if (props.modelValue === undefined) {
+            internalValue.value = String(value);
+        }
         emit('update:modelValue', String(value));
     },
 });
@@ -487,6 +518,9 @@ watch(isDesktop, () => {
     overflowOpen.value = false;
 });
 
+/**
+ * Recalculate the component layout after a size or content change.
+ */
 function updateLayout(): void {
     if (isVertical.value || !props.collapseOverflow) {
         visibleValues.value = props.tabs.map((tab) => tab.value);
@@ -555,6 +589,12 @@ function updateLayout(): void {
     void nextTick(updateIndicator);
 }
 
+/**
+ * Calculate the combined tab widths including their gaps.
+ * @param values
+ * @param widths
+ * @returns
+ */
 function visibleWidth(values: string[], widths: Map<string, number>): number {
     return values.reduce(
         (width, value, index) => width + (widths.get(value) ?? 0) + (index > 0 ? TAB_GAP : 0),
@@ -562,6 +602,9 @@ function visibleWidth(values: string[], widths: Map<string, number>): number {
     );
 }
 
+/**
+ * Refresh the indicator position and appearance.
+ */
 function updateIndicator(): void {
     if (props.appearance !== 'line') {
         indicator.visible = false;
@@ -585,8 +628,14 @@ function updateIndicator(): void {
     indicator.visible = true;
 }
 
+/**
+ * Activate a tab selected from the overflow menu.
+ * @param tab
+ */
 function selectOverflowTab(tab: TabItem): void {
-    if (tab.disabled) return;
+    if (tab.disabled) {
+        return;
+    }
     overflowOpen.value = false;
     model.value = tab.value;
 }

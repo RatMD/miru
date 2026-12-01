@@ -5,7 +5,7 @@
         :class="cn('mx-0 my-1 h-px bg-border', props.class)" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuSeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

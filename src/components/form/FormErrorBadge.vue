@@ -28,7 +28,7 @@
     </Description>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { IconInfoCircle } from '@tabler/icons-vue';
 import { useI18n } from '../../composables/useI18n';
 import { Button } from '../button';

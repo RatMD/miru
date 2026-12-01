@@ -2,7 +2,12 @@ import type { CalendarRulesProps } from './types';
 import type { DateValue } from 'reka-ui';
 import { getDayOfWeek } from '@internationalized/date';
 
-/** Resolve reactive calendar props at call time; unknown availability never means fully booked. */
+/**
+ * Resolve reactive calendar props at call time; unknown availability never means fully booked.
+ * @param date
+ * @param rules
+ * @returns
+ */
 export function calendarDayState(date: DateValue, rules: CalendarRulesProps) {
     const key = date.toString();
     const availability = rules.availability?.[key];
@@ -14,17 +19,20 @@ export function calendarDayState(date: DateValue, rules: CalendarRulesProps) {
         ) ||
         rules.isDateDisabled?.(date),
     );
-    const unavailable =
+    const blocked =
         disabled ||
         Boolean(
             (rules.disableHolidays !== false && holiday !== null) ||
             availability?.closed ||
-            (availability?.available !== undefined && availability.available <= 0) ||
             rules.isDateUnavailable?.(date),
         );
+    const fullyBooked = availability?.available !== undefined && availability.available <= 0;
+    const unavailable = blocked || (fullyBooked && !rules.allowFullyBookedDates);
     return {
         disabled,
         unavailable,
+        blocked,
+        fullyBooked,
         holiday,
         available: availability?.available,
         reason: availability?.reason ?? null,

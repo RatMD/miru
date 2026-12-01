@@ -27,7 +27,7 @@
     </PaginationRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { PaginationMode } from './context';
 import type { PaginationRootEmits, PaginationRootProps } from 'reka-ui';

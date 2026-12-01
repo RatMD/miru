@@ -4,6 +4,7 @@
         "validation-types.ts",
         "directive-types.vue",
         "form-adapter-types.ts",
+        "time-slots-types.ts",
         "toast-types.ts"
     ]
 }

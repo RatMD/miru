@@ -14,7 +14,7 @@
     </DropdownMenuSubTrigger>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuSubTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconChevronRight } from '@tabler/icons-vue';

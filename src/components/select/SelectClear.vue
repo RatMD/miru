@@ -13,7 +13,8 @@
         <IconX class="size-4 shrink-0" aria-hidden="true" />
     </Button>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { SelectSize } from './context';
 import type { HTMLAttributes } from 'vue';
 import { IconX } from '@tabler/icons-vue';
@@ -32,8 +33,15 @@ const props = withDefaults(
 );
 const context = injectSelectRootContext();
 const { trans } = useI18n();
+
+/**
+ * Clear the current value or stored state.
+ * @returns
+ */
 async function clear(): Promise<void> {
-    if (props.disabled || context.disabled?.value) return;
+    if (props.disabled || context.disabled?.value) {
+        return;
+    }
     context.modelValue.value = context.multiple.value ? [] : undefined;
     context.onOpenChange(false);
     await nextTick();

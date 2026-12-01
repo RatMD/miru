@@ -4,7 +4,7 @@
     </DropdownMenuRadioGroup>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuRadioGroupEmits, DropdownMenuRadioGroupProps } from 'reka-ui';
 import { DropdownMenuRadioGroup, useForwardPropsEmits } from 'reka-ui';
 

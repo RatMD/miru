@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { reactive } from 'vue';
+import { BadgeDocs } from '../../../.storybook/stories/BadgeDocs';
+import BadgePartsDemo from '../../../.storybook/stories/BadgePartsDemo.vue';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { badgeApiCopy } from '../../../docs/shared/badge-documentation';
 import { vNumberFormat } from '../../plugins/number-format';
-import { badgeApiCopy } from '../../stories/badge-documentation';
-import { BadgeDocs } from '../../stories/BadgeDocs';
-import BadgePartsDemo from '../../stories/BadgePartsDemo.vue';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
 import { Badge, BadgePart, BadgeSeparator } from './index';
 const meta = {
     ...componentControls('Badge'),
@@ -62,8 +62,16 @@ export const Links: StoryObj = {
 
 export const Appearances: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the badge example.
+     * @returns
+     */
     render: () => ({
         components: { Badge, BadgePart, BadgeSeparator },
+        /**
+         * Initialize badge state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             appearances: ['auto', 'solid', 'soft'],
             variants: [
@@ -85,7 +93,17 @@ export const Appearances: StoryObj = {
             <Badge variant="danger" appearance="soft"><BadgePart><span class="size-1.5 rounded-full bg-current" aria-hidden="true"/>Alpha</BadgePart><BadgeSeparator/><BadgePart class="font-normal">Early preview. APIs may change.</BadgePart></Badge>
         </div>`,
     }),
+    /**
+     * Verify the badge story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
+        /**
+         * Create a badge example for the selected configuration.
+         * @param appearance
+         * @returns
+         */
         const badge = (appearance: string) =>
             canvasElement.querySelector<HTMLElement>(
                 `[data-variant="primary"][data-appearance="${appearance}"]`,
@@ -120,10 +138,19 @@ export const Appearances: StoryObj = {
     },
 };
 
+/**
+ * Create a badge example composed of multiple parts.
+ * @param scenario
+ * @returns
+ */
 const partsDemo =
     (scenario: 'composition' | 'numbers'): StoryObj['render'] =>
     (_, { globals }) => ({
         components: { BadgePartsDemo },
+        /**
+         * Initialize badge state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ scenario, locale: globals.locale === 'de' ? 'de-DE' : 'en-US' }),
         template: '<BadgePartsDemo :scenario="scenario" :locale="locale" />',
     });
@@ -131,6 +158,11 @@ const partsDemo =
 export const PartsAndSeparators: StoryObj = {
     parameters: { controls: { disable: true } },
     render: partsDemo('composition'),
+    /**
+     * Verify the badge story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const badges = canvasElement.querySelectorAll('[data-slot="badge"]');
         for (const badge of badges) {
@@ -154,6 +186,11 @@ export const PartsAndSeparators: StoryObj = {
 export const FormattedNumbers: StoryObj = {
     parameters: { controls: { disable: true } },
     render: partsDemo('numbers'),
+    /**
+     * Verify the badge story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const de = globals.locale === 'de';
@@ -174,9 +211,17 @@ export const FormattedNumbers: StoryObj = {
 };
 export const ReactiveNumberOptions: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the badge example.
+     * @returns
+     */
     render: () => ({
         components: { Badge, BadgePart, BadgeSeparator },
         directives: { 'number-format': vNumberFormat },
+        /**
+         * Initialize badge state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             settings: reactive({
                 value: 1234.5,
@@ -189,6 +234,11 @@ export const ReactiveNumberOptions: StoryObj = {
             <button type="button" class="rounded border border-border px-3 py-1 text-sm" @click="settings.options.minimumFractionDigits = 2">Show two decimals</button>
         </div>`,
     }),
+    /**
+     * Verify the badge story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByTestId('reactive-number')).toHaveTextContent('1,234.5');

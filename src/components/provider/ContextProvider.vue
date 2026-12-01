@@ -1,7 +1,8 @@
 <template>
     <ConfigProvider :locale="locale"><slot /></ConfigProvider>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { I18nTranslator, I18nChoiceTranslator } from '../../plugins/i18n';
 import { ConfigProvider } from 'reka-ui';
 import { provideI18nLocale } from '../../composables/useI18n';

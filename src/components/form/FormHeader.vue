@@ -7,7 +7,7 @@
     </header>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormHeaderDefinition } from './types';
 import { computed } from 'vue';
 import FormText from './FormText.vue';

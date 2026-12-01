@@ -4,7 +4,8 @@
         :class="cn('miru-stepper-separator', props.class)"
         aria-hidden="true" />
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { StepperSeparator } from 'reka-ui';
 import { cn } from '../../support/classNames';

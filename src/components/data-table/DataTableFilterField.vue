@@ -141,7 +141,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ListFilterConfiguration, ListFilterOption } from './contracts';
 import { IconChevronDown } from '@tabler/icons-vue';
 import { computed, ref, useId } from 'vue';
@@ -193,15 +193,28 @@ const matchingOptions = computed(() =>
             .includes(search.value.trim().toLocaleLowerCase(locale.value)),
     ),
 );
+
+/**
+ * Resolve the display label of an available option.
+ * @param option
+ * @returns
+ */
 function optionLabel(option: ListFilterOption): string {
     return option.label_key ? trans(option.label_key) : (option.label ?? '');
 }
+
+/**
+ * Toggle the selected value or open state.
+ * @param value
+ * @param checked
+ */
 function toggle(value: string, checked: boolean): void {
     if (
         props.disabled ||
         props.configuration.options.find((option) => option.value === value)?.disabled
-    )
+    ) {
         return;
+    }
     emit(
         'update:modelValue',
         checked

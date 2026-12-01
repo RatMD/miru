@@ -27,6 +27,10 @@ export interface ToastClasses {
 export interface ToastAction {
     label: ToastContent;
     altText?: string;
+    /**
+     * Handle click events for types.
+     * @param event
+     */
     onClick?: (event: MouseEvent) => void;
     /** Keep the toast open after the action. Calling preventDefault() also keeps it open. */
     closeOnClick?: boolean;
@@ -54,7 +58,15 @@ export interface ToastOptions {
     actionButtonStyle?: CSSProperties;
     cancelButtonStyle?: CSSProperties;
     testId?: string;
+    /**
+     * Handle dismiss events for types.
+     * @param toast
+     */
     onDismiss?: (toast: ToastNotification) => void;
+    /**
+     * Handle auto close events for types.
+     * @param toast
+     */
     onAutoClose?: (toast: ToastNotification) => void;
 }
 export interface ToastNotification extends ToastOptions {
@@ -74,9 +86,20 @@ export interface ToastPromiseOptions<T> extends Omit<ToastOptions, 'title'> {
     loading?: ToastContent;
     success?: PromiseMessage<T>;
     error?: PromiseMessage<unknown>;
+    /**
+     * Run the registered cleanup after the operation settles.
+     * @returns
+     */
     finally?: () => void | Promise<void>;
 }
-export type ToastPromiseHandle<T> = Promise<T> & { id: ToastId; unwrap: () => Promise<T> };
+export type ToastPromiseHandle<T> = Promise<T> & {
+    id: ToastId;
+    /**
+     * Resolve the underlying value from its wrapper.
+     * @returns
+     */
+    unwrap: () => Promise<T>;
+};
 export interface ToasterProps {
     id?: string;
     appearance?: ToastAppearance;

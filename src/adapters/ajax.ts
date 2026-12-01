@@ -11,13 +11,29 @@ import { request } from '../support/request';
 
 export type AjaxFormOptions = Omit<RequestInit, 'body' | 'method'>;
 
+/**
+ * Detect file or Blob values in a possibly recursive payload.
+ * @param value
+ * @param seen
+ * @returns
+ */
 function containsBlob(value: unknown, seen = new WeakSet<object>()): boolean {
-    if (typeof Blob !== 'undefined' && value instanceof Blob) return true;
-    if (!value || typeof value !== 'object' || seen.has(value)) return false;
+    if (typeof Blob !== 'undefined' && value instanceof Blob) {
+        return true;
+    }
+    if (!value || typeof value !== 'object' || seen.has(value)) {
+        return false;
+    }
     seen.add(value);
     return Object.values(value).some((child) => containsBlob(child, seen));
 }
 
+/**
+ * Prepare the form payload for its HTTP method and encoding.
+ * @param context
+ * @returns
+ * @throws {TypeError}
+ */
 function requestPayload(context: FormAdapterContext): Payload {
     const multipart = context.payload instanceof FormData;
     if (context.method === 'get') {
@@ -26,8 +42,9 @@ function requestPayload(context: FormAdapterContext): Payload {
             : toFormData(context.payload as Record<string, unknown>);
         const query = new URLSearchParams();
         for (const [key, value] of data) {
-            if (typeof value !== 'string')
+            if (typeof value !== 'string') {
                 throw new TypeError('Files cannot be submitted using GET.');
+            }
             query.append(key, value);
         }
         return query;
@@ -37,9 +54,15 @@ function requestPayload(context: FormAdapterContext): Payload {
         : toFormData(context.payload as Record<string, unknown>);
 }
 
-/** Recognize Laravel-style errors and Miru error envelopes without treating arbitrary objects as errors. */
+/**
+ * Recognize Laravel-style errors and Miru error envelopes without treating arbitrary objects as errors.
+ * @param value
+ * @returns
+ */
 function fieldErrors(value: unknown): FormServerErrors | undefined {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return;
+    }
     const record = value as Record<string, unknown>;
     const entries = Object.values(record);
     if (
@@ -54,9 +77,18 @@ function fieldErrors(value: unknown): FormServerErrors | undefined {
     }
 }
 
-/** Plain fetch/AJAX transport through Miru's request helper; no Inertia runtime is imported. */
+/**
+ * Plain fetch/AJAX transport through Miru's request helper; no Inertia runtime is imported.
+ * @param defaults
+ * @returns
+ */
 export function createAjaxFormAdapter(defaults: AjaxFormOptions = {}): FormAdapter {
     return {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @param context
+         * @returns
+         */
         async submit(context) {
             const options = (context.options ?? {}) as AjaxFormOptions;
             const headers = new Headers({
@@ -66,7 +98,9 @@ export function createAjaxFormAdapter(defaults: AjaxFormOptions = {}): FormAdapt
             new Headers(defaults.headers).forEach((value, name) => headers.set(name, value));
             new Headers(options.headers).forEach((value, name) => headers.set(name, value));
             const payload = requestPayload(context);
-            if (payload instanceof FormData) headers.delete('Content-Type');
+            if (payload instanceof FormData) {
+                headers.delete('Content-Type');
+            }
             const result = await request(context.url, payload, {
                 ...defaults,
                 ...options,
@@ -74,7 +108,9 @@ export function createAjaxFormAdapter(defaults: AjaxFormOptions = {}): FormAdapt
                 method: context.method,
                 preserveErrorDetails: true,
             });
-            if (result.status === 'success') return result;
+            if (result.status === 'success') {
+                return result;
+            }
             const details = result.details;
             const declaredServer =
                 !!details &&
@@ -101,9 +137,19 @@ export function createAjaxFormAdapter(defaults: AjaxFormOptions = {}): FormAdapt
     };
 }
 
-/** Normal browser page visits and AJAX mutations, without a router dependency. */
+/**
+ * Normal browser page visits and AJAX mutations, without a router dependency.
+ * @param defaults
+ * @returns
+ */
 function createAjaxNavigationAdapter(defaults: AjaxFormOptions = {}): NavigationAdapter {
     return {
+        /**
+         * Navigate to the requested URL using the configured transport.
+         * @param url
+         * @param options
+         * @throws {TypeError}
+         */
         visit(url, options = {}) {
             if (!options.method || options.method === 'get') {
                 const target = new URL(url, window.location.href);
@@ -161,7 +207,11 @@ const browserNavigation = createAjaxNavigationAdapter();
 export { browserNavigation, createAjaxNavigationAdapter };
 export type { NavigationAdapter, NavigationOptions } from '../types/adapters';
 
-/** Default transport for JSON forms, browser navigation and AJAX table mutations. */
+/**
+ * Default transport for JSON forms, browser navigation and AJAX table mutations.
+ * @param options
+ * @returns
+ */
 export function ajaxAdapter(options: AjaxFormOptions = {}): MiruAdapter {
     return {
         formAdapter: 'ajax',

@@ -10,7 +10,8 @@
         <slot v-bind="slotProps" :error="resolvedError" />
     </StepperItem>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { StepperItem } from 'reka-ui';
 import { computed, inject, provide, useId, watchEffect } from 'vue';
@@ -27,7 +28,9 @@ const props = withDefaults(
     { completed: false, disabled: false, error: false },
 );
 const group = inject(stepperKey);
-if (!group) throw new Error('StepperItem must be inside Stepper.');
+if (!group) {
+    throw new Error('StepperItem must be inside Stepper.');
+}
 const titleId = `${group.id}-title-${useId()}`;
 const resolvedError = computed(
     () => props.error || (group.current.value === props.step ? group.error.value : false),

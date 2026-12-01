@@ -63,7 +63,7 @@
     </Popover>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { IconInfoSquareRounded } from '@tabler/icons-vue';
 import { useMediaQuery } from '@vueuse/core';
 import { computed, watch } from 'vue';
@@ -98,7 +98,7 @@ const props = withDefaults(
 
 const { matches: tokenDesktop } = useBreakpoint({ min: 'md' });
 const explicitDesktop = useMediaQuery(() => props.breakpoint || '(min-width: 0px)');
-const isDesktop = computed(() => props.breakpoint ? explicitDesktop.value : tokenDesktop.value);
+const isDesktop = computed(() => (props.breakpoint ? explicitDesktop.value : tokenDesktop.value));
 const open = defineModel<boolean>('open', { default: false });
 
 // Unmount the active overlay when crossing the breakpoint, including its focus trap.

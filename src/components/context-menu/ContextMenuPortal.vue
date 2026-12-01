@@ -3,7 +3,8 @@
         <slot />
     </ContextMenuPortal>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ContextMenuPortalProps } from 'reka-ui';
 import { ContextMenuPortal } from 'reka-ui';
 

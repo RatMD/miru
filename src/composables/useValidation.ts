@@ -29,11 +29,11 @@ type BoundValidationFactories<T> = {
 
 /**
  * Bind a string predicate to a standard Zod schema with a localized error.
- * @param context Current app/tree translations and Zod instance.
- * @param check Pure string predicate to run after the type check.
- * @param key Translation key for the default error.
- * @param options Optional message override.
- * @returns A chainable Zod string schema.
+ * @param context
+ * @param check
+ * @param key
+ * @param options
+ * @returns
  */
 function stringSchema(
     context: ValidationContext,
@@ -48,17 +48,37 @@ function stringSchema(
 
 /**
  * Create schema factories for Miru's built-in string validators.
- * @param context Current app/tree validation context.
- * @returns Chainable factories that evaluate translations at validation time.
+ * @param context
+ * @returns
  */
 function createBuiltinValidators(context: ValidationContext) {
     return {
+        /**
+         * Create a localized email-address validator.
+         * @param options
+         * @returns
+         */
         mailAddress: (options?: ValidationSchemaOptions) =>
             stringSchema(context, isValidMailAddress, 'common.validation.mail_address', options),
+        /**
+         * Create a localized GTIN checksum validator.
+         * @param options
+         * @returns
+         */
         gtin: (options?: ValidationSchemaOptions) =>
             stringSchema(context, isValidGtin, 'common.validation.gtin', options),
+        /**
+         * Create a localized IBAN checksum validator.
+         * @param options
+         * @returns
+         */
         iban: (options?: ValidationSchemaOptions) =>
             stringSchema(context, isValidIban, 'common.validation.iban', options),
+        /**
+         * Create a localized credit-card checksum validator.
+         * @param options
+         * @returns
+         */
         creditCard: (options?: ValidationSchemaOptions) =>
             stringSchema(context, isValidCreditCard, 'common.validation.credit_card', options),
     };
@@ -72,11 +92,22 @@ type ValidationResult<T> = {
 
 /**
  * Access built-in, app-registered and optional local Zod schema factories.
- * @param factories Local factories, overriding matching custom app factories for this call.
- * @returns Typed factories bound to the current app and nearest i18n provider.
+ * @param factories
+ * @returns
  */
 function useValidation<T extends ValidationFactories>(factories: T): ValidationResult<T>;
+
+/**
+ * Create validator factories and localized validation messages.
+ * @returns
+ */
 function useValidation<T extends ValidationFactories = Record<never, never>>(): ValidationResult<T>;
+
+/**
+ * Create validator factories and localized validation messages.
+ * @param factories
+ * @returns
+ */
 function useValidation<T extends ValidationFactories = Record<never, never>>(
     factories?: T,
 ): ValidationResult<T> {

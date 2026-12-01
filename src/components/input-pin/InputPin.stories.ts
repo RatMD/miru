@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
-import InputPinDemo from '../../stories/InputPinDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import InputPinDemo from '../../../.storybook/stories/InputPinDemo.vue';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { InputPin } from './index';
 const meta: Meta = {
     title: 'FormFields/InputPin',
@@ -35,8 +35,18 @@ const meta: Meta = {
         readonly: { control: 'boolean' },
         otp: { control: 'boolean' },
     },
+    /**
+     * Render the input pin example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { InputPinDemo },
+        /**
+         * Initialize input pin state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale || 'en',
@@ -49,8 +59,20 @@ const meta: Meta = {
 meta.parameters = { ...meta.parameters, controls: { include: Object.keys(meta.argTypes ?? {}) } };
 describeFormFieldControls('InputPin', meta.argTypes);
 export default meta;
+
+/**
+ * Resolve the cells for the current context.
+ * @param canvas
+ * @returns
+ */
 const cells = (canvas: HTMLElement) =>
     Array.from(canvas.querySelectorAll<HTMLInputElement>('[data-slot="input-pin-slot"]'));
+
+/**
+ * Apply clipboard content to the current input.
+ * @param input
+ * @param value
+ */
 function paste(input: HTMLInputElement, value: string) {
     const data = new DataTransfer();
     data.setData('text', value);
@@ -59,6 +81,11 @@ function paste(input: HTMLInputElement, value: string) {
     );
 }
 export const Default: StoryObj = {
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const inputs = cells(canvasElement);
@@ -78,7 +105,9 @@ export const Default: StoryObj = {
         await userEvent.keyboard('{ArrowLeft}4');
         await waitFor(() => expect(canvas.getByTestId('pin-value')).toHaveTextContent('012345'));
         await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
-        for (const input of inputs) await expect(input).toHaveValue('');
+        for (const input of inputs) {
+            await expect(input).toHaveValue('');
+        }
         await userEvent.click(canvas.getByRole('button', { name: 'Fill example' }));
         await waitFor(() => expect(inputs[0]!).toHaveValue('0'));
         await expect(inputs[5]!).toHaveValue('5');
@@ -86,6 +115,11 @@ export const Default: StoryObj = {
 };
 export const Connected: StoryObj = {
     args: { connected: true },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const group = canvasElement.querySelector<HTMLElement>('[data-slot="input-pin-group"]')!;
         await expect(group).toHaveAttribute('data-connected', 'true');
@@ -98,20 +132,33 @@ export const Connected: StoryObj = {
 };
 export const Masked: StoryObj = {
     args: { masked: true, modelValue: '123456' },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
-        for (const input of cells(canvasElement))
+        for (const input of cells(canvasElement)) {
             await expect(input).toHaveAttribute('type', 'password');
+        }
         const dots = canvasElement.querySelectorAll(
             '[data-slot="input-pin-cell"] > span[aria-hidden]',
         );
         await expect(dots).toHaveLength(6);
-        for (const dot of dots) await expect(dot).toHaveTextContent('●');
+        for (const dot of dots) {
+            await expect(dot).toHaveTextContent('●');
+        }
         await expect(within(canvasElement).getByTestId('pin-value')).toHaveTextContent('123456');
     },
 };
 export const Grouped: StoryObj = {
     args: { maxlength: 8, size: 'sm' },
     parameters: { pinLayout: 'grouped' },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const inputs = cells(canvasElement);
         await expect(inputs).toHaveLength(8);
@@ -132,6 +179,11 @@ export const GroupedConnected: StoryObj = { ...Grouped, args: { maxlength: 8, co
 export const MixedGroups: StoryObj = {
     args: { maxlength: 8, size: 'sm' },
     parameters: { pinLayout: 'mixed' },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const groups = canvasElement.querySelectorAll('[data-slot="input-pin-group"]');
         await expect(groups[0]!).toHaveAttribute('data-connected', 'true');
@@ -140,6 +192,11 @@ export const MixedGroups: StoryObj = {
 };
 export const Alphanumeric: StoryObj = {
     args: { type: 'text', maxlength: 4 },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await userEvent.type(cells(canvasElement)[0]!, 'A0b9');
         await waitFor(() =>
@@ -149,6 +206,11 @@ export const Alphanumeric: StoryObj = {
 };
 export const Readonly: StoryObj = {
     args: { readonly: true, modelValue: '123456' },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const input = cells(canvasElement)[0]!;
         await userEvent.click(input);
@@ -161,6 +223,11 @@ export const Readonly: StoryObj = {
 export const FormIntegration: StoryObj = {
     args: { maxlength: 4 },
     parameters: { pinForm: true },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.type(cells(canvasElement)[0]!, '0039');
@@ -170,8 +237,15 @@ export const FormIntegration: StoryObj = {
 };
 export const Disabled: StoryObj = {
     args: { disabled: true },
+    /**
+     * Verify the input pin story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
-        for (const input of cells(canvasElement)) await expect(input).toBeDisabled();
+        for (const input of cells(canvasElement)) {
+            await expect(input).toBeDisabled();
+        }
     },
 };
 export const Small: StoryObj = { args: { size: 'sm' } };

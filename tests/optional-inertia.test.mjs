@@ -28,13 +28,22 @@ test('published core entry points load when resolving any Inertia module is forb
 
 test('core declarations do not require Inertia types and optional entries remain external', () => {
     const seen = new Set();
+
+    /**
+     * Check whether the supplied value satisfies the condition.
+     * @param file
+     */
     function check(file) {
-        if (seen.has(file)) return;
+        if (seen.has(file)) {
+            return;
+        }
         seen.add(file);
         for (const { fileName: name } of ts.preProcessFile(readFileSync(file, 'utf8'), true)
             .importedFiles) {
             assert.ok(!name.startsWith('@inertiajs/'), `Unexpected Inertia type in ${file}`);
-            if (!name.startsWith('.') || name.endsWith('.css')) continue;
+            if (!name.startsWith('.') || name.endsWith('.css')) {
+                continue;
+            }
             const base = resolve(dirname(file), name);
             const target = [
                 base,
@@ -60,8 +69,17 @@ test('core declarations do not require Inertia types and optional entries remain
     ]) {
         check(resolve(root, 'dist', path + '.d.ts'));
     }
+
+    /**
+     * Collect runtime imports from the built module graph.
+     * @param file
+     * @param seen
+     * @returns
+     */
     function runtimeImports(file, seen = new Set()) {
-        if (seen.has(file)) return [];
+        if (seen.has(file)) {
+            return [];
+        }
         seen.add(file);
         return ts
             .preProcessFile(readFileSync(file, 'utf8'), true)

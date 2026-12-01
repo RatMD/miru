@@ -1,10 +1,12 @@
 <template>
-    <ComboboxRoot data-slot="combobox" v-bind="{ ...forwarded, ...(isReadonly ? { open: false, required: false } : {}) }">
+    <ComboboxRoot
+        data-slot="combobox"
+        v-bind="{ ...forwarded, ...(isReadonly ? { open: false, required: false } : {}) }">
         <slot />
     </ComboboxRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ComboboxRootEmits, ComboboxRootProps } from 'reka-ui';
 import { reactiveOmit } from '@vueuse/core';
 import { ComboboxRoot, useForwardPropsEmits } from 'reka-ui';

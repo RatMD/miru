@@ -7,22 +7,46 @@ import { useWorker } from '../src/composables/useWorker.ts';
 
 class Target extends EventTarget {
     listeners = new Map();
+    /**
+     * Register an event listener on the target.
+     * @param type
+     * @param callback
+     * @param options
+     */
     addEventListener(type, callback, options) {
         super.addEventListener(type, callback, options);
         let values = this.listeners.get(type);
-        if (!values) this.listeners.set(type, (values = new Set()));
+        if (!values) {
+            this.listeners.set(type, (values = new Set()));
+        }
         values.add(callback);
     }
+    /**
+     * Remove a previously registered event listener.
+     * @param type
+     * @param callback
+     * @param options
+     */
     removeEventListener(type, callback, options) {
         super.removeEventListener(type, callback, options);
         this.listeners.get(type)?.delete(callback);
     }
+    /**
+     * Dispatch the requested event to registered listeners.
+     * @param type
+     * @param values
+     */
     emit(type, values = {}) {
         const event = new Event(type);
-        for (const [key, value] of Object.entries(values))
+        for (const [key, value] of Object.entries(values)) {
             Object.defineProperty(event, key, { value });
+        }
         this.dispatchEvent(event);
     }
+    /**
+     * Resolve the count used by the current example or fixture.
+     * @returns
+     */
     count() {
         return [...this.listeners.values()].reduce((sum, entries) => sum + entries.size, 0);
     }
@@ -30,26 +54,56 @@ class Target extends EventTarget {
 
 class MemoryStorage {
     values = new Map();
+    /**
+     * Read the number of entries in the current collection.
+     * @returns
+     */
     get length() {
         return this.values.size;
     }
+    /**
+     * Read the storage key at the requested index.
+     * @param index
+     * @returns
+     */
     key(index) {
         return [...this.values.keys()][index] ?? null;
     }
+    /**
+     * Read the value associated with the requested storage key.
+     * @param key
+     * @returns
+     */
     getItem(key) {
         return this.values.get(key) ?? null;
     }
+    /**
+     * Store the supplied value under the requested storage key.
+     * @param key
+     * @param value
+     */
     setItem(key, value) {
         this.values.set(key, value);
     }
+    /**
+     * Remove the value associated with the requested storage key.
+     * @param key
+     */
     removeItem(key) {
         this.values.delete(key);
     }
+    /**
+     * Clear the current value or stored state.
+     */
     clear() {
         this.values.clear();
     }
 }
 
+/**
+ * Load a fresh copy of the composable with browser globals available.
+ * @returns
+ */
 function browser() {
     const host = new Target();
     const queries = new Map();
@@ -71,19 +125,32 @@ function browser() {
         sessionStorage: new MemoryStorage(),
         location: {
             origin: 'https://miru.test',
+            /**
+             * Reload the active resource or page.
+             */
             reload() {
                 host.reloaded = true;
             },
         },
+        /**
+         * Resolve a media query match for the current environment.
+         * @param query
+         * @returns
+         */
         matchMedia(query) {
-            if (!queries.has(query))
+            if (!queries.has(query)) {
                 queries.set(query, Object.assign(new Target(), { matches: false }));
+            }
             return queries.get(query);
         },
     });
     return { host, queries };
 }
 
+/**
+ * Advance the current timer or animation by one step.
+ * @returns
+ */
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 test('all three composables are callable without browser globals and SSR stores stay isolated', async () => {
@@ -127,7 +194,9 @@ test('client detects Edge before Chrome, keeps full versions, tracks viewport an
     assert.deepEqual([...client.languages.value], ['de-DE', 'en']);
     scope.stop();
     assert.equal(host.count(), 0);
-    for (const query of queries.values()) assert.equal(query.count(), 0);
+    for (const query of queries.values()) {
+        assert.equal(query.count(), 0);
+    }
 });
 
 test('client recognizes iPad desktop UA and never writes a test cookie', () => {
@@ -159,23 +228,57 @@ test('Android is recognized before the Linux token in its user agent', () => {
 test('component setup keeps deterministic initial client/storage values until mounted', () => {
     const { host } = browser();
     host.localStorage.setItem('miru:theme', '"dark"');
+
+    /**
+     * Create the default node configuration.
+     * @returns
+     */
     const node = () => ({ children: [] });
     const renderer = createRenderer({
         createElement: node,
         createText: node,
         createComment: node,
+        /**
+         * Apply a property update to the rendered node.
+         */
         patchProp() {},
+        /**
+         * Replace the current text value.
+         */
         setText() {},
+        /**
+         * Replace the text content of the rendered element.
+         */
         setElementText() {},
+        /**
+         * Insert the supplied content at the active position.
+         * @param child
+         * @param parent
+         */
         insert(child, parent) {
             parent.children.push(child);
         },
+        /**
+         * Remove the selected item and update the collection.
+         */
         remove() {},
+        /**
+         * Resolve the parent of the current rendering node.
+         * @returns
+         */
         parentNode: () => null,
+        /**
+         * Resolve the next sibling of the current node.
+         * @returns
+         */
         nextSibling: () => null,
     });
     let client, storage;
     const app = renderer.createApp({
+        /**
+         * Initialize browser composables state and expose its bindings.
+         * @returns
+         */
         setup() {
             client = useClient({ window: host });
             storage = useStorage({ window: host });
@@ -214,7 +317,9 @@ test('storage preserves JSON values and keeps local/session engines and prefixes
     assert.equal(b.has('theme'), false);
     assert.equal(other.get('theme'), 'keep');
     assert.equal(session.get('theme'), 'session');
-    for (const store of [a, b, session, other]) store.dispose();
+    for (const store of [a, b, session, other]) {
+        store.dispose();
+    }
 });
 
 test('storage handles external writes, malformed old values, listeners and native clear events', () => {
@@ -257,6 +362,10 @@ test('storage reports quota/serialization failures without publishing unwritten 
 test('blocked storage access falls back to isolated memory without throwing', () => {
     const { host } = browser();
     Object.defineProperty(host, 'localStorage', {
+        /**
+         * Read the controlled value or its local fallback.
+         * @throws {Error}
+         */
         get() {
             throw new Error('blocked');
         },
@@ -269,11 +378,20 @@ test('blocked storage access falls back to isolated memory without throwing', ()
     store.dispose();
 });
 
+/**
+ * Create the service test fixture.
+ * @param options
+ * @returns
+ */
 function serviceFixture(options = {}) {
     const { host } = browser();
     const worker = Object.assign(new Target(), {
         state: 'activated',
         messages: [],
+        /**
+         * Send a message to the selected channel or worker.
+         * @param message
+         */
         postMessage(message) {
             this.messages.push(message);
         },
@@ -285,10 +403,18 @@ function serviceFixture(options = {}) {
         waiting: null,
         updates: 0,
         removals: 0,
+        /**
+         * Apply the supplied update to the current state.
+         * @returns
+         */
         async update() {
             this.updates++;
             return this;
         },
+        /**
+         * Remove the current registration and release its resources.
+         * @returns
+         */
         async unregister() {
             this.removals++;
             return true;
@@ -297,20 +423,45 @@ function serviceFixture(options = {}) {
     const container = Object.assign(new Target(), {
         controller: worker,
         calls: [],
+        /**
+         * Register the current item and return its cleanup handle.
+         * @param script
+         * @param config
+         * @returns
+         */
         async register(script, config) {
             this.calls.push([script, config]);
             return registration;
         },
+        /**
+         * Resolve the service worker registration for the requested scope.
+         * @returns
+         */
         async getRegistration() {
             return registration;
         },
+        /**
+         * List the available service worker registrations.
+         * @returns
+         */
         async getRegistrations() {
             return [registration];
         },
+        /**
+         * Start the messages for browser composables.
+         */
         startMessages() {},
     });
     host.navigator.serviceWorker = container;
     const api = useWorker({ window: host, ...options });
+
+    /**
+     * Respond to the pending request or message.
+     * @param message
+     * @param values
+     * @param source
+     * @returns
+     */
     const respond = (message, values = {}, source = worker) =>
         container.emit('message', {
             source,
@@ -410,9 +561,18 @@ test('worker unregister targets its own scope and cache clearing requires explic
     const { api, host, registration } = serviceFixture({ cachePrefix: 'miru-' });
     const deleted = [];
     host.caches = {
+        /**
+         * List the keys available in the storage fixture.
+         * @returns
+         */
         async keys() {
             return ['miru-assets', 'other-app'];
         },
+        /**
+         * Delete the requested entry from the fixture store.
+         * @param name
+         * @returns
+         */
         async delete(name) {
             deleted.push(name);
             return true;
@@ -451,9 +611,18 @@ test('explicit cache names override the configured prefix', async () => {
     const { api, host } = serviceFixture({ cachePrefix: 'miru-' });
     const removed = [];
     host.caches = {
+        /**
+         * List the keys available in the storage fixture.
+         * @returns
+         */
         async keys() {
             return ['miru-assets', 'selected'];
         },
+        /**
+         * Delete the requested entry from the fixture store.
+         * @param name
+         * @returns
+         */
         async delete(name) {
             removed.push(name);
             return true;

@@ -33,7 +33,8 @@
         <slot />
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ScheduleEvent, ScheduleDetailPresentation } from './types';
 import { computed } from 'vue';
 import { useI18n } from '../../composables/useI18n';
@@ -53,6 +54,12 @@ const dateLabel = computed(() => {
     const options: Intl.DateTimeFormatOptions = event.allDay
         ? { dateStyle: 'medium', timeZone: 'UTC' }
         : { dateStyle: 'medium', timeStyle: 'short', timeZone: props.timeZone };
+
+    /**
+     * Format the supplied value for display.
+     * @param value
+     * @returns
+     */
     const format = (value: string) =>
         new Intl.DateTimeFormat(locale.value, options).format(
             new Date(event.allDay ? value + 'T12:00:00Z' : value),

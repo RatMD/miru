@@ -22,7 +22,7 @@
     </PaginationListItem>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { PaginationListItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

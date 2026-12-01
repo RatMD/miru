@@ -114,7 +114,8 @@
         }}
     </span>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { HTMLAttributes } from 'vue';
 import { IconAlertCircle, IconClipboard, IconClipboardCheck } from '@tabler/icons-vue';
@@ -187,11 +188,17 @@ const { start, stop } = useTimeoutFn(
     { immediate: false },
 );
 
-/** Copy only the rendered source, without its prompt prefix or control labels. */
+/**
+ * Copy only the rendered source, without its prompt prefix or control labels.
+ * @returns
+ */
 function content(): string {
     return source.value?.textContent ?? props.value ?? '';
 }
 
+/**
+ * Restore the initial value and interaction state.
+ */
 function reset(): void {
     copied.value = false;
     failed.value = false;
@@ -217,7 +224,10 @@ onBeforeUnmount(() => {
     request++;
 });
 
-/** Report clipboard success after a completed write; keep permission failures visible. */
+/**
+ * Report clipboard success after a completed write; keep permission failures visible.
+ * @returns
+ */
 async function copy(): Promise<void> {
     if (copying.value || !props.copyable) {
         return;
@@ -250,6 +260,7 @@ async function copy(): Promise<void> {
     }
 }
 </script>
+
 <style scoped>
 .miru-inline-code {
     background-color: color-mix(in oklab, currentColor 7%, transparent);

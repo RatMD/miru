@@ -51,7 +51,8 @@
             :class="size === 'sm' ? 'size-3' : size === 'lg' ? 'size-5' : undefined" />
     </SliderRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { SliderRootProps, SliderRootEmits } from 'reka-ui';
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
@@ -90,6 +91,10 @@ const props = withDefaults(
         }
     >(),
     {
+        /**
+         * Provide the default default value options.
+         * @returns
+         */
         defaultValue: () => [0],
         min: 0,
         max: 100,
@@ -137,7 +142,11 @@ const marks = computed(() => {
     );
 });
 
-/** Position decorative step marks for the same orientation/direction as Reka. */
+/**
+ * Position decorative step marks for the same orientation/direction as Reka.
+ * @param value
+ * @returns
+ */
 function markStyle(value: number): CSSProperties {
     const fraction = (value - props.min) / (props.max - props.min);
     const reverse =

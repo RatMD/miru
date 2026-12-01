@@ -185,7 +185,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type {
     DashboardBreadcrumb,
     DashboardNavigationGroup,
@@ -240,7 +240,15 @@ const props = withDefaults(
         class?: HTMLAttributes['class'];
     }>(),
     {
+        /**
+         * Create an empty navigation collection.
+         * @returns
+         */
         navigation: () => [],
+        /**
+         * Create an empty breadcrumbs collection.
+         * @returns
+         */
         breadcrumbs: () => [],
         linkComponent: 'a',
         sidebar: true,
@@ -285,12 +293,27 @@ const layoutStyle = computed<CSSProperties>(() => ({
     '--dashboard-sidebar-width': cssLength(collapsed.value ? props.railWidth : props.sidebarWidth),
 }));
 
+/**
+ * Convert the supplied dimension to a valid CSS length.
+ * @param value
+ * @returns
+ */
 function cssLength(value?: number | string): string | undefined {
     return typeof value === 'number' ? `${value}px` : value;
 }
+
+/**
+ * Close the mobile for dashboard page.
+ */
 function closeMobile(): void {
     mobileOpen.value = false;
 }
+
+/**
+ * Apply the requested navigation state.
+ * @param item
+ * @param event
+ */
 function navigate(item: DashboardNavigationItem, event: MouseEvent): void {
     emit('navigate', item, event);
     closeMobile();

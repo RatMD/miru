@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
+import TableDemo from '../../../.storybook/stories/TableDemo.vue';
+import { TableDocs } from '../../../.storybook/stories/TableDocs';
+import TableSpecialCellsDemo from '../../../.storybook/stories/TableSpecialCellsDemo.vue';
 import {
     tableSummary,
     tableApiCopy,
     tableDependencyMarkdown,
-} from '../../stories/table-documentation';
-import TableDemo from '../../stories/TableDemo.vue';
-import { TableDocs } from '../../stories/TableDocs';
-import TableSpecialCellsDemo from '../../stories/TableSpecialCellsDemo.vue';
+} from '../../../docs/shared/table-documentation';
 import {
     Table,
     TableHeader,
@@ -61,8 +61,18 @@ const meta = {
         variant: { control: 'select', options: ['default', 'compact'] },
         embedded: { control: 'boolean' },
     },
+    /**
+     * Render the table example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { TableDemo },
+        /**
+         * Initialize table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<TableDemo v-bind="args" :locale="locale" />',
     }),
@@ -84,6 +94,11 @@ export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const caption = canvasElement.querySelector('caption')!;
         await expect(getComputedStyle(caption).position).toBe('absolute');
@@ -96,6 +111,11 @@ export const Default: Story = {
 };
 export const WithCaption: Story = {
     args: { caption: true },
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const caption = canvasElement.querySelector('caption')!;
         const header = canvasElement.querySelector('[data-slot="table-header"]')!;
@@ -113,6 +133,11 @@ export const WithCaption: Story = {
 export const Compact: Story = { args: { variant: 'compact' } };
 export const Embedded: Story = {
     args: { embedded: true },
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const container = canvasElement.querySelector('[data-slot="table-container"]')!;
         const card = container.parentElement!;
@@ -132,11 +157,21 @@ export const Embedded: Story = {
 export const Empty: Story = { args: { empty: true } };
 export const LocalSorting: Story = {
     args: { sortable: true },
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const amount = canvas.getByRole('button', {
             name: globals.locale === 'de' ? 'Betrag' : 'Amount',
         });
+
+        /**
+         * Resolve the first name for the current context.
+         * @returns
+         */
         const firstName = () => canvasElement.querySelector('tbody tr td')!;
         const header = amount.closest('th')!;
         await expect(firstName()).toHaveTextContent('Hosting');
@@ -158,6 +193,11 @@ export const LocalSorting: Story = {
 };
 export const DisabledSorting: Story = {
     args: { sortable: true, disabled: true },
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         for (const button of within(canvasElement).getAllByRole('button')) {
             await expect(button).toBeDisabled();
@@ -166,6 +206,10 @@ export const DisabledSorting: Story = {
 };
 export const GroupedHeaders: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the table example.
+     * @returns
+     */
     render: () => ({
         components: { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption },
         template: `<Table>
@@ -182,16 +226,30 @@ export const GroupedHeaders: Story = {
     }),
 };
 
+/**
+ * Resolve the special cells for the current context.
+ * @param scenario
+ * @returns
+ */
 const specialCells =
     (scenario: string): Story['render'] =>
     (args, { globals }) => ({
         components: { TableSpecialCellsDemo },
+        /**
+         * Initialize table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, scenario, locale: globals.locale || 'en' }),
         template: '<TableSpecialCellsDemo v-bind="args" :scenario="scenario" :locale="locale" />',
     });
 
 export const MoneyAndDates: Story = {
     render: specialCells('values'),
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const host = canvas.getByText('Hosting').closest('tr')!;
@@ -217,6 +275,11 @@ export const MoneyAndDates: Story = {
 };
 export const BadgesAndStatus: Story = {
     render: specialCells('statuses'),
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const labels =
@@ -231,6 +294,11 @@ export const BadgesAndStatus: Story = {
 };
 export const Counters: Story = {
     render: specialCells('counts'),
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement, globals }) => {
         const canvas = within(canvasElement);
         const host = canvas.getByText('Hosting').closest('tr')!;
@@ -250,6 +318,11 @@ export const Counters: Story = {
 };
 export const Addresses: Story = {
     render: specialCells('addresses'),
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByText('MIRU Studio')).toBeVisible();
@@ -261,6 +334,11 @@ export const Addresses: Story = {
 };
 export const BooleanCells: Story = {
     render: specialCells('booleans'),
+    /**
+     * Verify the table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const host = within(canvas.getByText('Hosting').closest('tr')!).getByRole('button');

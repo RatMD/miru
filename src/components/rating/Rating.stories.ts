@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
-import RatingDemo from '../../stories/RatingDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import RatingDemo from '../../../.storybook/stories/RatingDemo.vue';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { Rating } from './index';
 const meta: Meta = {
     title: 'FormFields/Rating',
@@ -57,8 +57,18 @@ const meta: Meta = {
         showValue: { control: 'boolean' },
         size: { control: 'select', options: ['sm', 'default', 'lg'] },
     },
+    /**
+     * Render the rating example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { parameters }) => ({
         components: { RatingDemo },
+        /**
+         * Initialize rating state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, colors: !!parameters.colors }),
         template: '<RatingDemo :args="args" :colors="colors" />',
     }),
@@ -66,6 +76,11 @@ const meta: Meta = {
 describeFormFieldControls('Rating', meta.argTypes);
 export default meta;
 export const Default: StoryObj = {
+    /**
+     * Verify the rating story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const input = canvas.getByRole('radio', { name: /^3.5 (of|von) 5/ });
@@ -90,6 +105,11 @@ export const LargeScale: StoryObj = {
 export const Colors: StoryObj = { parameters: { colors: true, controls: { disable: true } } };
 export const LikeDislike: StoryObj = {
     args: { mode: 'like-dislike', modelValue: 0 },
+    /**
+     * Verify the rating story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('radio', { name: /^(Like|Gefällt mir)$/ }));

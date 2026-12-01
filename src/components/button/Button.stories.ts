@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, within } from 'storybook/test';
 import { defineComponent, h, onUnmounted, ref } from 'vue';
-import { buttonApiCopy } from '../../stories/button-documentation';
-import { ButtonDocs } from '../../stories/ButtonDocs';
-import { componentDescription } from '../../stories/component-descriptions';
+import { ButtonDocs } from '../../../.storybook/stories/ButtonDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { buttonApiCopy } from '../../../docs/shared/button-documentation';
 import { Button, buttonColorVariants } from './index';
 
 // Development fixtures only. Component text always comes from the host's translations.
@@ -26,6 +26,11 @@ const labels = {
     },
 } as const;
 
+/**
+ * Build translated labels for the interactive story.
+ * @param locale
+ * @returns
+ */
 function storyLabels(locale: unknown): typeof labels.en | typeof labels.de {
     return labels[locale === 'de' ? 'de' : 'en'];
 }
@@ -33,6 +38,10 @@ function storyLabels(locale: unknown): typeof labels.en | typeof labels.de {
 /** Tabler Plus path (MIT); inline fixture avoids imposing an icon package on consumers. */
 const StoryIcon = defineComponent({
     name: 'StoryIcon',
+    /**
+     * Initialize button state and expose its bindings.
+     * @returns
+     */
     setup: () => () =>
         h(
             'svg',
@@ -76,8 +85,18 @@ const meta = {
         asChild: { control: false },
         class: { control: false },
     },
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, labels: storyLabels(globals.locale) }),
         template:
             '<Button v-bind="args" :aria-label="args.iconOnly ? labels.save : undefined"><StoryIcon v-if="args.iconOnly" /><template v-else>{{ labels.action }}</template></Button>',
@@ -104,8 +123,17 @@ export const LoadingIconOnly: Story = { args: { iconOnly: true, loading: true } 
 
 export const AllVariants: Story = {
     parameters: { layout: 'padded' },
+    /**
+     * Render the button example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Button },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, variants: buttonColorVariants }),
         template:
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem"><Button v-for="variant in variants" :key="variant" v-bind="args" :variant="variant">{{ variant }}</Button></div>',
@@ -116,8 +144,18 @@ export const Rounded: Story = { ...AllVariants, args: { shape: 'round' } };
 
 export const Sizes: Story = {
     parameters: { layout: 'padded' },
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             labels: storyLabels(globals.locale),
@@ -135,39 +173,82 @@ export const Sizes: Story = {
 };
 
 export const IconLeft: Story = {
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, labels: storyLabels(globals.locale) }),
         template: '<Button v-bind="args"><StoryIcon />{{ labels.save }}</Button>',
     }),
 };
 
 export const IconRight: Story = {
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, labels: storyLabels(globals.locale) }),
         template: '<Button v-bind="args">{{ labels.save }}<StoryIcon /></Button>',
     }),
 };
 
 export const IconsBoth: Story = {
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, labels: storyLabels(globals.locale) }),
         template: '<Button v-bind="args"><StoryIcon />{{ labels.save }}<StoryIcon /></Button>',
     }),
 };
 
-/** Run a five-second demo; the slot label and icon footprint stay unchanged. */
+/**
+ * Run a five-second demo; the slot label and icon footprint stay unchanged.
+ * @param position
+ * @returns
+ */
 function interactiveLoading(position: 'start' | 'end'): Story['render'] {
     return (args, { globals }) => ({
         components: { Button, StoryIcon },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup() {
             const loading = ref(false);
             let timer: ReturnType<typeof setTimeout> | undefined;
 
+            /**
+             * Enter the loading state for the current operation.
+             */
             function startLoading(): void {
-                if (loading.value) return;
+                if (loading.value) {
+                    return;
+                }
                 loading.value = true;
                 timer = setTimeout(() => {
                     loading.value = false;
@@ -176,7 +257,9 @@ function interactiveLoading(position: 'start' | 'end'): Story['render'] {
             }
 
             onUnmounted(() => {
-                if (timer !== undefined) clearTimeout(timer);
+                if (timer !== undefined) {
+                    clearTimeout(timer);
+                }
             });
 
             return { args, labels: storyLabels(globals.locale), loading, startLoading, position };
@@ -195,8 +278,18 @@ export const LoadingWithRightIcon: Story = { render: interactiveLoading('end') }
 
 export const AsChild: Story = {
     args: { asChild: true, variant: 'outline' },
+    /**
+     * Render the button example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { Button },
+        /**
+         * Initialize button state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, labels: storyLabels(globals.locale) }),
         template: '<Button v-bind="args"><a href="#example">{{ labels.open }}</a></Button>',
     }),

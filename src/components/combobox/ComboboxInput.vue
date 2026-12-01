@@ -6,10 +6,10 @@
             class="absolute top-1/2 left-2.5 -translate-y-1/2 size-4 shrink-0 text-muted-foreground"
             v-if="disableIcon === false" />
         <ComboboxInput
-        :aria-readonly="isReadonly || undefined"
-        @click.capture="guardReadonly"
-        @keydown.capture="guardReadonly"
-        :readonly="isReadonly"
+            :aria-readonly="isReadonly || undefined"
+            @click.capture="guardReadonly"
+            @keydown.capture="guardReadonly"
+            :readonly="isReadonly"
             data-slot="combobox-input"
             :class="
                 cn(
@@ -23,7 +23,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ComboboxInputEmits, ComboboxInputProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconSearch as SearchIcon } from '@tabler/icons-vue';

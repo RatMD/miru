@@ -13,6 +13,7 @@
         <IconChevronRight class="ml-auto" />
     </ContextMenuSubTrigger>
 </template>
+
 <script lang="ts" setup>
 import type { ContextMenuSubTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

@@ -24,7 +24,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormText as FormTextDefinition } from './types';
 import { useI18n } from '../../composables/useI18n';
 import Link from '../anchor/NavigationLink.vue';
@@ -44,6 +44,10 @@ withDefaults(
         emptyLabel?: FormTextDefinition;
     }>(),
     {
+        /**
+         * Resolve the label displayed when no items are available.
+         * @returns
+         */
         emptyLabel: () => translated('common.states.empty'),
     },
 );

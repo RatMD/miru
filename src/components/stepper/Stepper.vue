@@ -33,7 +33,8 @@
         </span>
     </StepperRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { StepperRegistration } from './context';
 import type {
     StepperColor,
@@ -113,7 +114,9 @@ const colorStyle = computed(() => ({
     '--stepper-complete': `var(--ui-${props.completedColor === 'default' ? 'foreground' : props.completedColor})`,
     '--stepper-complete-text': `var(--ui-${props.completedColor === 'default' ? 'background' : props.completedColor + '-foreground'})`,
 }));
-const { matches: viewportMobile } = useBreakpoint(() => ({ max: props.mobileBreakpoint === undefined ? 'sm' : Math.max(1, props.mobileBreakpoint) }));
+const { matches: viewportMobile } = useBreakpoint(() => ({
+    max: props.mobileBreakpoint === undefined ? 'sm' : Math.max(1, props.mobileBreakpoint),
+}));
 const mobile = computed(() => props.mobile ?? viewportMobile.value);
 const resolvedOrientation = computed(() =>
     mobile.value && props.mobileLayout === 'vertical' ? 'vertical' : props.orientation,
@@ -122,6 +125,10 @@ const steps = shallowReactive(new Map<number, StepperRegistration>());
 const ordered = computed(() => [...steps.keys()].sort((a, b) => a - b));
 const next = computed(() => ordered.value.find((step) => step > current.value));
 const previous = computed(() => ordered.value.filter((step) => step < current.value).at(-1));
+
+/**
+ * Clear the current validation or operation error.
+ */
 const clearError = () => {
     localError.value = '';
 };
@@ -135,22 +142,41 @@ onBeforeUnmount(() => {
     alive = false;
     generation++;
 });
+
+/**
+ * Validate and perform an asynchronous step transition.
+ * @param to
+ * @param action
+ * @returns
+ */
 async function transition(
     to: number | undefined,
     action: StepperTransition['action'],
 ): Promise<boolean> {
-    if (busy.value || props.disabled || !steps.has(current.value)) return false;
-    if (action === 'complete' && next.value !== undefined) return false;
+    if (busy.value || props.disabled || !steps.has(current.value)) {
+        return false;
+    }
+    if (action === 'complete' && next.value !== undefined) {
+        return false;
+    }
     if (
         to !== undefined &&
         (to === current.value || !steps.has(to) || steps.get(to)?.disabled.value)
-    )
+    ) {
         return false;
-    if (props.linear && to !== undefined && to > current.value && to !== next.value) return false;
+    }
+    if (props.linear && to !== undefined && to > current.value && to !== next.value) {
+        return false;
+    }
     const change: StepperTransition = { from: current.value, to, action };
     const token = ++generation;
     pending.value = true;
     clearError();
+
+    /**
+     * Check whether the pending transition still matches the active step state.
+     * @returns
+     */
     const valid = () =>
         alive &&
         generation === token &&
@@ -163,18 +189,25 @@ async function transition(
             props.beforeChange,
             to === undefined || to > change.from ? props.beforeNext : undefined,
         ]) {
-            if (!guard) continue;
+            if (!guard) {
+                continue;
+            }
             const result = await guard(change);
-            if (!valid()) return false;
+            if (!valid()) {
+                return false;
+            }
             if (result === false || typeof result === 'string') {
                 localError.value =
                     typeof result === 'string' && result ? result : trans('common.stepper.invalid');
                 return false;
             }
         }
-        if (!valid()) return false;
-        if (action === 'complete') emit('complete', current.value);
-        else if (to !== undefined) {
+        if (!valid()) {
+            return false;
+        }
+        if (action === 'complete') {
+            emit('complete', current.value);
+        } else if (to !== undefined) {
             internal.value = to;
             emit('update:modelValue', to);
             emit('change', change);
@@ -190,14 +223,42 @@ async function transition(
         pending.value = false;
     }
 }
+
+/**
+ * Activate the requested step when navigation is allowed.
+ * @param step
+ * @returns
+ */
 const goToStep = (step: number) => transition(step, 'select');
+
+/**
+ * Advance to the next available step.
+ * @returns
+ */
 const nextStep = () =>
     next.value === undefined ? Promise.resolve(false) : transition(next.value, 'next');
+
+/**
+ * Return to the previous available step.
+ * @returns
+ */
 const prevStep = () =>
     previous.value === undefined ? Promise.resolve(false) : transition(previous.value, 'previous');
+
+/**
+ * Complete the stepper after the final step is accepted.
+ * @returns
+ */
 const complete = () => transition(undefined, 'complete');
+
+/**
+ * Select the requested item and update the public value.
+ * @param step
+ */
 const select = (step: number | undefined) => {
-    if (step !== undefined) void goToStep(step);
+    if (step !== undefined) {
+        void goToStep(step);
+    }
 };
 provide(stepperKey, {
     id,

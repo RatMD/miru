@@ -1,5 +1,12 @@
 <template>
-    <div class="space-y-2">
+    <div
+        v-show="!overlay || externalDragging"
+        class="space-y-2"
+        :class="
+            overlay
+                ? 'fixed inset-4 z-50 flex flex-col justify-center rounded-xl bg-background/95 p-6 backdrop-blur-sm'
+                : undefined
+        ">
         <label
             :for="inputId"
             data-slot="upload-zone"
@@ -22,13 +29,14 @@
             @dragleave.prevent="leave"
             @drop.prevent="drop">
             <input
+                ref="input"
                 :id="inputId"
                 class="sr-only"
                 type="file"
                 :accept="effectiveAccept || undefined"
                 :multiple="multiple || gallery"
                 :disabled="unavailable"
-                :aria-label="title"
+                :aria-label="displayTitle"
                 :aria-describedby="`${inputId}-limits`"
                 @change="choose" />
             <div class="space-y-4">
@@ -43,7 +51,7 @@
                     }"
                     aria-hidden="true" />
                 <div class="space-y-1" role="status" aria-live="polite">
-                    <p class="font-medium">{{ title }}</p>
+                    <p class="font-medium">{{ displayTitle }}</p>
                     <p v-if="description" class="text-sm text-muted-foreground">
                         {{ description }}
                     </p>
@@ -92,7 +100,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AttachmentItem } from '../attachment';
 import type { UploadImage } from '../sortable-image-gallery';
 import type { ImageDimensions, UploadProblem } from './validation';
@@ -107,7 +115,7 @@ import {
     IconMaximize,
     IconMinimize,
 } from '@tabler/icons-vue';
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from '../../composables/useI18n';
 import { getAttachmentName } from '../attachment';
 import { Badge } from '../badge';
@@ -117,7 +125,21 @@ import { fitsImageDimensions, validateUploadFiles } from './validation';
 const props = withDefaults(
     defineProps<{
         title: string;
-        /** Await processing before creating previews/emitting files; output is validated again. */
+        /** Receive file drops outside the zone, with listeners removed on unmount or target changes. */
+        dropTarget?: 'window' | HTMLElement | null;
+        /** Show a page overlay only while files are dragged over dropTarget. */
+        overlay?: boolean;
+        /** Explain why a dropped selection is currently unavailable. */
+        disabledReason?: string;
+        /** Reject native directory drops instead of passing the browser's file entries through. */
+        rejectDirectories?: boolean;
+        /** Enforce accept and maxSizeMiB before emitting files; disable for host per-file validation. */
+        validateFiles?: boolean;
+        /**
+         * Await processing before creating previews/emitting files; output is validated again.
+         * @param files
+         * @returns
+         */
         transformFiles?: (files: File[]) => File[] | Promise<File[]>;
         gallery?: boolean;
         modelValue?: UploadImage[];
@@ -137,6 +159,9 @@ const props = withDefaults(
         maxDimensions?: ImageDimensions;
     }>(),
     {
+        overlay: false,
+        rejectDirectories: true,
+        validateFiles: true,
         gallery: false,
         sortable: true,
         showPrimary: true,
@@ -151,6 +176,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
     files: [files: File[]];
+    rejected: [message: string];
     'processing-error': [error: unknown];
     'update:modelValue': [images: UploadImage[]];
     reorder: [ids: string[]];
@@ -161,6 +187,11 @@ const images = computed(() => props.modelValue ?? localImages.value);
 const ownedUrls = new Map<string, string>();
 let disposed = false;
 const effectiveAccept = computed(() => props.accept || (props.gallery ? 'image/*' : ''));
+
+/**
+ * Refresh the images used by the current preview.
+ * @param value
+ */
 function updateImages(value: AttachmentItem[]) {
     const next: UploadImage[] = value.map((item) => ({
         ...item,
@@ -186,10 +217,17 @@ watch(
 );
 onBeforeUnmount(() => {
     disposed = true;
-    for (const url of ownedUrls.values()) URL.revokeObjectURL(url);
+    for (const url of ownedUrls.values()) {
+        URL.revokeObjectURL(url);
+    }
     ownedUrls.clear();
 });
 const inputId = `upload-${useId()}`;
+const input = ref<HTMLInputElement | null>(null);
+const externalDragging = ref(false);
+const displayTitle = computed(() =>
+    props.disabled && props.disabledReason ? props.disabledReason : props.title,
+);
 const dragging = ref(false);
 const validating = ref(false);
 const problem = ref('');
@@ -218,25 +256,38 @@ const effectiveStatus = computed(() =>
 watch(
     () => props.status,
     (status) => {
-        if (status === 'success') feedback.success();
-        if (status === 'error') feedback.error();
-        if (status === 'idle' && feedback.state.value === 'error') feedback.reset();
+        if (status === 'success') {
+            feedback.success();
+        }
+        if (status === 'error') {
+            feedback.error();
+        }
+        if (status === 'idle' && feedback.state.value === 'error') {
+            feedback.reset();
+        }
     },
 );
 watch(
     () => props.error,
     (error) => {
-        if (error) feedback.error();
-        else if (feedback.state.value === 'error') feedback.reset();
+        if (error) {
+            feedback.error();
+        } else if (feedback.state.value === 'error') {
+            feedback.reset();
+        }
     },
 );
 watch(
     () => props.busy,
     (busy, previous) => {
-        if (busy) feedback.reset();
-        else if (previous) {
-            if (problem.value || props.error || props.status === 'error') feedback.error();
-            else feedback.success();
+        if (busy) {
+            feedback.reset();
+        } else if (previous) {
+            if (problem.value || props.error || props.status === 'error') {
+                feedback.error();
+            } else {
+                feedback.success();
+            }
         }
     },
 );
@@ -253,41 +304,105 @@ const icon = computed(() =>
               : IconCloudUpload,
 );
 watch(unavailable, (disabled) => {
-    if (disabled) resetDrag();
+    if (disabled) {
+        resetDrag();
+    }
 });
+
+/**
+ * Clear the current drag interaction state.
+ */
 function resetDrag(): void {
     dragDepth = 0;
     dragging.value = false;
 }
+
+/**
+ * Track nested file-drag entry and activate drop feedback.
+ * @param event
+ */
 function enter(event: DragEvent): void {
     if (!unavailable.value && event.dataTransfer?.types.includes('Files')) {
         dragDepth++;
         dragging.value = true;
     }
 }
+
+/**
+ * Set the browser drop effect according to upload availability.
+ * @param event
+ */
 function over(event: DragEvent): void {
-    if (event.dataTransfer) event.dataTransfer.dropEffect = unavailable.value ? 'none' : 'copy';
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = unavailable.value ? 'none' : 'copy';
+    }
 }
+
+/**
+ * Clear drag feedback after the pointer leaves all nested drop targets.
+ */
 function leave(): void {
-    if (--dragDepth <= 0) resetDrag();
+    if (--dragDepth <= 0) {
+        resetDrag();
+    }
 }
+
+/**
+ * Process native file selection and reset the input for reuse.
+ * @param event
+ */
 function choose(event: Event): void {
     const input = event.target as HTMLInputElement;
     void select([...(input.files ?? [])]);
     input.value = '';
 }
+
+/**
+ * Handle dropped files or items.
+ * @param event
+ */
 function drop(event: DragEvent): void {
     resetDrag();
-    if (event.dataTransfer?.files) void select([...event.dataTransfer.files]);
+    if (unavailable.value) {
+        reject(props.disabledReason || trans('common.upload.errors.unavailable'));
+        return;
+    }
+    if (
+        props.rejectDirectories &&
+        Array.from(event.dataTransfer?.items ?? []).some(
+            (item) => item.webkitGetAsEntry?.()?.isDirectory,
+        )
+    ) {
+        reject(trans('common.upload.errors.directory'));
+        return;
+    }
+    if (event.dataTransfer?.files) {
+        void select([...event.dataTransfer.files]);
+    }
 }
+
+/**
+ * Resolve the translated message for a validation issue.
+ * @param code
+ * @returns
+ */
 function validationMessage(code: UploadProblem): string {
     return trans(`common.upload.errors.${code}`, {
         size: String(props.maxSizeMiB),
         formats: props.formats || effectiveAccept.value,
     });
 }
+
+/**
+ * Select the requested item and update the public value.
+ * @param files
+ * @returns
+ * @throws {TypeError}
+ */
 async function select(files: File[]): Promise<void> {
-    if (unavailable.value || !files.length) return;
+    if (unavailable.value || !files.length) {
+        return;
+    }
     problem.value = '';
     feedback.reset();
     validating.value = true;
@@ -295,18 +410,23 @@ async function select(files: File[]): Promise<void> {
     try {
         if (props.transformFiles) {
             files = await props.transformFiles([...files]);
-            if (!Array.isArray(files) || files.some((file) => !(file instanceof File)))
+            if (!Array.isArray(files) || files.some((file) => !(file instanceof File))) {
                 throw new TypeError('transformFiles must return File[].');
-            if (!files.length || disposed) return;
+            }
+            if (!files.length || disposed) {
+                return;
+            }
         }
-        const invalid = validateUploadFiles(
-            files,
-            effectiveAccept.value,
-            props.maxSizeMiB,
-            props.multiple || props.gallery,
-        );
+        const invalid = props.validateFiles
+            ? validateUploadFiles(
+                  files,
+                  effectiveAccept.value,
+                  props.maxSizeMiB,
+                  props.multiple || props.gallery,
+              )
+            : null;
         if (invalid) {
-            problem.value = validationMessage(invalid);
+            reject(validationMessage(invalid));
             return;
         }
         if (props.gallery && images.value.length + files.length > props.maxFiles) {
@@ -351,8 +471,11 @@ async function select(files: File[]): Promise<void> {
             }
             emit('files', files);
             await nextTick();
-            if (props.error || props.status === 'error') feedback.error();
-            else if (!props.busy) feedback.success();
+            if (props.error || props.status === 'error') {
+                feedback.error();
+            } else if (!props.busy) {
+                feedback.success();
+            }
         }
     } catch (error) {
         if (!disposed) {
@@ -364,6 +487,123 @@ async function select(files: File[]): Promise<void> {
         validating.value = false;
     }
 }
+
+/**
+ * Publish a rejected drop or selection to both inline feedback and the host.
+ * @param message
+ */
+function reject(message: string): void {
+    problem.value = message;
+    feedback.error();
+    emit('rejected', message);
+}
+
+/** Open the native picker when selection is available. */
+function pick(): void {
+    if (!unavailable.value) {
+        input.value?.click();
+    }
+}
+
+defineExpose({ pick });
+
+/**
+ * Recognize file drags without intercepting text or application drag operations.
+ * @param event
+ * @returns
+ */
+function hasFiles(event: DragEvent): boolean {
+    return Array.from(event.dataTransfer?.types ?? []).includes('Files');
+}
+
+/**
+ * Prevent browser file navigation and show feedback for a scoped or page-wide target.
+ * @param event
+ */
+function externalOver(event: DragEvent): void {
+    if (!hasFiles(event)) {
+        return;
+    }
+    event.preventDefault();
+    externalDragging.value = true;
+    over(event);
+}
+
+/**
+ * Hide page feedback after leaving the configured drop surface.
+ * @param event
+ */
+function externalLeave(event: DragEvent): void {
+    const target = props.dropTarget;
+    if (
+        !event.relatedTarget ||
+        (target && target !== 'window' && !target.contains(event.relatedTarget as Node))
+    ) {
+        externalDragging.value = false;
+    }
+}
+
+/**
+ * Handle drops outside the label once; label handlers already prevent their own event.
+ * @param event
+ */
+function externalDrop(event: DragEvent): void {
+    externalDragging.value = false;
+    if (!hasFiles(event) || event.defaultPrevented) {
+        return;
+    }
+    event.preventDefault();
+    drop(event);
+}
+
+let detachDropTarget: (() => void) | undefined;
+onMounted(() => {
+    watch(
+        () => props.dropTarget,
+        (value) => {
+            detachDropTarget?.();
+            externalDragging.value = false;
+            const target = value === 'window' ? window : value;
+            if (!target) {
+                detachDropTarget = undefined;
+                return;
+            }
+            /**
+             * Forward file-drag entry and hover events to the configured target handler.
+             * @param event
+             */
+            const enter = (event: Event): void => {
+                externalOver(event as DragEvent);
+            };
+            /**
+             * Forward drag-leave events to the configured target handler.
+             * @param event
+             */
+            const leave = (event: Event): void => {
+                externalLeave(event as DragEvent);
+            };
+            /**
+             * Forward dropped files to the configured target handler.
+             * @param event
+             */
+            const drop = (event: Event): void => {
+                externalDrop(event as DragEvent);
+            };
+            target.addEventListener('dragenter', enter);
+            target.addEventListener('dragover', enter);
+            target.addEventListener('dragleave', leave);
+            target.addEventListener('drop', drop);
+            detachDropTarget = () => {
+                target.removeEventListener('dragenter', enter);
+                target.removeEventListener('dragover', enter);
+                target.removeEventListener('dragleave', leave);
+                target.removeEventListener('drop', drop);
+            };
+        },
+        { immediate: true },
+    );
+});
+onBeforeUnmount(() => detachDropTarget?.());
 
 const { trans } = useI18n();
 </script>

@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { describeOverlayControls } from '../../stories/overlay-documentation';
-import { OverlayDocs } from '../../stories/OverlayDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { OverlayDocs } from '../../../.storybook/stories/OverlayDocs';
+import { describeOverlayControls } from '../../../docs/shared/overlay-documentation';
 import { Popover } from './index';
 const meta = {
     ...componentControls('Popover'),
@@ -37,6 +37,11 @@ export const WithTooltip: StoryObj = {
         '<Popover v-model:open="open"><PopoverTrigger as-child :tooltip="labels.description" tooltip-side="bottom" :tooltip-delay-duration="0"><Button variant="outline" data-testid="popover-tooltip-trigger">{{ labels.more }}</Button></PopoverTrigger><PopoverContent data-testid="popover-tooltip-content"><p class="font-medium">{{ labels.title }}</p><p>{{ labels.description }}</p><PopoverArrow/></PopoverContent></Popover>',
         'Popover',
     ),
+    /**
+     * Verify the popover story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const trigger = within(canvasElement).getByTestId('popover-tooltip-trigger');
         const page = within(canvasElement.ownerDocument.body);

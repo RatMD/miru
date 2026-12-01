@@ -18,7 +18,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 import { cn } from '../../support/classNames';
@@ -29,7 +29,9 @@ const props = defineProps<{
 }>();
 
 const content = computed(() => {
-    if (!props.errors || props.errors.length === 0) return null;
+    if (!props.errors || props.errors.length === 0) {
+        return null;
+    }
 
     const uniqueErrors = [
         ...new Map(

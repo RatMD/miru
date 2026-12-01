@@ -136,7 +136,8 @@
         </div>
     </ToastRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ToastRecord } from './toast';
 import type { ToastAction as Action, ToasterProps } from './types';
 import type { ToastObject } from 'reka-ui';
@@ -207,31 +208,67 @@ const iconClass = computed(
             message: 'bg-gray-100 text-gray-600',
         })[notification.value.type],
 );
+
+/**
+ * Record a manual dismissal for the current notification.
+ */
 function manual() {
     markToastDismissed(props.host.id, props.item.id);
 }
+
+/**
+ * Close the active interface and update its open state.
+ */
 function close() {
     manual();
     closeManaged(props.item.id);
 }
+
+/**
+ * Escape characters that have special meaning in the output.
+ * @param event
+ */
 function escape(event: KeyboardEvent) {
-    if (options.value.dismissible === false) event.preventDefault();
-    else manual();
+    if (options.value.dismissible === false) {
+        event.preventDefault();
+    } else {
+        manual();
+    }
 }
+
+/**
+ * Handle a swipe gesture and update the active item.
+ * @param event
+ */
 function swipe(event: Event) {
-    if (options.value.dismissible === false) event.preventDefault();
+    if (options.value.dismissible === false) {
+        event.preventDefault();
+    }
 }
+
+/**
+ * Resolve accessible text for a notification action.
+ * @param action
+ * @returns
+ */
 function actionLabel(action: Action) {
     return (
         action.altText ||
         (typeof action.label === 'string' ? action.label : trans('common.toast.label'))
     );
 }
+
+/**
+ * Run the selected action with its current values.
+ * @param event
+ * @param action
+ */
 function runAction(event: MouseEvent, action: Action) {
     action.onClick?.(event);
     if (action.closeOnClick !== false && !event.defaultPrevented) {
-        if (event.detail === 0)
+        if (event.detail === 0) {
             (event.currentTarget as HTMLElement)?.closest<HTMLElement>('.miru-toaster')?.focus();
+        }
         close();
     }
 }

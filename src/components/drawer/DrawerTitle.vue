@@ -3,7 +3,8 @@
         <slot />
     </RekaDrawerTitle>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { DrawerTitle as RekaDrawerTitle } from 'reka-ui';
 import { cn } from '../../support/classNames';

@@ -44,7 +44,8 @@
         </EditorFrame>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { EditorFrameApi, EditorFrameExtension } from '../editor-frame';
 import type { MarkdownSelection, MarkdownTool } from './formatting';
 import type { MarkdownSyntax } from './formatting';
@@ -93,6 +94,10 @@ const props = withDefaults(
         maxlength: 65000,
         rows: 12,
         syntax: 'standard',
+        /**
+         * Provide the default toolbar options.
+         * @returns
+         */
         toolbar: () => ['heading', 'bold', 'list', 'ordered', 'divider'],
     },
 );
@@ -128,47 +133,100 @@ watch(model, (value) => {
         compositionBefore = null;
     }
 });
+
+/**
+ * Resolve the native input element from the current component.
+ * @returns
+ */
 function inputElement(): HTMLTextAreaElement | null {
     return frame.value?.getTextarea() ?? null;
 }
+
+/**
+ * Capture the current text value and selection bounds.
+ * @param input
+ * @returns
+ */
 function selection(input: HTMLTextAreaElement): MarkdownSelection {
     return { value: input.value, start: input.selectionStart, end: input.selectionEnd };
 }
+
+/**
+ * Apply the requested value to the public model.
+ * @param value
+ */
 function updateValue(value: string): void {
     knownValue = value;
     model.value = value;
 }
+
+/**
+ * Restore the previously retained state.
+ * @param state
+ * @returns
+ */
 async function restore(state: MarkdownSelection | null): Promise<void> {
-    if (!state) return;
+    if (!state) {
+        return;
+    }
     updateValue(state.value);
     await nextTick();
     const input = inputElement();
     input?.focus();
     input?.setSelectionRange(state.start, state.end);
 }
+
+/**
+ * Restore the previous entry in the editing history.
+ */
 function undo(): void {
     void restore(props.disabled || props.readonly ? null : history.undo());
 }
+
+/**
+ * Restore the next entry in the editing history.
+ */
 function redo(): void {
     void restore(props.disabled || props.readonly ? null : history.redo());
 }
+
+/**
+ * Handle keydown events for editor markdown.
+ * @param event
+ */
 function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter')
+    if (event.key === 'Enter') {
         plainLineBreak = event.shiftKey || event.ctrlKey || event.metaKey || event.altKey;
-    if (event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    }
+    if (event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) {
+        return;
+    }
     const key = event.key.toLowerCase();
-    if (key !== 'z' && key !== 'y') return;
+    if (key !== 'z' && key !== 'y') {
+        return;
+    }
     event.preventDefault();
     event.stopPropagation();
-    if (key === 'y' || event.shiftKey) redo();
-    else undo();
+    if (key === 'y' || event.shiftKey) {
+        redo();
+    } else {
+        undo();
+    }
 }
+
+/**
+ * Validate an input change before the browser applies it.
+ * @param event
+ */
 function onBeforeInput(event: Event): void {
     const inputEvent = event as InputEvent;
     if (inputEvent.inputType === 'historyUndo' || inputEvent.inputType === 'historyRedo') {
         event.preventDefault();
-        if (inputEvent.inputType === 'historyUndo') undo();
-        else redo();
+        if (inputEvent.inputType === 'historyUndo') {
+            undo();
+        } else {
+            redo();
+        }
         return;
     }
     const plainBreak = plainLineBreak;
@@ -192,6 +250,11 @@ function onBeforeInput(event: Event): void {
     }
     beforeInput = selection(event.target as HTMLTextAreaElement);
 }
+
+/**
+ * Handle input events for editor markdown.
+ * @param event
+ */
 function onInput(event: Event): void {
     const input = event.target as HTMLTextAreaElement;
     const after = selection(input);
@@ -202,20 +265,39 @@ function onInput(event: Event): void {
     )
         ? inputType
         : null;
-    if (!compositionBefore) history.record(before, after, group);
+    if (!compositionBefore) {
+        history.record(before, after, group);
+    }
     beforeInput = null;
     updateValue(after.value);
 }
+
+/**
+ * Handle composition start events for editor markdown.
+ * @param event
+ */
 function onCompositionStart(event: Event): void {
     compositionBefore = selection(event.target as HTMLTextAreaElement);
 }
+
+/**
+ * Handle composition end events for editor markdown.
+ * @param event
+ */
 function onCompositionEnd(event: Event): void {
     const after = selection(event.target as HTMLTextAreaElement);
-    if (compositionBefore) history.record(compositionBefore, after);
+    if (compositionBefore) {
+        history.record(compositionBefore, after);
+    }
     compositionBefore = null;
     beforeInput = null;
     updateValue(after.value);
 }
+
+/**
+ * Format the supplied value for display.
+ * @param tool
+ */
 function format(tool: MarkdownTool): void {
     const input = inputElement();
     if (
@@ -224,11 +306,14 @@ function format(tool: MarkdownTool): void {
         props.disabled ||
         props.readonly ||
         !props.toolbar.includes(tool)
-    )
+    ) {
         return;
+    }
     const before = selection(input);
     const after = formatMarkdown(before, tool, props.maxlength, syntaxConfig.value);
-    if (!after) return;
+    if (!after) {
+        return;
+    }
     history.record(before, after);
     void restore(after);
 }
@@ -241,6 +326,10 @@ const extensions = computed<EditorFrameExtension[]>(() => [
                 label: trans('common.editors.undo'),
                 icon: IconArrowBackUp,
                 disabled: !history.canUndo,
+                /**
+                 * Run the requested operation with its current configuration.
+                 * @returns
+                 */
                 run: () => undo(),
             },
             {
@@ -248,12 +337,20 @@ const extensions = computed<EditorFrameExtension[]>(() => [
                 label: trans('common.editors.redo'),
                 icon: IconArrowForwardUp,
                 disabled: !history.canRedo,
+                /**
+                 * Run the requested operation with its current configuration.
+                 * @returns
+                 */
                 run: () => redo(),
             },
             ...enabledTools.value.map((tool) => ({
                 id: 'markdown.' + tool.id,
                 label: trans('common.editors.' + tool.id),
                 icon: tool.icon,
+                /**
+                 * Run the requested operation with its current configuration.
+                 * @returns
+                 */
                 run: () => format(tool.id),
             })),
         ],

@@ -13,7 +13,7 @@
     </TagsInputItemDelete>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TagsInputItemDeleteProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconX } from '@tabler/icons-vue';

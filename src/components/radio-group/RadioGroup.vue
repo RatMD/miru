@@ -28,7 +28,7 @@
     </RadioGroupRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { RadioGroupRootEmits, RadioGroupRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -55,7 +55,16 @@ const props = withDefaults(
             }[];
         }
     >(),
-    { variant: 'default', size: 'default', orientation: 'vertical', options: () => [] },
+    {
+        variant: 'default',
+        size: 'default',
+        orientation: 'vertical',
+        /**
+         * Create an empty options collection.
+         * @returns
+         */
+        options: () => [],
+    },
 );
 provide(
     radioGroupSizeKey,

@@ -36,7 +36,7 @@
     </SwitchRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SwitchVariant } from './index';
 import type { SwitchRootEmits, SwitchRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -62,7 +62,9 @@ const props = withDefaults(
 
 const trackStyle = computed(() => {
     const padding = Number.isFinite(props.trackPadding) ? Math.max(0, props.trackPadding) : 0;
-    if (padding === 0) return undefined;
+    if (padding === 0) {
+        return undefined;
+    }
     const [width, height] =
         props.size === 'sm' ? [1.75, 1] : props.size === 'lg' ? [2.75, 1.5] : [2, 1.15];
     return {

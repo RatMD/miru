@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import { ComponentDocs } from '../stories/ComponentDocs';
-import DashboardPageDemo from '../stories/DashboardPageDemo.vue';
+import { ComponentDocs } from '../../.storybook/stories/ComponentDocs';
+import DashboardPageDemo from '../../.storybook/stories/DashboardPageDemo.vue';
 import {
     layoutSummaries,
     layoutDependencyMarkdown,
     describeLayoutControls,
     layoutApiCopy,
-} from '../stories/layout-documentation';
+} from '../../docs/shared/layout-documentation';
 import { DashboardPage } from './index';
 
 const meta = {
@@ -54,8 +54,18 @@ const meta = {
         headerSearch: { control: 'boolean', table: { category: 'Example' } },
         appBar: { control: 'boolean', table: { category: 'Example' } },
     },
+    /**
+     * Render the dashboard page example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { DashboardPageDemo },
+        /**
+         * Initialize dashboard page state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<DashboardPageDemo v-bind="args" :locale="locale" />',
     }),
@@ -80,6 +90,11 @@ export const LightSidebar: Story = { args: { sidebarTone: 'surface' } };
 export const PageScroll: Story = { args: { scroll: 'page', extraContent: true } };
 export const NoSidebar: Story = { args: { sidebar: false, contentWidth: '80rem' } };
 export const Interaction: Story = {
+    /**
+     * Verify the dashboard page story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const root = canvasElement.querySelector('[data-slot="dashboard-page"]')!;

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { buttonApiCopy } from '../../stories/button-documentation';
-import { ButtonGroupDocs } from '../../stories/ButtonGroupDocs';
-import { componentDescription } from '../../stories/component-descriptions';
-import CompositionDemo from '../../stories/CompositionDemo.vue';
+import { ButtonGroupDocs } from '../../../.storybook/stories/ButtonGroupDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import CompositionDemo from '../../../.storybook/stories/CompositionDemo.vue';
+import { buttonApiCopy } from '../../../docs/shared/button-documentation';
 import { ButtonGroup } from './index';
 const meta = {
     title: 'Components/ButtonGroup',
@@ -33,8 +33,18 @@ const meta = {
         iconOnly: { control: 'boolean' },
         actionButtons: { control: 'boolean' },
     },
+    /**
+     * Render the button group example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { CompositionDemo },
+        /**
+         * Initialize button group state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<CompositionDemo mode="buttons" :args="args" :locale="locale"/>',
     }),

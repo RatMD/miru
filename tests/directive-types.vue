@@ -34,19 +34,32 @@
     <textarea v-tinymce="{ value: 'incomplete' }" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TinymceBinding } from '@rat.md/miru/plugins/directives';
 import { createMiruDirectives } from '@rat.md/miru/plugins/directives';
 
 createMiruDirectives();
 
+/**
+ * Handle outside events for directive types.
+ * @param event
+ */
 const onOutside = (event: MouseEvent): void => {};
+
+/**
+ * Handle resize events for directive types.
+ * @param element
+ */
 const onResize = (element: { width: number; height: number }): void => {};
 const editor: TinymceBinding = {
     value: '',
     label: 'Content',
     locale: 'de',
     disabled: false,
+    /**
+     * Apply the supplied update to the current state.
+     * @param value
+     */
     update: (value: string): void => {},
 };
 </script>

@@ -225,7 +225,7 @@
     </div>
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { ListActionConfiguration, ListPayload } from './contracts';
 import type { DataTableInstance } from './types';
 import type { RowData } from '@tanstack/vue-table';
@@ -310,21 +310,46 @@ watch(
         search.value = String(value ?? '');
     },
 );
+
+/**
+ * Format a numeric value for the requested locale.
+ * @param value
+ * @returns
+ */
 function formatNumber(value: number | null): string {
     return numberFormatter.value.format(value ?? 0);
 }
+
+/**
+ * Apply the current search term to the table query.
+ */
 function submitSearch(): void {
-    if (props.disabled || !props.searchable) return;
+    if (props.disabled || !props.searchable) {
+        return;
+    }
     emit('visit', { ...props.list.filters, search: search.value.trim() || undefined });
     searchOpen.value = false;
 }
+
+/**
+ * Clear the current value or stored state.
+ */
 function clear(): void {
-    if (props.disabled) return;
+    if (props.disabled) {
+        return;
+    }
     search.value = '';
     emit('visit', {});
 }
+
+/**
+ * Remove the requested filter from the applied values.
+ * @param key
+ */
 function removeFilter(key: string): void {
-    if (props.disabled) return;
+    if (props.disabled) {
+        return;
+    }
     emit('visit', { ...props.list.filters, [key]: undefined });
 }
 </script>

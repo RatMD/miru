@@ -13,7 +13,7 @@
     </SelectLabel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectLabelProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { SelectLabel } from 'reka-ui';

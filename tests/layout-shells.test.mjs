@@ -12,11 +12,26 @@ const { createMiru } = await server.ssrLoadModule('/src/miru.ts');
 
 test('authentication shells render on the server with host content and no global page styles', async () => {
     const app = createSSRApp({
+        /**
+         * Render the layout shells example.
+         * @returns
+         */
         render: () =>
             h(
                 AuthPage,
                 { title: 'Sign in', variant: 'card' },
-                { default: () => h('form', 'Host form'), brand: () => 'Host brand' },
+                {
+                    /**
+                     * Render the default slot content.
+                     * @returns
+                     */
+                    default: () => h('form', 'Host form'),
+                    /**
+                     * Render the branding slot for the layout test.
+                     * @returns
+                     */
+                    brand: () => 'Host brand',
+                },
             ),
     });
     const html = await renderToString(app);
@@ -29,13 +44,23 @@ test('authentication shells render on the server with host content and no global
 
 test('multiple auth illustrations have unique SVG references and custom images stay host-owned', async () => {
     const html = await renderToString(
-        createSSRApp({ render: () => h('div', [h(AuthPage), h(AuthPage)]) }),
+        createSSRApp({
+            /**
+             * Render the layout shells example.
+             * @returns
+             */
+            render: () => h('div', [h(AuthPage), h(AuthPage)]),
+        }),
     );
     const ids = [...html.matchAll(/id="(auth-art-[^"]+-base)"/g)].map((match) => match[1]);
     assert.equal(ids.length, 2);
     assert.equal(new Set(ids).size, 2);
     const image = await renderToString(
         createSSRApp({
+            /**
+             * Render the layout shells example.
+             * @returns
+             */
             render: () => h(AuthPage, { image: '/host/auth.webp', imageAlt: 'Host landscape' }),
         }),
     );
@@ -46,6 +71,12 @@ test('multiple auth illustrations have unique SVG references and custom images s
 test('dashboard SSR supports rail state, active nested navigation and an href router adapter', async () => {
     const Adapter = defineComponent({
         props: ['href'],
+        /**
+         * Initialize layout shells state and expose its bindings.
+         * @param props
+         * @param param1
+         * @returns
+         */
         setup:
             (props, { slots }) =>
             () =>
@@ -65,11 +96,21 @@ test('dashboard SSR supports rail state, active nested navigation and an href ro
     ];
     const html = await renderToString(
         createSSRApp({
+            /**
+             * Render the layout shells example.
+             * @returns
+             */
             render: () =>
                 h(
                     DashboardPage,
                     { navigation, linkComponent: Adapter, scrollRegion: true },
-                    { default: () => 'Host dashboard' },
+                    {
+                        /**
+                         * Render the default slot content.
+                         * @returns
+                         */
+                        default: () => 'Host dashboard',
+                    },
                 ),
         }),
     );
@@ -79,15 +120,33 @@ test('dashboard SSR supports rail state, active nested navigation and an href ro
     assert.match(html, /aria-current="page"/);
     assert.match(html, /scroll-region=""/);
     const rail = await renderToString(
-        createSSRApp({ render: () => h(DashboardPage, { collapsed: true, navigation }) }),
+        createSSRApp({
+            /**
+             * Render the layout shells example.
+             * @returns
+             */
+            render: () => h(DashboardPage, { collapsed: true, navigation }),
+        }),
     );
     assert.match(rail, /data-collapsed="true"/);
     assert.match(rail, /aria-label="Data"/);
 });
 
 test('dashboard labels and models remain isolated between Vue apps', async () => {
+    /**
+     * Render the layout shells example.
+     * @param locale
+     * @param collapsed
+     * @returns
+     */
     const render = async (locale, collapsed) => {
-        const app = createSSRApp({ render: () => h(DashboardPage, { collapsed }) });
+        const app = createSSRApp({
+            /**
+             * Render the layout shells example.
+             * @returns
+             */
+            render: () => h(DashboardPage, { collapsed }),
+        });
         app.use(createMiru({ locale, plugins: { directives: false } }));
         return renderToString(app);
     };

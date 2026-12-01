@@ -31,7 +31,7 @@
     </SelectTrigger>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectShape, SelectSize } from './context';
 import type { SelectTriggerProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -60,7 +60,9 @@ const resolvedSize = computed(() => props.size ?? inheritedSize?.value ?? 'defau
 watch(
     () => props.size,
     (size) => {
-        if (triggerSize) triggerSize.value = size;
+        if (triggerSize) {
+            triggerSize.value = size;
+        }
     },
     { immediate: true, flush: 'sync' },
 );

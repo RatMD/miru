@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { codeApiCopy } from '../../stories/code-documentation';
-import { CodePanelDocs } from '../../stories/CodePanelDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { CodePanelDocs } from '../../../.storybook/stories/CodePanelDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { codeApiCopy } from '../../../docs/shared/code-documentation';
 import { CodePanel } from './index';
 const meta = {
     ...componentControls('CodePanel'),

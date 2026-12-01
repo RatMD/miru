@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, within } from 'storybook/test';
 import { defineComponent, h } from 'vue';
+import { componentSummary } from '../../../docs/shared/component-documentation';
 import { useI18n } from '../../composables/useI18n';
-import { componentSummary } from '../../stories/component-documentation';
 import { Button } from '../button';
 import { ContextProvider } from './index';
 
 const LocalePreview = defineComponent({
+    /**
+     * Initialize context provider state and expose its bindings.
+     * @returns
+     */
     setup() {
         const { locale, trans } = useI18n();
         return () =>
@@ -26,14 +30,28 @@ const meta = {
         translateChoice: { control: false },
     },
     parameters: { docs: { description: { component: componentSummary('ContextProvider') } } },
+    /**
+     * Render the context provider example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { ContextProvider, LocalePreview },
+        /**
+         * Initialize context provider state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<ContextProvider v-bind="args"><LocalePreview /></ContextProvider>',
     }),
 } satisfies Meta<typeof ContextProvider>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+    /**
+     * Verify the context provider story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByText('Active locale: en')).toBeVisible();

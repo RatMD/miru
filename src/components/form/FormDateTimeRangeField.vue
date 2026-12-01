@@ -43,7 +43,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DateRange } from 'reka-ui';
 import { parseDate } from '@internationalized/date';
 import { IconCalendar } from '@tabler/icons-vue';
@@ -68,7 +68,13 @@ const props = withDefaults(
         endTimeLabel: string;
         endErrors?: FormError[];
     }>(),
-    { endErrors: () => [] },
+    {
+        /**
+         * End the errors for form date time range field.
+         * @returns
+         */
+        endErrors: () => [],
+    },
 );
 const emit = defineEmits<{
     'update:start': [value: string];
@@ -82,21 +88,47 @@ const range = computed<DateRange>(() => ({
 }));
 const rangeText = computed(() => {
     const start = dayjs(props.start).locale(props.locale).format('D MMMM YYYY');
-    if (!props.end) return start;
+    if (!props.end) {
+        return start;
+    }
 
     return `${start} – ${dayjs(props.end).locale(props.locale).format('D MMMM YYYY')}`;
 });
 
+/**
+ * Extract the calendar-date portion of an ISO date-time value.
+ * @param value
+ * @returns
+ */
 function datePart(value: string): string {
     return value.slice(0, 10);
 }
+
+/**
+ * Extract hours and minutes from an ISO date-time value.
+ * @param value
+ * @param fallback
+ * @returns
+ */
 function timePart(value: string | null, fallback: string): string {
     const match = value?.match(/T(\d{2}:\d{2})/);
     return match?.[1] ?? fallback;
 }
+
+/**
+ * Combine a calendar date and time into an ISO date-time value.
+ * @param date
+ * @param time
+ * @returns
+ */
 function dateTime(date: string, time: string): string {
     return `${date}T${time}`;
 }
+
+/**
+ * Apply the requested range and keep its bounds consistent.
+ * @param value
+ */
 function updateRange(value: DateRange): void {
     if (value.start) {
         emit('update:start', dateTime(value.start.toString(), timePart(props.start, '09:00')));
@@ -109,9 +141,19 @@ function updateRange(value: DateRange): void {
         datePopoverOpen.value = false;
     }
 }
+
+/**
+ * Apply the start time and keep the selected interval valid.
+ * @param time
+ */
 function updateStartTime(time: string): void {
     emit('update:start', dateTime(datePart(props.start), time));
 }
+
+/**
+ * Apply the end time and keep the selected interval valid.
+ * @param time
+ */
 function updateEndTime(time: string): void {
     const date = props.end ? datePart(props.end) : datePart(props.start);
     emit('update:end', dateTime(date, time));

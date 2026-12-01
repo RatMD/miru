@@ -22,7 +22,7 @@
     </TooltipProvider>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TableStatusDefinition } from '../types';
 import { computed, toValue } from 'vue';
 import { useI18n } from '../../../composables/useI18n';
@@ -37,14 +37,23 @@ const props = defineProps<{
 const value = computed(() => String(props.value ?? ''));
 const definition = computed<TableStatusDefinition | undefined>(() => props.statuses?.[value.value]);
 const label = computed(() => {
-    if (definition.value?.label) return toValue(definition.value.label);
-    if (definition.value?.labelKey) return trans(definition.value.labelKey);
+    if (definition.value?.label) {
+        return toValue(definition.value.label);
+    }
+    if (definition.value?.labelKey) {
+        return trans(definition.value.labelKey);
+    }
     return props.translationPrefix
         ? trans(`${props.translationPrefix}.${value.value}`)
         : value.value;
 });
 const colorClass = computed(() => definition.value?.colorClass ?? defaultStatusColor(value.value));
 
+/**
+ * Resolve the fallback color for a table status.
+ * @param status
+ * @returns
+ */
 function defaultStatusColor(status: string): string {
     if (['deleted', 'cancelled', 'failed', 'blocked', 'inactive'].includes(status)) {
         return 'bg-danger text-danger';

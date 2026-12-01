@@ -25,7 +25,7 @@
     </nav>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DashboardNavigationGroup, DashboardNavigationItem } from '../types';
 import type { Component } from 'vue';
 import { cn } from '../../support/classNames';

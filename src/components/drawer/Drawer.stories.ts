@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentDescription } from '../../stories/component-descriptions';
-import CompositionDemo from '../../stories/CompositionDemo.vue';
-import { describeOverlayControls } from '../../stories/overlay-documentation';
-import { OverlayDocs } from '../../stories/OverlayDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import CompositionDemo from '../../../.storybook/stories/CompositionDemo.vue';
+import { OverlayDocs } from '../../../.storybook/stories/OverlayDocs';
+import { describeOverlayControls } from '../../../docs/shared/overlay-documentation';
 import { Drawer } from './index';
 const meta = {
     title: 'Overlays/Drawer',
@@ -49,8 +49,18 @@ const meta = {
         showHandle: { control: 'boolean' },
         longContent: { control: 'boolean' },
     },
+    /**
+     * Render the drawer example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { CompositionDemo },
+        /**
+         * Initialize drawer state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<CompositionDemo mode="drawer" :args="args" :locale="locale"/>',
     }),

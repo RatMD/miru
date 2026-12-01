@@ -10,7 +10,7 @@
     </PaginationEllipsis>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { PaginationEllipsisProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconDots } from '@tabler/icons-vue';

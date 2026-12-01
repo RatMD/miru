@@ -2,9 +2,15 @@ import type { ColorPickerOutputFormat, ColorPickerSwatch } from './types';
 import type { Color } from 'reka-ui';
 import { colorToString, parseColor } from 'reka-ui';
 
-/** Accept the formats supported by Reka, while rejecting out-of-range external data. */
+/**
+ * Accept the formats supported by Reka, while rejecting out-of-range external data.
+ * @param value
+ * @returns
+ */
 export function readColor(value: unknown): Color | undefined {
-    if (typeof value !== 'string' || !value.trim()) return;
+    if (typeof value !== 'string' || !value.trim()) {
+        return;
+    }
     try {
         // Reka calls this space HSB; accept our public HSV spelling on input too.
         const color = parseColor(value.trim().replace(/^hsv(a?)\(/i, 'hsb$1('));
@@ -23,16 +29,31 @@ export function readColor(value: unknown): Color | undefined {
             !Number.isFinite(color.alpha) ||
             color.alpha < 0 ||
             color.alpha > 1
-        )
+        ) {
             return;
+        }
         return color;
     } catch {
         return;
     }
 }
+
+/**
+ * Format the color in the selected color representation.
+ * @param color
+ * @param format
+ * @returns
+ */
 export function formatColor(color: Color, format: ColorPickerOutputFormat = 'hex'): string {
     return colorToString(color, format === 'hsv' ? 'hsb' : format).replace(/^hsb/, 'hsv');
 }
+
+/**
+ * Normalize configured colors into selectable swatch entries.
+ * @param values
+ * @param alpha
+ * @returns
+ */
 export function normalizeSwatches(
     values: readonly (string | ColorPickerSwatch)[],
     alpha: boolean,
@@ -40,9 +61,13 @@ export function normalizeSwatches(
     const seen = new Set<string>();
     return values.flatMap((item) => {
         const color = readColor(typeof item === 'string' ? item : item.value);
-        if (!color) return [];
+        if (!color) {
+            return [];
+        }
         const value = formatColor(alpha ? color : { ...color, alpha: 1 });
-        if (seen.has(value)) return [];
+        if (seen.has(value)) {
+            return [];
+        }
         seen.add(value);
         return [{ value, label: typeof item === 'string' ? item : item.label || item.value }];
     });

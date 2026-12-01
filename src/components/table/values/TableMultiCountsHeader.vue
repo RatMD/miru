@@ -21,7 +21,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TableCountDefinition } from '../types';
 import { toValue } from 'vue';
 import { useI18n } from '../../../composables/useI18n';
@@ -29,6 +29,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../
 const { trans } = useI18n();
 
 defineProps<{ counts: TableCountDefinition[] }>();
+
+/**
+ * Resolve the display label for the current item.
+ * @param counter
+ * @returns
+ */
 function label(counter: TableCountDefinition): string {
     return counter.label !== undefined
         ? toValue(counter.label)

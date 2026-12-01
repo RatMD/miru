@@ -15,7 +15,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TableVariant } from './context';
 import type { HTMLAttributes } from 'vue';
 import { computed, provide } from 'vue';

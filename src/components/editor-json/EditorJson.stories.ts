@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentDescription } from '../../stories/component-descriptions';
-import EditorExamples from '../../stories/EditorExamples.vue';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import EditorExamples from '../../../.storybook/stories/EditorExamples.vue';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { EditorJson } from './index';
 const meta = {
     title: 'FormFields/EditorJSON',
@@ -42,8 +42,17 @@ const meta = {
         rows: { control: { type: 'number', min: 3, max: 30 } },
         indent: { control: { type: 'number', min: 0, max: 10 } },
     },
+    /**
+     * Render the editor json example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { EditorExamples },
+        /**
+         * Initialize editor json state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<EditorExamples kind="json" :args="args"/>',
     }),
@@ -59,6 +68,11 @@ export const RemainingCharacters: StoryObj = { args: { counter: true, counterMod
 
 /** A first interaction test: formatting, minification and invalid-input guards. */
 export const Editing: StoryObj = {
+    /**
+     * Verify the editor json story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const input = canvas.getByRole('textbox');
@@ -80,6 +94,11 @@ export const Editing: StoryObj = {
 
 /** Preview occupies the editable surface and must never rewrite the source on toggle. */
 export const Preview: StoryObj = {
+    /**
+     * Verify the editor json story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const input = canvas.getByRole('textbox') as HTMLTextAreaElement;

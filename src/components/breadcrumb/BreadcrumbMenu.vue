@@ -51,7 +51,8 @@
         </DropdownMenuContent>
     </DropdownMenu>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { IconCheck, IconChevronDown } from '@tabler/icons-vue';
 import { cn } from '../../support/classNames';
@@ -79,7 +80,16 @@ const props = withDefaults(
         showArrow?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { items: () => [], align: 'center', sideOffset: 10, showArrow: true },
+    {
+        /**
+         * Create an empty items collection.
+         * @returns
+         */
+        items: () => [],
+        align: 'center',
+        sideOffset: 10,
+        showArrow: true,
+    },
 );
 const emit = defineEmits<{
     'update:modelValue': [value: string];

@@ -69,7 +69,8 @@
         </button>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { SplitterResizeHandleProps } from 'reka-ui';
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import {
@@ -104,12 +105,18 @@ const props = withDefaults(
         showToggle: false,
         disabled: undefined,
         tabindex: 0,
+        /**
+         * Provide default hit-area margins for fine and coarse pointers.
+         * @returns
+         */
         hitAreaMargins: () => ({ fine: 8, coarse: 18 }),
     },
 );
 const emit = defineEmits<{ dragging: [value: boolean]; toggle: [collapsed: boolean] }>();
 const group = inject(resizableContextKey);
-if (!group) throw new Error('ResizableHandle must be inside Resizable.');
+if (!group) {
+    throw new Error('ResizableHandle must be inside Resizable.');
+}
 const { trans } = useI18n();
 const host = ref<HTMLElement>();
 const previousId = ref<string>();
@@ -148,8 +155,16 @@ const toggleIcon = computed(() => {
           ? IconChevronDown
           : IconChevronUp;
 });
+
+/**
+ * Offset the collapse control toward the target panel when it is collapsed.
+ * @param distance
+ * @returns
+ */
 const collapsedOffset = (distance: number) => {
-    if (!target.value?.collapsed.value) return '50%';
+    if (!target.value?.collapsed.value) {
+        return '50%';
+    }
     const after = props.toggleTarget !== undefined && props.toggleTarget !== previousId.value;
     return `calc(50% + ${after ? -distance : distance}px)`;
 };
@@ -179,6 +194,10 @@ const togglePosition = computed<CSSProperties>(() => ({
     transform: 'translate(-50%, -50%)',
 }));
 const showBoth = computed(() => props.showToggle && !!target.value);
+
+/**
+ * Find the preceding panel in the registered panel order.
+ */
 function findPreviousPanel() {
     let previous = host.value?.previousElementSibling as HTMLElement | null | undefined;
     while (previous) {
@@ -192,11 +211,21 @@ function findPreviousPanel() {
 }
 onMounted(findPreviousPanel);
 onUpdated(findPreviousPanel);
+
+/**
+ * Toggle the selected value or open state.
+ * @returns
+ */
 async function toggle() {
-    if (resolvedDisabled.value || !target.value) return;
+    if (resolvedDisabled.value || !target.value) {
+        return;
+    }
     const panel = target.value;
-    if (panel.collapsed.value) panel.expand();
-    else panel.collapse();
+    if (panel.collapsed.value) {
+        panel.expand();
+    } else {
+        panel.collapse();
+    }
     await nextTick();
     emit('toggle', panel.collapsed.value);
 }

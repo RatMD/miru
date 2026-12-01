@@ -9,7 +9,7 @@
     </SelectScrollUpButton>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectScrollUpButtonProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconChevronUp } from '@tabler/icons-vue';

@@ -3,7 +3,13 @@ import type { ComputedRef, InjectionKey } from 'vue';
 export interface ResizablePanelController {
     collapsed: ComputedRef<boolean>;
     collapsible: ComputedRef<boolean>;
+    /**
+     * Collapse the selected panel or item.
+     */
     collapse: () => void;
+    /**
+     * Expand the selected panel or item.
+     */
     expand: () => void;
 }
 export interface ResizableContext {

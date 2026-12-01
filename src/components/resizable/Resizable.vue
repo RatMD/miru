@@ -9,7 +9,8 @@
         <slot v-bind="slotProps" />
     </SplitterGroup>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ResizablePanelController } from './context';
 import type { SplitterGroupProps, SplitterGroupEmits } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

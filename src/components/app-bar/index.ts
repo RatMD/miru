@@ -1,7 +1,2 @@
-export { default as FloatingAppBar } from './FloatingAppBar.vue';
-export type {
-    FloatingAppBarVariant,
-    FloatingAppBarShape,
-    FloatingAppBarTone,
-    FloatingAppBarOrientation,
-} from './types';
+export { default as AppBar } from './AppBar.vue';
+export type { AppBarVariant, AppBarShape, AppBarTone, AppBarOrientation } from './types';

@@ -196,7 +196,7 @@
     </div>
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { ListActionConfiguration } from './contracts';
 import type { DataTableColumn, DataTableColumnMeta, DataTableProps } from './types';
 import type { RowData } from '@tanstack/vue-table';
@@ -218,6 +218,10 @@ const { trans, transChoice, locale } = useI18n();
 const navigation = useNavigation();
 
 const props = withDefaults(defineProps<DataTableProps<TData>>(), {
+    /**
+     * Create an empty actions collection.
+     * @returns
+     */
     actions: () => [],
     disabled: false,
     loading: false,
@@ -231,7 +235,7 @@ const props = withDefaults(defineProps<DataTableProps<TData>>(), {
     toolbarOffset: '0px',
 });
 
-const backend = useDataTableAdapter(() => props.dataFormat);
+const backend = useDataTableAdapter(() => props.dataAdapter);
 const list = computed(() => backend.value.normalize(props.list));
 const selected = defineModel<string[]>('selected');
 provide(dataTableListKey, list);
@@ -240,19 +244,36 @@ const bulkActionPending = ref(false),
     bulkActionFailed = ref(false);
 const emit = defineEmits<{ 'bulk-action-error': [error: unknown] }>();
 const blocked = computed(() => props.disabled || props.loading || bulkActionPending.value);
+
+/**
+ * Check whether the table row is disabled or busy.
+ * @param item
+ * @returns
+ */
 function rowUnavailable(item: TData): boolean {
     return Boolean(props.rowDisabled?.(item) || props.rowLoading?.(item));
 }
 provide(dataTableInteractionKey, {
     disabled: blocked,
+    /**
+     * Check whether the current table row is disabled.
+     * @param item
+     * @returns
+     */
     rowDisabled: (item) => rowUnavailable(item as TData),
 });
 const selectedBulkAction = ref<ListActionConfiguration>();
 const bulkConfirmationOpen = ref(false);
 
-/** Reuse the menu's visibility and availability rules without bypassing confirmation dialogs. */
+/**
+ * Reuse the menu's visibility and availability rules without bypassing confirmation dialogs.
+ * @param item
+ * @returns
+ */
 function getRowAction(item: TData) {
-    if (blocked.value || rowUnavailable(item) || !props.rowAction) return undefined;
+    if (blocked.value || rowUnavailable(item) || !props.rowAction) {
+        return undefined;
+    }
     const keys = Array.isArray(props.rowAction) ? props.rowAction : [props.rowAction];
     for (const key of keys) {
         const action = props.actions.find((candidate) => candidate.key === key);
@@ -268,37 +289,61 @@ function getRowAction(item: TData) {
     return undefined;
 }
 
+/**
+ * Resolve the visible label of a table row action.
+ * @param item
+ * @returns
+ */
 function rowActionLabel(item: TData): string | undefined {
     const action = getRowAction(item);
     return action ? toValue(action.label) : undefined;
 }
 
-/** Leave embedded controls, text selection, and keyboard events on child elements alone. */
+/**
+ * Leave embedded controls, text selection, and keyboard events on child elements alone.
+ * @param event
+ * @param item
+ */
 function activateRow(event: MouseEvent | KeyboardEvent, item: TData): void {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+        return;
+    }
     const action = getRowAction(item);
-    if (!action || blocked.value || rowUnavailable(item)) return;
+    if (!action || blocked.value || rowUnavailable(item)) {
+        return;
+    }
     if (event instanceof KeyboardEvent) {
-        if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key)) return;
+        if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key)) {
+            return;
+        }
         event.preventDefault();
     } else {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+        if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.shiftKey
+        ) {
             return;
+        }
         const target = event.target instanceof Element ? event.target : null;
         if (
             target?.closest(
                 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="menuitem"], [contenteditable]:not([contenteditable="false"]), [data-row-click-ignore]',
             )
-        )
+        ) {
             return;
+        }
         const selection = window.getSelection();
         if (
             selection?.toString() &&
             event.currentTarget instanceof Node &&
             selection.anchorNode &&
             event.currentTarget.contains(selection.anchorNode)
-        )
+        ) {
             return;
+        }
     }
     action.execute(item);
 }
@@ -308,6 +353,10 @@ const { clearSelection, resetPreferences, selectedRows, table } = useDataTable({
     data: computed(() => list.value.results.data),
     rowKey: computed(() => props.rowKey),
     selected: computed(() => selected.value),
+    /**
+     * Handle selection change events for data table.
+     * @param keys
+     */
     onSelectionChange: (keys) => {
         selected.value = keys;
     },
@@ -321,7 +370,7 @@ const { clearSelection, resetPreferences, selectedRows, table } = useDataTable({
 const { toggleSort, visitFilters, visitPage, visitPerPage } = useDataTableQuery({
     list,
     disabled: blocked,
-    dataFormat: computed(() => props.dataFormat),
+    dataAdapter: computed(() => props.dataAdapter),
     queryProps: computed(() => props.queryProps),
     querySerializer: computed(() => props.querySerializer),
     additionalQuery: computed(() => props.additionalQuery),
@@ -329,10 +378,20 @@ const { toggleSort, visitFilters, visitPage, visitPerPage } = useDataTableQuery(
     queryHandler: computed(() => props.queryHandler),
 });
 
+/**
+ * Resolve the metadata attached to a table column.
+ * @param column
+ * @returns
+ */
 function meta(column: DataTableColumn<TData>): DataTableColumnMeta {
     return column.columnDef.meta ?? {};
 }
 
+/**
+ * Resolve the column class for the current data table state.
+ * @param column
+ * @returns
+ */
 function columnClass(column: DataTableColumn<TData>): string[] {
     const value = meta(column);
     return [
@@ -346,6 +405,11 @@ function columnClass(column: DataTableColumn<TData>): string[] {
     ];
 }
 
+/**
+ * Resolve the column style for the current data table state.
+ * @param column
+ * @returns
+ */
 function columnStyle(column: DataTableColumn<TData>): Record<string, string | undefined> {
     const columnMeta = meta(column);
     const size = column.getSize();
@@ -365,6 +429,11 @@ function columnStyle(column: DataTableColumn<TData>): Record<string, string | un
     };
 }
 
+/**
+ * Resolve the alignment class for the current data table state.
+ * @param column
+ * @returns
+ */
 function alignmentClass(column: DataTableColumn<TData>): string {
     return meta(column).align === 'center'
         ? 'justify-center'
@@ -373,16 +442,33 @@ function alignmentClass(column: DataTableColumn<TData>): string {
           : 'justify-start';
 }
 
+/**
+ * Check whether sorting is enabled for the current column.
+ * @param id
+ * @returns
+ */
 function isSortable(id: string): boolean {
     return list.value.config.sortable.includes(id);
 }
 
+/**
+ * Resolve the current sorting state of the column.
+ * @param id
+ * @param order
+ * @returns
+ */
 function isSorted(id: string, order: 'ASC' | 'DESC'): boolean {
     return list.value.state.order_by === id && list.value.state.order === order;
 }
 
+/**
+ * Select the action for the current table selection.
+ * @param action
+ */
 function selectBulkAction(action: ListActionConfiguration): void {
-    if (blocked.value) return;
+    if (blocked.value) {
+        return;
+    }
     selectedBulkAction.value = action;
     if (action.confirmation) {
         bulkConfirmationOpen.value = true;
@@ -391,9 +477,15 @@ function selectBulkAction(action: ListActionConfiguration): void {
     void executeBulkAction();
 }
 
+/**
+ * Execute the selected action for all eligible selected rows.
+ * @returns
+ */
 async function executeBulkAction(): Promise<void> {
     const action = selectedBulkAction.value;
-    if (!action || blocked.value) return;
+    if (!action || blocked.value) {
+        return;
+    }
 
     const selectionField = action.selection_field ?? 'id';
     const selection = selectedRows.value
@@ -408,8 +500,9 @@ async function executeBulkAction(): Promise<void> {
     if (
         selection.length < Math.max(1, action.min_selection ?? 1) ||
         (action.max_selection !== undefined && selection.length > action.max_selection)
-    )
+    ) {
         return;
+    }
     bulkActionFailed.value = false;
     if (props.bulkActionHandler) {
         bulkActionPending.value = true;
@@ -433,13 +526,23 @@ async function executeBulkAction(): Promise<void> {
             [action.selection_key ?? 'ids']: selection,
         },
         preserveScroll: true,
+        /**
+         * Handle error events for data table.
+         * @param error
+         */
         onError: (error) => {
             bulkActionFailed.value = true;
             emit('bulk-action-error', error);
         },
+        /**
+         * Handle finish events for data table.
+         */
         onFinish: () => {
             bulkActionPending.value = false;
         },
+        /**
+         * Handle success events for data table.
+         */
         onSuccess: () => {
             clearSelection();
             selectedBulkAction.value = undefined;
@@ -447,13 +550,26 @@ async function executeBulkAction(): Promise<void> {
     });
 }
 
+/**
+ * Translate an action label or use its literal fallback.
+ * @param value
+ * @param translationKey
+ * @returns
+ */
 function actionText(value?: string, translationKey?: string): string {
     return translationKey ? trans(translationKey) : (value ?? '');
 }
 
+/**
+ * Resolve the bulk-action confirmation text for the selected row count.
+ * @param action
+ * @returns
+ */
 function confirmationDescription(action: ListActionConfiguration): string {
     const confirmation = action.confirmation;
-    if (!confirmation) return '';
+    if (!confirmation) {
+        return '';
+    }
 
     return confirmation.description_key
         ? transChoice(confirmation.description_key, selectedRows.value.length, {

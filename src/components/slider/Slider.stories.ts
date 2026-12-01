@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { Slider } from './index';
 
 const meta = {
@@ -48,8 +48,17 @@ const meta = {
         showSteps: { control: 'boolean' },
         disabled: { control: 'boolean' },
     },
+    /**
+     * Render the slider example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Slider },
+        /**
+         * Initialize slider state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, value: ref(args.initialRange ? [20, 80] : [40]) }),
         template:
             '<div class="grid w-80 max-w-full gap-5 p-3"><Slider v-bind="args" v-model="value" label="Value" :thumb-labels="value.length === 2 ? [\'From\', \'Until\'] : [\'Value\']" /><output data-testid="value">{{ value }}</output></div>',
@@ -68,6 +77,11 @@ export const Vertical: StoryObj = {
 };
 export const Keyboard: StoryObj = {
     args: { initialRange: true, step: 5, minStepsBetweenThumbs: 2 },
+    /**
+     * Verify the slider story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const start = canvas.getByRole('slider', { name: 'From' });

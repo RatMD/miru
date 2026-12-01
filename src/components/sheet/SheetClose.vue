@@ -4,7 +4,7 @@
     </DialogClose>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DialogCloseProps } from 'reka-ui';
 import { DialogClose } from 'reka-ui';
 

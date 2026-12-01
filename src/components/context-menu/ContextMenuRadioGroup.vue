@@ -3,7 +3,8 @@
         <slot />
     </ContextMenuRadioGroup>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ContextMenuRadioGroupEmits, ContextMenuRadioGroupProps } from 'reka-ui';
 import { ContextMenuRadioGroup, useForwardPropsEmits } from 'reka-ui';
 

@@ -40,7 +40,7 @@
     </SingleCalendar>
 </template>
 
-<script setup lang="ts" generic="Range extends boolean = false">
+<script lang="ts" generic="Range extends boolean = false" setup>
 import type { CalendarValue, CalendarUpdateValue, CalendarRulesProps } from './types';
 import type { DateRange, DateValue } from 'reka-ui';
 import { computed } from 'vue';
@@ -78,11 +78,17 @@ const rules = computed<CalendarRulesProps>(() => ({
     holidays: props.holidays,
     disableHolidays: props.disableHolidays,
     availability: props.availability,
+    allowFullyBookedDates: props.allowFullyBookedDates,
     isDateDisabled: props.isDateDisabled,
     isDateUnavailable: props.isDateUnavailable,
 }));
 const singleValue = computed(() => props.modelValue as DateValue | undefined);
 const rangeValue = computed(() => props.modelValue as DateRange | undefined);
+
+/**
+ * Apply the supplied update to the current state.
+ * @param value
+ */
 function update(value: DateValue | DateRange | undefined): void {
     emit('update:modelValue', value as CalendarUpdateValue<Range>);
 }

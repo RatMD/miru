@@ -78,45 +78,13 @@
             "types": "./dist/plugins/*.d.ts",
             "import": "./dist/plugins/*.js"
         },
-        "./adapters/ajax": {
-            "types": "./dist/adapters/ajax.d.ts",
-            "import": "./dist/adapters/ajax.js"
+        "./adapters/*": {
+            "types": "./dist/adapters/*.d.ts",
+            "import": "./dist/adapters/*.js"
         },
-        "./adapters/adonis": {
-            "types": "./dist/adapters/adonis.d.ts",
-            "import": "./dist/adapters/adonis.js"
-        },
-        "./adapters/laravel": {
-            "types": "./dist/adapters/laravel.d.ts",
-            "import": "./dist/adapters/laravel.js"
-        },
-        "./adapters/inertia": {
-            "types": "./dist/adapters/inertia.d.ts",
-            "import": "./dist/adapters/inertia.js"
-        },
-        "./themes/original.css": {
+        "./themes/*.css": {
             "types": "./dist/style.d.ts",
-            "default": "./dist/themes/original.css"
-        },
-        "./themes/modern.css": {
-            "types": "./dist/style.d.ts",
-            "default": "./dist/themes/modern.css"
-        },
-        "./themes/northern-lights.css": {
-            "types": "./dist/style.d.ts",
-            "default": "./dist/themes/northern-lights.css"
-        },
-        "./themes/lagoon.css": {
-            "types": "./dist/style.d.ts",
-            "default": "./dist/themes/lagoon.css"
-        },
-        "./themes/rosewood.css": {
-            "types": "./dist/style.d.ts",
-            "default": "./dist/themes/rosewood.css"
-        },
-        "./themes/golden-hour.css": {
-            "types": "./dist/style.d.ts",
-            "default": "./dist/themes/golden-hour.css"
+            "default": "./dist/themes/*.css"
         }
     },
     "scripts": {
@@ -127,7 +95,7 @@
         "dev": "npm run storybook:dev",
         "format": "prettier --check .",
         "format:fix": "prettier --write .",
-        "lint": "eslint . --max-warnings 0",
+        "lint": "eslint . --max-warnings 0 && npm run check:code",
         "lint:fix": "eslint . --fix --max-warnings 0",
         "prepare": "node scripts/install-hooks.mjs && npm run build",
         "storybook:build": "storybook build",
@@ -137,6 +105,7 @@
         "storybook:test:watch": "vitest --project=storybook",
         "test": "npm run check:package && tsc -p tests/tsconfig.json && vue-tsc --noEmit -p tests/tsconfig.directives.json && vitest run && npm run storybook:build",
         "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+        "check:code": "node scripts/code-conventions.mjs",
         "check": "npm run lint && npm test"
     },
     "dependencies": {
@@ -171,11 +140,11 @@
     "devDependencies": {
         "@inertiajs/core": "^3.11.0",
         "@inertiajs/vue3": "^3.11.0",
-        "@storybook/addon-a11y": "10.6.8",
-        "@storybook/addon-docs": "10.6.8",
-        "@storybook/addon-themes": "10.6.8",
-        "@storybook/addon-vitest": "10.6.8",
-        "@storybook/vue3-vite": "10.6.8",
+        "@storybook/addon-a11y": "10.6.9",
+        "@storybook/addon-docs": "10.6.9",
+        "@storybook/addon-themes": "10.6.9",
+        "@storybook/addon-vitest": "10.6.9",
+        "@storybook/vue3-vite": "10.6.9",
         "@tailwindcss/vite": "4.3.5",
         "@types/node": "^24.19.2",
         "@types/sortablejs": "^1.15.9",
@@ -186,12 +155,12 @@
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-import-x": "^4.18.1",
-        "eslint-plugin-storybook": "10.6.8",
+        "eslint-plugin-storybook": "10.6.9",
         "eslint-plugin-vue": "^10.12.1",
         "husky": "^9.1.7",
         "jiti": "^2.7.0",
         "playwright": "1.65.1",
-        "storybook": "10.6.8",
+        "storybook": "10.6.9",
         "tailwindcss": "4.3.5",
         "typescript": "6.0.2",
         "vite": "8.3.8",

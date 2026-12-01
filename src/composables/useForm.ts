@@ -17,8 +17,8 @@ import type { z } from 'zod';
 import { useForm as useTanStackForm } from '@tanstack/vue-form';
 import { computed, inject, ref, toValue } from 'vue';
 import { resolveFormAdapter } from '../components/form/adapter';
-import { useI18n } from '../composables/useI18n';
 import { miruOptionsKey } from '../miru';
+import { useI18n } from './useI18n';
 
 // Available HTTP methods
 export type Method = FormMethod;
@@ -87,21 +87,64 @@ export interface FormOptions<TSchema extends ObjectSchema, TResult = unknown> {
     /** @deprecated json selects AJAX; inertia selects the Inertia adapter. */
     mode?: SubmitMode;
     adapter?: FormAdapterSelection;
+    /**
+     * Build the request options for the current form values.
+     * @param context
+     * @returns
+     */
     requestOptions?: (context: SubmitContext<TSchema>) => AjaxFormOptions;
-    /** Custom adapter-specific options; takes precedence over requestOptions/visitOptions. */
+    /**
+     * Custom adapter-specific options; takes precedence over requestOptions/visitOptions.
+     * @param context
+     * @returns
+     */
     adapterOptions?: (context: SubmitContext<TSchema>) => unknown;
     initialValues: FormValues<TSchema>;
+    /**
+     * Resolve transport options for the pending form submission.
+     * @param context
+     * @returns
+     */
     visitOptions?: (context: SubmitContext<TSchema>) => InertiaOptions;
+    /**
+     * Resolve legacy HTTP request options for the current submission.
+     * @param context
+     * @returns
+     */
     httpOptions?: (context: SubmitContext<TSchema>) => HttpOptions<TResult>;
+    /**
+     * Transform form values before serialization or submission.
+     * @param values
+     * @returns
+     */
     transformValues?: (values: FormValues<TSchema>) => FormPayload;
-    /** Run validated host work (for example label printing) before starting the request. */
+    /**
+     * Run validated host work (for example label printing) before starting the request.
+     * @param context
+     * @returns
+     */
     beforeSubmit?: (context: SubmitContext<TSchema>) => void | Promise<void>;
     resetFields?: Array<FieldPath<FormValues<TSchema>>>;
+    /**
+     * Map server field errors to the host form field names.
+     * @param errors
+     * @returns
+     */
     mapErrors?: (errors: Record<string, string>) => TypedErrors<FormValues<TSchema>>;
+    /**
+     * Handle success events for use form.
+     * @param context
+     * @returns
+     */
     onSuccess?: (context: {
         result: FormResult<TSchema, TResult>;
         values: FormValues<TSchema>;
     }) => void | Promise<void>;
+    /**
+     * Handle error events for use form.
+     * @param context
+     * @returns
+     */
     onError?: (context: {
         result: FormResult<TSchema, TResult>;
         values: FormValues<TSchema>;
@@ -132,11 +175,22 @@ export interface FormController<TSchema extends ObjectSchema, TResult = unknown>
     loading: ComputedRef<boolean>;
     formError: Ref<string | undefined>;
     submit: ComputedRef<SubmitDefinition>;
+    /**
+     * Submit the current form values.
+     * @param method
+     * @param url
+     * @returns
+     */
     onSubmit: (method?: Method, url?: string) => Promise<FormResult<TSchema, TResult> | undefined>;
+    /**
+     * Validate and submit the current form values.
+     * @returns
+     */
     submitForm: () => Promise<FormResult<TSchema, TResult> | undefined>;
 }
 
 /**
+ * Normalize a submit URL into a method and endpoint configuration.
  * @param submit
  * @returns
  */
@@ -152,11 +206,9 @@ function parseSubmit(submit: Submit): SubmitDefinition {
 }
 
 /**
- * @param value
- * @returns
- */
-/**
+ * Extract a readable error message or use the supplied fallback.
  * @param error
+ * @param fallback
  * @returns
  */
 function errorMessage(error: unknown, fallback: string): string {
@@ -177,6 +229,7 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 /**
+ * Find the first readable message in a collection of validation errors.
  * @param errors
  * @returns
  */
@@ -200,6 +253,7 @@ function firstErrorMessage(errors: readonly unknown[]): string | undefined {
 }
 
 /**
+ * Expose validated form values as a request payload record.
  * @param values
  * @returns
  */
@@ -208,6 +262,7 @@ function toFormPayload(values: object): FormPayload {
 }
 
 /**
+ * Map Zod issues to field paths and an optional form-level message.
  * @param error
  * @returns
  */
@@ -268,6 +323,11 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     const form = useTanStackForm({
         defaultValues: config.initialValues,
         validators: {
+            /**
+             * Submit the current form values asynchronously.
+             * @param param0
+             * @returns
+             */
             onSubmitAsync: async ({ value }) => {
                 const result = await config.schema.safeParseAsync(value);
                 if (result.success) {
@@ -278,6 +338,11 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
                 }
             },
         },
+        /**
+         * Submit the current form values.
+         * @param param0
+         * @returns
+         */
         onSubmit: async ({ value }) => {
             // Use the exact result of this validation run, including async Zod transformations.
             const values = validatedValues ?? value;
@@ -326,6 +391,10 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
                           },
                       };
         },
+        /**
+         * Handle submission when form validation fails.
+         * @param param0
+         */
         onSubmitInvalid: ({ formApi, value }) => {
             currentValues = value;
 
@@ -358,10 +427,14 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     });
     const runtimeForm = form as unknown as AnyFormApi;
 
-    /** Discard the previous schema result so stale field errors cannot skip the next schema run. */
+    /**
+     * Discard the previous schema result so stale field errors cannot skip the next schema run.
+     */
     function clearClientErrors(): void {
         for (const [field, metadata] of Object.entries(runtimeForm.state.fieldMeta)) {
-            if (!metadata) continue;
+            if (!metadata) {
+                continue;
+            }
             // Custom editors may create metadata before TanStack mounts the field.
             if (!metadata.errorSourceMap || !metadata.errorMap) {
                 runtimeForm.setFieldMeta(field, (current) => ({
@@ -370,7 +443,9 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
                     errorSourceMap: (current ?? metadata).errorSourceMap ?? {},
                 }));
             }
-            if (metadata.errorSourceMap?.onSubmit !== 'form') continue;
+            if (metadata.errorSourceMap?.onSubmit !== 'form') {
+                continue;
+            }
             runtimeForm.setFieldMeta(field, (current) => ({
                 ...(current ?? metadata),
                 errorMap: { ...(current ?? metadata).errorMap, onSubmit: undefined },
@@ -381,6 +456,7 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     }
 
     /**
+     * Normalize server messages and distribute them to field and form errors.
      * @param errors
      * @returns
      */
@@ -388,9 +464,13 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
         const messages: Record<string, string> = {};
         for (const [field, value] of Object.entries(errors)) {
             const message = typeof value === 'string' ? value : value[0];
-            if (message) messages[field] = message;
+            if (message) {
+                messages[field] = message;
+            }
         }
-        if (config.mapErrors) return config.mapErrors(messages);
+        if (config.mapErrors) {
+            return config.mapErrors(messages);
+        }
         return Object.fromEntries(
             Object.entries(messages).map(([field, message]) => [
                 field.replace(/\.(\d+)(?=\.|$)/g, '[$1]'),
@@ -400,11 +480,13 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     }
 
     /**
-     *
+     * Clear the server errors for use form.
      */
     function clearServerErrors(): void {
         for (const [field, metadata] of Object.entries(runtimeForm.state.fieldMeta)) {
-            if (!metadata?.errorMap?.onServer) continue;
+            if (!metadata?.errorMap?.onServer) {
+                continue;
+            }
             runtimeForm.setFieldMeta(field, (current) => ({
                 ...(current ?? metadata),
                 errorMap: {
@@ -418,6 +500,7 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     }
 
     /**
+     * Apply the server errors for use form.
      * @param errors
      */
     function applyServerErrors(errors: ErrorsForForm): void {
@@ -444,7 +527,9 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
     }
 
     /**
-     * @param context
+     * Submit the current form values.
+     * @param method
+     * @param url
      * @returns
      */
     async function onSubmit(method?: Method, url?: string): Promise<Result | undefined> {
@@ -541,6 +626,10 @@ export function useForm<TSchema extends ObjectSchema, TResult = unknown>(
         formError,
         submit,
         onSubmit,
+        /**
+         * Validate and submit the current form values.
+         * @returns
+         */
         submitForm: () => onSubmit(),
     };
 }

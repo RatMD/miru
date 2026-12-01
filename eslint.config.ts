@@ -3,7 +3,7 @@
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
 import prettier from 'eslint-config-prettier/flat';
 import importPlugin from 'eslint-plugin-import-x';
-import storybook from "eslint-plugin-storybook";
+import storybook from 'eslint-plugin-storybook';
 import vue from 'eslint-plugin-vue';
 
 export default defineConfigWithVueTs(
@@ -34,6 +34,7 @@ export default defineConfigWithVueTs(
             parserOptions: { vueFeatures: { filter: false } },
         },
         rules: {
+            curly: ['error', 'all'],
             'vue/multi-word-component-names': 'off',
             'vue/block-order': [
                 'error',

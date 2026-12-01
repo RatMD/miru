@@ -47,7 +47,8 @@
         </RekaDrawerContent>
     </DrawerPortal>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DialogSize } from '../dialog';
 import type { DrawerContentProps, DrawerContentEmits } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -114,6 +115,7 @@ const heightLimit = computed(() =>
     typeof props.maxHeight === 'number' ? props.maxHeight + 'px' : props.maxHeight,
 );
 </script>
+
 <style scoped>
 .miru-drawer-content {
     height: min(100dvh, var(--drawer-max-height));

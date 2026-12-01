@@ -38,8 +38,9 @@ test(
                         url.pathname === '/vue.js'
                             ? resolve(root, 'node_modules/vue/dist/vue.esm-browser.js')
                             : resolve(root, '.' + url.pathname);
-                    if (!filename.startsWith(root + '/') && !filename.startsWith(root + '\\'))
+                    if (!filename.startsWith(root + '/') && !filename.startsWith(root + '\\')) {
                         throw new Error('Invalid path');
+                    }
                     response.setHeader('Content-Type', 'text/javascript');
                     response.end(await readFile(filename));
                 }

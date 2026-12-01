@@ -15,7 +15,8 @@
         </TableBooleanToggle>
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import { IconCheck, IconX } from '@tabler/icons-vue';
 import TableCell from './TableCell.vue';
 import TableBooleanToggle from './values/TableBooleanToggle.vue';

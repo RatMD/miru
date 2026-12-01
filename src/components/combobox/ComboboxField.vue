@@ -77,7 +77,8 @@
         </ComboboxList>
     </Combobox>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { IconCheck, IconChevronDown, IconX } from '@tabler/icons-vue';
 import { ComboboxTrigger } from 'reka-ui';
@@ -124,11 +125,27 @@ const emit = defineEmits<{ 'update:modelValue': [value: string | null]; blur: []
 const { trans } = useI18n();
 const open = ref(false);
 const value = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => props.modelValue ?? null,
+    /**
+     * Store the supplied value in the current state container.
+     * @param next
+     */
     set: (next: unknown) => {
-        if (!props.disabled && !props.readonly) emit('update:modelValue', next == null || next === '' ? null : String(next));
+        if (!props.disabled && !props.readonly) {
+            emit('update:modelValue', next == null || next === '' ? null : String(next));
+        }
     },
 });
+
+/**
+ * Resolve the label associated with the selected option value.
+ * @param value
+ * @returns
+ */
 const displayValue = (value: unknown) =>
     props.options.find((option) => option.value === value)?.label ?? '';
 </script>

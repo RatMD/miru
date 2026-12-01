@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import AutoCompleteDemo from '../../stories/AutoCompleteDemo.vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import AutoCompleteDemo from '../../../.storybook/stories/AutoCompleteDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { AutoComplete } from './index';
 const meta: Meta = {
     title: 'FormFields/AutoComplete',
@@ -33,8 +33,18 @@ const meta: Meta = {
         size: { control: 'select', options: ['sm', 'default', 'lg'] },
         openOnFocus: { control: 'boolean' },
     },
+    /**
+     * Render the auto complete example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { AutoCompleteDemo },
+        /**
+         * Initialize auto complete state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale || 'en',
@@ -48,6 +58,11 @@ const meta: Meta = {
 describeFormFieldControls('AutoComplete', meta.argTypes);
 export default meta;
 export const Default: StoryObj = {
+    /**
+     * Verify the auto complete story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const input = canvas.getByRole('combobox');
@@ -68,6 +83,11 @@ export const Default: StoryObj = {
     },
 };
 export const Keyboard: StoryObj = {
+    /**
+     * Verify the auto complete story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const input = within(canvasElement).getByRole('combobox');
         await userEvent.type(input, 'Backend');

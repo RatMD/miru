@@ -6,7 +6,8 @@
         <slot />
     </StepperDescription>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { StepperDescription } from 'reka-ui';
 import { cn } from '../../support/classNames';

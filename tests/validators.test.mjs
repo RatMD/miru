@@ -48,6 +48,12 @@ test('IBAN rejects a changed check digit for every registered country', () => {
 });
 
 // Test-only BigInt calculation is independent of the production streaming remainder algorithm.
+/**
+ * Build an IBAN fixture with a valid checksum.
+ * @param country
+ * @param bban
+ * @returns
+ */
 function withIbanChecksum(country, bban) {
     const numeric = (bban + country + '00').replace(/[A-Z]/g, (letter) =>
         String(letter.charCodeAt(0) - 55),

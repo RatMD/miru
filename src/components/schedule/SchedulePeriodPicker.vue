@@ -76,7 +76,8 @@
         </PopoverContent>
     </Popover>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ScheduleView, ScheduleWeekOption } from './types';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-vue';
 import { computed, nextTick, ref, watch } from 'vue';
@@ -102,11 +103,24 @@ const open = ref(false),
     weekList = ref<HTMLElement>();
 const selectedWeek = computed(() => weekStart(props.date, props.weekStartsOn));
 const weeks = computed(() => scheduleYearWeeks(year.value, props.weekStartsOn));
+
+/**
+ * Format the supplied value for display.
+ * @param date
+ * @param options
+ * @returns
+ */
 function format(date: string, options: Intl.DateTimeFormatOptions) {
     return new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(
         new Date(date + 'T12:00:00Z'),
     );
 }
+
+/**
+ * Format the week number and its inclusive display date range.
+ * @param week
+ * @returns
+ */
 function weekLabel(week: ScheduleWeekOption) {
     return (
         '[' +
@@ -117,15 +131,33 @@ function weekLabel(week: ScheduleWeekOption) {
         format(addDays(week.end, -1), { day: '2-digit', month: 'short' })
     );
 }
+
+/**
+ * Format an abbreviated month label.
+ * @param month
+ * @returns
+ */
 function monthLabel(month: number) {
     return format('2026-' + String(month).padStart(2, '0') + '-01', { month: 'short' });
 }
+
+/**
+ * Select the requested value from the available choices.
+ * @param date
+ */
 function pick(date: string) {
     emit('update:date', date);
     open.value = false;
 }
+
+/**
+ * Focus the selected item in the current collection.
+ * @param event
+ */
 function focusSelection(event: Event) {
-    if (props.view !== 'week') return;
+    if (props.view !== 'week') {
+        return;
+    }
     event.preventDefault();
     void nextTick(() => {
         const current =
@@ -136,8 +168,9 @@ function focusSelection(event: Event) {
     });
 }
 watch(open, (value) => {
-    if (value)
+    if (value) {
         year.value =
             props.view === 'week' ? isoWeekYear(props.date) : Number(props.date.slice(0, 4));
+    }
 });
 </script>

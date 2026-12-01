@@ -46,7 +46,8 @@
         <slot v-else />
     </th>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableSortDirection } from './context';
 import type { ThHTMLAttributes } from 'vue';
 import { IconArrowDown, IconArrowsSort, IconArrowUp } from '@tabler/icons-vue';

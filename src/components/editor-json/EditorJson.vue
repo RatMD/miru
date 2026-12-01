@@ -1,5 +1,9 @@
 <template>
-    <div ref="container" data-slot="editor-json" :class="wrapperClass" :data-invalid="!validation.valid">
+    <div
+        ref="container"
+        data-slot="editor-json"
+        :class="wrapperClass"
+        :data-invalid="!validation.valid">
         <EditorFrame
             :id="inputId"
             :model-value="modelValue"
@@ -91,7 +95,7 @@
                     </div>
                     <Textarea
                         v-bind="$attrs"
-                    :class="props.class"
+                        :class="props.class"
                         :id="inputId"
                         :name="name"
                         :model-value="modelValue"
@@ -139,7 +143,8 @@
         </EditorFrame>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { EditorFrameExtension } from '../editor-frame';
 import type { HTMLAttributes } from 'vue';
 import { IconBraces, IconCodeDots, IconEye, IconPencil, IconCheck, IconX } from '@tabler/icons-vue';
@@ -218,18 +223,29 @@ const previewHeight = computed(() =>
 const validationLabel = computed(() =>
     trans(validation.value.valid ? 'common.editors.json_valid' : 'common.editors.json_invalid'),
 );
+
+/**
+ * Toggle the active preview state.
+ * @returns
+ */
 async function togglePreview(): Promise<void> {
-    if (props.disabled || !validation.value.valid) return;
+    if (props.disabled || !validation.value.valid) {
+        return;
+    }
     if (!previewActive.value) {
         const height = container.value?.querySelector('textarea')?.getBoundingClientRect().height;
-        if (height) previewSurfaceHeight.value = height + 'px';
+        if (height) {
+            previewSurfaceHeight.value = height + 'px';
+        }
     }
     showPreview.value = !showPreview.value;
     await nextTick();
     container.value?.querySelector<HTMLElement>(previewActive.value ? 'pre' : 'textarea')?.focus();
 }
 const validation = computed<{ valid: boolean; value?: unknown }>(() => {
-    if (!props.modelValue.trim()) return { valid: props.allowEmpty };
+    if (!props.modelValue.trim()) {
+        return { valid: props.allowEmpty };
+    }
     try {
         return { valid: true, value: JSON.parse(props.modelValue) };
     } catch {
@@ -247,7 +263,9 @@ const formatted = computed(() =>
 watch(
     validation,
     (state) => {
-        if (!state.valid) showPreview.value = false;
+        if (!state.valid) {
+            showPreview.value = false;
+        }
         emit('validation', state);
     },
     { immediate: true },
@@ -261,6 +279,11 @@ const extensions = computed<EditorFrameExtension[]>(() => [
                 label: trans('common.editors.format'),
                 icon: IconCodeDots,
                 disabled: !canTransform.value,
+                /**
+                 * Run the requested operation with its current configuration.
+                 * @param api
+                 * @returns
+                 */
                 run: (api) => api.setValue(formatted.value),
             },
             {
@@ -268,6 +291,11 @@ const extensions = computed<EditorFrameExtension[]>(() => [
                 label: trans('common.editors.minify'),
                 icon: IconBraces,
                 disabled: !canTransform.value,
+                /**
+                 * Run the requested operation with its current configuration.
+                 * @param api
+                 * @returns
+                 */
                 run: (api) => api.setValue(JSON.stringify(validation.value.value)),
             },
             ...(props.preview
@@ -283,6 +311,10 @@ const extensions = computed<EditorFrameExtension[]>(() => [
                           mutates: false,
                           disabled: !validation.value.valid,
                           active: previewActive.value,
+                          /**
+                           * Run the requested operation with its current configuration.
+                           * @returns
+                           */
                           run: () => togglePreview(),
                       },
                   ]

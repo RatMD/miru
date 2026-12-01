@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { IconCommand, IconArrowUp, IconCornerDownLeft } from '@tabler/icons-vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { kbdApiCopy } from '../../stories/kbd-documentation';
-import { KbdDocs } from '../../stories/KbdDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { KbdDocs } from '../../../.storybook/stories/KbdDocs';
+import { kbdApiCopy } from '../../../docs/shared/kbd-documentation';
 import { Kbd, KbdGroup } from './index';
 
 const meta = {
@@ -21,8 +21,17 @@ const meta = {
         class: { control: 'text' },
         size: { control: 'select', options: ['sm', 'default', 'lg'] },
     },
+    /**
+     * Render the kbd example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Kbd },
+        /**
+         * Initialize kbd state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<Kbd v-bind="args">Esc</Kbd>',
     }),
@@ -43,6 +52,10 @@ Object.assign(
 export default meta;
 export const Default: StoryObj = {};
 export const Shortcuts: StoryObj = {
+    /**
+     * Render the kbd example.
+     * @returns
+     */
     render: () => ({
         components: { Kbd, KbdGroup },
         template:
@@ -50,6 +63,10 @@ export const Shortcuts: StoryObj = {
     }),
 };
 export const Icons: StoryObj = {
+    /**
+     * Render the kbd example.
+     * @returns
+     */
     render: () => ({
         components: { Kbd, KbdGroup, IconCommand, IconArrowUp, IconCornerDownLeft },
         template:
@@ -57,6 +74,10 @@ export const Icons: StoryObj = {
     }),
 };
 export const Sizes: StoryObj = {
+    /**
+     * Render the kbd example.
+     * @returns
+     */
     render: () => ({
         components: { Kbd },
         template:

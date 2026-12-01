@@ -58,7 +58,8 @@
         </span>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InputPinSize } from './types';
 import type { HTMLAttributes } from 'vue';
 import { PinInputInput } from 'reka-ui';
@@ -86,6 +87,11 @@ const resolvedSize = computed(() => props.size ?? context.value?.size ?? 'defaul
 const resolvedMasked = computed(() => props.masked ?? context.value?.masked ?? false);
 const hasValue = computed(() => !!context.value?.values[props.index]);
 const active = ref(false);
+
+/**
+ * Prevent value changes while the control is read-only.
+ * @param event
+ */
 function guardReadonly(event: KeyboardEvent) {
     if (
         (props.readonly ?? context.value?.readonly) &&
@@ -95,6 +101,11 @@ function guardReadonly(event: KeyboardEvent) {
         event.stopImmediatePropagation();
     }
 }
+
+/**
+ * Validate pasted content before applying it to the control.
+ * @param event
+ */
 function guardPaste(event: ClipboardEvent) {
     if (props.readonly ?? context.value?.readonly) {
         event.preventDefault();

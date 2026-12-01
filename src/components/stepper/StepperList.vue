@@ -7,7 +7,8 @@
         <div data-slot="stepper-list" :class="cn('miru-stepper-list', props.class)"><slot /></div>
     </ScrollArea>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
 import { ScrollArea } from '../scroll-area';

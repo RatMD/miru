@@ -16,20 +16,51 @@ const { createMiru } = await server.ssrLoadModule('/src/miru.ts');
 const { useMiru } = await server.ssrLoadModule('/src/composables/useMiru.ts');
 
 test('breakpoint SSR has a deterministic fallback and explicit viewport rules', async () => {
-    const slots = { default: () => 'Matched', else: () => 'Fallback' };
+    const slots = {
+        /**
+         * Render the default slot content.
+         * @returns
+         */
+        default: () => 'Matched',
+        /**
+         * Render the fallback slot content.
+         * @returns
+         */
+        else: () => 'Fallback',
+    };
     assert.match(
-        await renderToString(createSSRApp({ render: () => h(Breakpoint, { min: 'md' }, slots) })),
+        await renderToString(
+            createSSRApp({
+                /**
+                 * Render the utility components example.
+                 * @returns
+                 */
+                render: () => h(Breakpoint, { min: 'md' }, slots),
+            }),
+        ),
         /Fallback/,
     );
     assert.match(
         await renderToString(
-            createSSRApp({ render: () => h(Breakpoint, { min: 'md', ssrWidth: 900 }, slots) }),
+            createSSRApp({
+                /**
+                 * Render the utility components example.
+                 * @returns
+                 */
+                render: () => h(Breakpoint, { min: 'md', ssrWidth: 900 }, slots),
+            }),
         ),
         /Matched/,
     );
     assert.match(
         await renderToString(
-            createSSRApp({ render: () => h(Breakpoint, { max: 900, ssrWidth: 900 }, slots) }),
+            createSSRApp({
+                /**
+                 * Render the utility components example.
+                 * @returns
+                 */
+                render: () => h(Breakpoint, { max: 900, ssrWidth: 900 }, slots),
+            }),
         ),
         /Fallback/,
     );
@@ -52,13 +83,33 @@ test('breakpoint SSR has a deterministic fallback and explicit viewport rules', 
 test('reused Miru installation keeps breakpoint configuration local to each app', async () => {
     const options = { breakpoints: { md: 900 }, plugins: false };
     const plugin = createMiru(options);
+
+    /**
+     * Create the requested item or instance.
+     * @returns
+     */
     const create = () =>
         createSSRApp({
+            /**
+             * Render the utility components example.
+             * @returns
+             */
             render: () =>
                 h(
                     Breakpoint,
                     { min: 'md', ssrWidth: 1000 },
-                    { default: () => 'Matched', else: () => 'Fallback' },
+                    {
+                        /**
+                         * Render the default slot content.
+                         * @returns
+                         */
+                        default: () => 'Matched',
+                        /**
+                         * Render the fallback slot content.
+                         * @returns
+                         */
+                        else: () => 'Fallback',
+                    },
                 ),
         });
     const first = create();
@@ -76,12 +127,25 @@ test('reused Miru installation keeps breakpoint configuration local to each app'
 test('deferred renders imported components and async setup children on the server', async () => {
     const Imported = defineComponent({
         props: { label: String },
+        /**
+         * Initialize utility components state and expose its bindings.
+         * @param props
+         * @returns
+         */
         setup: (props) => () => h('p', props.label),
     });
     const html = await renderToString(
         createSSRApp({
+            /**
+             * Render the utility components example.
+             * @returns
+             */
             render: () =>
                 h(Deferred, {
+                    /**
+                     * Create the default loader configuration.
+                     * @returns
+                     */
                     loader: async () => ({ default: Imported }),
                     componentProps: { label: 'Imported content' },
                 }),
@@ -89,23 +153,54 @@ test('deferred renders imported components and async setup children on the serve
     );
     assert.match(html, /Imported content/);
     const AsyncChild = defineComponent({
+        /**
+         * Initialize utility components state and expose its bindings.
+         * @returns
+         */
         async setup() {
             return () => h('p', 'Async slot content');
         },
     });
     const slotHtml = await renderToString(
-        createSSRApp({ render: () => h(Deferred, {}, { default: () => h(AsyncChild) }) }),
+        createSSRApp({
+            /**
+             * Render the utility components example.
+             * @returns
+             */
+            render: () =>
+                h(
+                    Deferred,
+                    {},
+                    {
+                        /**
+                         * Render the default slot content.
+                         * @returns
+                         */
+                        default: () => h(AsyncChild),
+                    },
+                ),
+        }),
     );
     assert.match(slotHtml, /Async slot content/);
 });
 
 test('backdrop is SSR-safe and hidden layers do not produce an interactive surface', async () => {
     const hidden = await renderToString(
-        createSSRApp({ render: () => h(Backdrop, { visible: false, interactive: true }) }),
+        createSSRApp({
+            /**
+             * Render the utility components example.
+             * @returns
+             */
+            render: () => h(Backdrop, { visible: false, interactive: true }),
+        }),
     );
     assert.doesNotMatch(hidden, /data-slot="backdrop"/);
     const visible = await renderToString(
         createSSRApp({
+            /**
+             * Render the utility components example.
+             * @returns
+             */
             render: () => h(Backdrop, { blur: 20, faded: true, origin: { x: 100, y: 50 } }),
         }),
     );

@@ -8,11 +8,5 @@
         "outDir": "dist"
     },
     "include": ["src/**/*.ts", "src/**/*.vue"],
-    "exclude": [
-        "src/**/*.stories.ts",
-        "src/styles.ts",
-        "src/stories/**",
-        "src/docs/**",
-        "src/types/vitest.d.ts"
-    ]
+    "exclude": ["src/**/*.stories.ts", "src/styles.ts", "src/types/vitest.d.ts"]
 }

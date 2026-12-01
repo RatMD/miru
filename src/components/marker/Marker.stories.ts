@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { markerApiCopy } from '../../stories/marker-documentation';
-import { MarkerDocs } from '../../stories/MarkerDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { MarkerDocs } from '../../../.storybook/stories/MarkerDocs';
+import { markerApiCopy } from '../../../docs/shared/marker-documentation';
 import { Marker } from './index';
 const meta = {
     ...componentControls('Marker'),

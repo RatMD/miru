@@ -18,7 +18,8 @@
         <slot />
     </ContextMenuCheckboxItem>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ContextMenuCheckboxItemEmits, ContextMenuCheckboxItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconCheck } from '@tabler/icons-vue';

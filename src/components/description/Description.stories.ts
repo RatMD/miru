@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { describeOverlayControls } from '../../stories/overlay-documentation';
-import { OverlayDocs } from '../../stories/OverlayDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { OverlayDocs } from '../../../.storybook/stories/OverlayDocs';
+import { describeOverlayControls } from '../../../docs/shared/overlay-documentation';
 import { Description } from './index';
 const meta = {
     ...componentControls('Description'),

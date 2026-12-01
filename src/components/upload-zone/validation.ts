@@ -11,6 +11,13 @@ export interface ImageDimensions {
     height: number;
 }
 
+/**
+ * Check whether an image satisfies the configured dimension limits.
+ * @param image
+ * @param min
+ * @param max
+ * @returns
+ */
 export function fitsImageDimensions(
     image: ImageDimensions,
     min?: ImageDimensions,
@@ -22,21 +29,32 @@ export function fitsImageDimensions(
     );
 }
 
-/** Match native input accept rules for both the file chooser and drag-and-drop. */
+/**
+ * Match native input accept rules for both the file chooser and drag-and-drop.
+ * @param files
+ * @param accept
+ * @param maxSizeMiB
+ * @param multiple
+ * @returns
+ */
 export function validateUploadFiles(
     files: UploadFile[],
     accept: string,
     maxSizeMiB: number,
     multiple: boolean,
 ): UploadProblem | undefined {
-    if (!multiple && files.length > 1) return 'multiple';
+    if (!multiple && files.length > 1) {
+        return 'multiple';
+    }
     const allowed = accept
         .toLowerCase()
         .split(',')
         .map((rule) => rule.trim())
         .filter(Boolean);
     for (const file of files) {
-        if (file.size > maxSizeMiB * 1024 * 1024) return 'size';
+        if (file.size > maxSizeMiB * 1024 * 1024) {
+            return 'size';
+        }
         if (
             allowed.length &&
             !allowed.some((rule) =>
@@ -46,8 +64,9 @@ export function validateUploadFiles(
                       ? file.type.toLowerCase().startsWith(rule.slice(0, -1))
                       : file.type.toLowerCase() === rule,
             )
-        )
+        ) {
             return 'format';
+        }
     }
     return undefined;
 }

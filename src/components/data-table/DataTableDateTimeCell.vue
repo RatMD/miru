@@ -5,7 +5,7 @@
         :align="alignment" />
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { DataTableColumn } from './types';
 import type { RowData } from '@tanstack/vue-table';
 import { computed } from 'vue';
@@ -21,7 +21,9 @@ const key = computed(() =>
 );
 const alignment = computed<'left' | 'center' | 'right'>(() => {
     const align = (props.column.columnDef.meta as { align?: string } | undefined)?.align;
-    if (align === 'center' || align === 'left') return align;
+    if (align === 'center' || align === 'left') {
+        return align;
+    }
     return 'right';
 });
 const resolvedValue = computed(

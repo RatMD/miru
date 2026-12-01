@@ -20,7 +20,7 @@
     </TooltipPortal>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TooltipColor } from './colors';
 import type { TooltipContentEmits, TooltipContentProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

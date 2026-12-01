@@ -26,7 +26,8 @@
         </DialogContent>
     </Dialog>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DialogSize } from '../dialog';
 import type { CommandItem, CommandFilter } from './types';
 import { useI18n } from '../../composables/useI18n';
@@ -48,11 +49,24 @@ const props = withDefaults(
 );
 const open = defineModel<boolean>('open', { default: false }),
     query = defineModel<string>('query', { default: '' }),
-    filters = defineModel<string[]>('filters', { default: () => [] });
+    filters = defineModel<string[]>('filters', {
+        /**
+         * Create an empty default collection.
+         * @returns
+         */
+        default: () => [],
+    });
 const emit = defineEmits<{ select: [item: CommandItem] }>();
 const { trans } = useI18n();
+
+/**
+ * Select the requested item and update the public value.
+ * @param item
+ */
 function select(item: CommandItem): void {
     emit('select', item);
-    if (props.closeOnSelect) open.value = false;
+    if (props.closeOnSelect) {
+        open.value = false;
+    }
 }
 </script>

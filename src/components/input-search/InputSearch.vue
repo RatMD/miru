@@ -44,7 +44,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { IconSearch, IconX } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
@@ -67,8 +67,13 @@ const modelValue = defineModel<string | number>();
 const input = ref<InstanceType<typeof Input>>();
 const hasValue = computed(() => String(modelValue.value ?? '').length > 0);
 
+/**
+ * Clear the current value or stored state.
+ */
 function clear(): void {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     modelValue.value = '';
     input.value?.$el.focus();
 }

@@ -25,7 +25,8 @@
         </Suspense>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DeferredLoader } from './types';
 import type { Component } from 'vue';
 import {
@@ -65,12 +66,18 @@ let loadingTimer: ReturnType<typeof setTimeout> | undefined;
 let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
 let loaded = false;
 
+/**
+ * Cancel all active timers.
+ */
 function clearTimers(): void {
     clearTimeout(loadingTimer);
     clearTimeout(timeoutTimer);
 }
 
-/** End the current attempt and expose a retry action without leaving rejected promises unhandled. */
+/**
+ * End the current attempt and expose a retry action without leaving rejected promises unhandled.
+ * @param reason
+ */
 function fail(reason: unknown): void {
     if (error.value) {
         return;
@@ -82,6 +89,9 @@ function fail(reason: unknown): void {
     emit('error', error.value);
 }
 
+/**
+ * Handle pending events for deferred.
+ */
 function onPending(): void {
     pending.value = true;
     showLoading.value = props.delay <= 0;
@@ -101,6 +111,9 @@ function onPending(): void {
     }
 }
 
+/**
+ * Handle resolved events for deferred.
+ */
 function onResolved(): void {
     if (error.value || loaded) {
         return;
@@ -112,7 +125,9 @@ function onResolved(): void {
     emit('loaded');
 }
 
-/** Remount the async subtree and start a new loader with a fresh abort signal. */
+/**
+ * Remount the async subtree and start a new loader with a fresh abort signal.
+ */
 function retry(): void {
     attempt.value++;
 }

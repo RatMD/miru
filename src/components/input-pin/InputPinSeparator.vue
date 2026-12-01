@@ -6,7 +6,8 @@
         <slot><IconMinus class="size-4" /></slot>
     </span>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { IconMinus } from '@tabler/icons-vue';
 import { cn } from '../../support/classNames';

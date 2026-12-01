@@ -111,7 +111,8 @@
         </EditableRoot>
     </TooltipProvider>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import { EditableRoot, EditableArea, EditablePreview, EditableInput } from 'reka-ui';
 import { computed, nextTick, ref, watch } from 'vue';
@@ -131,6 +132,11 @@ const props = withDefaults(
         readonly?: boolean;
         loading?: boolean;
         error?: string;
+        /**
+         * Save the current draft and update its committed state.
+         * @param value
+         * @returns
+         */
         save?: (value: string) => void | string | Promise<void | string>;
         activationMode?: 'none' | 'focus' | 'dblclick';
         startWithEditMode?: boolean;
@@ -186,6 +192,12 @@ const displayValue = ref(committed.value);
 const pending = ref(false);
 const editing = ref(props.startWithEditMode);
 const draft = ref(displayValue.value);
+
+/**
+ * Convert the supplied dimension to a valid CSS length.
+ * @param value
+ * @returns
+ */
 const cssLength = (value: string | number) => (typeof value === 'number' ? `${value}px` : value);
 const areaStyle = computed<CSSProperties>(() => ({
     width: props.autoResize ? 'max-content' : cssLength(props.minWidth),
@@ -196,16 +208,33 @@ const areaStyle = computed<CSSProperties>(() => ({
 const measuredText = computed(() => {
     const current = props.autoResize ? (editing.value ? draft.value : displayValue.value) : '';
     const text = current || props.placeholder || ' ';
-    if (!props.multiline) return text.replace(/\n/g, ' ') + '\u200b';
+    if (!props.multiline) {
+        return text.replace(/\n/g, ' ') + '\u200b';
+    }
     const lines = text.split('\n');
     const count = Number.isFinite(props.rows) ? Math.max(1, Math.floor(props.rows)) : 1;
-    while (lines.length < count) lines.push('');
+    while (lines.length < count) {
+        lines.push('');
+    }
     return lines.join('\n') + '\u200b';
 });
 const busy = computed(() => props.loading || pending.value);
 const localError = ref('');
 const message = computed(() => props.error || localError.value);
-const root = ref<{ edit: () => void; cancel: () => void; submit: () => void }>();
+const root = ref<{
+    /**
+     * Enter editing mode with a draft of the current value.
+     */
+    edit: () => void;
+    /**
+     * Cancel the pending interaction and restore its previous state.
+     */
+    cancel: () => void;
+    /**
+     * Validate and commit the current editable draft.
+     */
+    submit: () => void;
+}>();
 watch(
     () => props.modelValue,
     (value) => {
@@ -213,24 +242,43 @@ watch(
             committed.value = value;
             if (!pending.value) {
                 displayValue.value = value;
-                if (editing.value) draft.value = value;
+                if (editing.value) {
+                    draft.value = value;
+                }
             }
         }
     },
 );
+
+/**
+ * Synchronize draft, committed value and events when editing state changes.
+ * @param state
+ */
 function stateChanged(state: 'edit' | 'submit' | 'cancel') {
     editing.value = state === 'edit';
-    if (editing.value) draft.value = displayValue.value;
+    if (editing.value) {
+        draft.value = displayValue.value;
+    }
     emit('update:editing', state === 'edit');
-    if (state === 'edit') localError.value = '';
+    if (state === 'edit') {
+        localError.value = '';
+    }
     if (state === 'cancel') {
         displayValue.value = committed.value;
         localError.value = '';
         emit('cancel');
     }
 }
+
+/**
+ * Submit the current payload through the configured adapter.
+ * @param value
+ * @returns
+ */
 async function submit(value: string | null | undefined) {
-    if (busy.value || props.disabled || props.readonly) return;
+    if (busy.value || props.disabled || props.readonly) {
+        return;
+    }
     const candidate = value ?? '';
     emit('submit', candidate);
     pending.value = true;
@@ -254,14 +302,29 @@ async function submit(value: string | null | undefined) {
     }
 }
 defineExpose({
+    /**
+     * Enter editing mode with a draft of the current value.
+     */
     edit: () => {
-        if (!busy.value && !props.disabled && !props.readonly) root.value?.edit();
+        if (!busy.value && !props.disabled && !props.readonly) {
+            root.value?.edit();
+        }
     },
+    /**
+     * Cancel the pending interaction and restore its previous state.
+     */
     cancel: () => {
-        if (!busy.value) root.value?.cancel();
+        if (!busy.value) {
+            root.value?.cancel();
+        }
     },
+    /**
+     * Submit the current payload through the configured adapter.
+     */
     submit: () => {
-        if (!busy.value) root.value?.submit();
+        if (!busy.value) {
+            root.value?.submit();
+        }
     },
 });
 </script>

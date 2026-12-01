@@ -29,7 +29,8 @@
         </template>
     </Overlay>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DialogSize } from '../dialog';
 import type { OverlayAction } from '../overlay/action-types';
 import type { Component } from 'vue';
@@ -56,6 +57,10 @@ const props = withDefaults(
         variant: 'default',
         size: 'lg',
         dismissible: true,
+        /**
+         * Resolve the icon for the current context.
+         * @returns
+         */
         icon: () => IconInfoCircle,
         loading: false,
     },
@@ -65,8 +70,14 @@ const emit = defineEmits<{ close: [] }>();
 const closeIcon = computed(() =>
     props.closeButton?.icon === undefined ? IconX : props.closeButton.icon,
 );
+
+/**
+ * Close the active interface and update its open state.
+ */
 function close(): void {
-    if (props.loading || props.closeButton?.disabled) return;
+    if (props.loading || props.closeButton?.disabled) {
+        return;
+    }
     open.value = false;
     emit('close');
 }

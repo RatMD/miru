@@ -3,9 +3,9 @@
 miru. - A Vue3 UI Kit
 =====================
 
-A Vue 3 UI kit for thoughtful application interfaces, expressive forms and adaptable layouts. Built 
-with [Vue](https://vuejs.org/), [Reka UI](https://reka-ui.com/), [TypeScript](https://www.typescriptlang.org/) 
-and [Tailwind CSS](https://tailwindcss.com/), with shared styles and a little character with lot of 
+A Vue 3 UI kit for thoughtful application interfaces, expressive forms and adaptable layouts. Built
+with [Vue](https://vuejs.org/), [Reka UI](https://reka-ui.com/), [TypeScript](https://www.typescriptlang.org/)
+and [Tailwind CSS](https://tailwindcss.com/), with shared styles and a little character with lot of
 love in every single component.
 
 [Website & documentation](https://miru.at) · [Storybook](https://storybook.miru.at)
@@ -44,7 +44,7 @@ pnpm add @rat.md/miru
 yarn add @rat.md/miru
 ```
 
-Import the compiled stylesheet and install Miru before mounting your application. `miru.wrap` adds 
+Import the compiled stylesheet and install Miru before mounting your application. `miru.wrap` adds
 the persistent application root and notification host:
 
 ```ts
@@ -72,7 +72,7 @@ import { Button } from '@rat.md/miru';
 </template>
 ```
 
-To change the look, import an optional colour scheme after the base stylesheet and put your CSS 
+To change the look, import an optional colour scheme after the base stylesheet and put your CSS
 variable overrides last:
 
 ```ts
@@ -81,8 +81,8 @@ import '@rat.md/miru/themes/modern.css';
 import './overrides.css';
 ```
 
-Toggle dark mode with the root `.dark` class or `data-theme="dark"`. See [Installation](https://miru.at/docs/guide/installation) 
-for application setup and Inertia integration, and [Theming](https://miru.at/docs/guide/theming) for 
+Toggle dark mode with the root `.dark` class or `data-theme="dark"`. See [Installation](https://miru.at/docs/guide/installation)
+for application setup and Inertia integration, and [Theming](https://miru.at/docs/guide/theming) for
 palettes and tokens.
 
 ## Development
@@ -91,13 +91,18 @@ Run `npm ci` in the library checkout, then `npm run dev` to start Storybook.
 
 - `npm run build`: Build the library, styles and TypeScript declarations.
 - `npm run typecheck`: Check Vue and TypeScript types.
+- `npm run check:code`: Check function documentation and explicit conditional blocks outside `src/support`.
 - `npm run lint` / `npm run format`: Check code conventions and formatting; append `:fix` to apply fixes.
 - `npm run check`: Run the complete lint, package, build and test checks. Install Chromium once with `npm run browser:install`.
 - `npm run storybook:build`: Build the standalone Storybook site.
 
 ## Documentation
 
-Visit [miru.at](https://miru.at) for setup guides, theming, forms and [component references](https://miru.at/components/). 
+Full documentation is authored in the VitePress website repository. Storybook loads Getting Started and generated short references from `.storybook/reference/`, so it can build independently. Run `npm run docs:storybook` in the website checkout to refresh these snapshots from the website pages.
+
+Document named functions and methods with a short English description, one `@param` per argument, `@returns` when a value is returned, and `@throws` for exceptions. Keep inline callbacks with their enclosing function. Use braces for every conditional and loop body. `npm run lint` includes the documentation audit.
+
+Visit [miru.at](https://miru.at) for setup guides, theming, forms and [component references](https://miru.at/components/).
 Explore [Storybook](https://storybook.miru.at) for interactive examples and component controls.
 
 ## Copyright & License
@@ -105,4 +110,4 @@ Explore [Storybook](https://storybook.miru.at) for interactive examples and comp
 Published under the [MIT License](./LICENSE.md).  
 Copyright © 2025 - 2026 rat.md (Sam \<sam@rat.md\>).
 
-*rat.md is an OpenSource initiative by pytesNET.*
+_rat.md is an OpenSource initiative by pytesNET._

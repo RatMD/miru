@@ -97,7 +97,8 @@
         <slot name="footer" />
     </ListboxRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CommandFilter, CommandItem } from './types';
 import type { HTMLAttributes } from 'vue';
 import { IconSearch, IconLoader2 } from '@tabler/icons-vue';
@@ -128,6 +129,10 @@ const props = withDefaults(
         class?: HTMLAttributes['class'];
     }>(),
     {
+        /**
+         * Filter the available options using the current search.
+         * @returns
+         */
         filterOptions: () => [],
         loading: false,
         disabled: false,
@@ -135,7 +140,13 @@ const props = withDefaults(
     },
 );
 const query = defineModel<string>('query', { default: '' });
-const types = defineModel<string[]>('filters', { default: () => [] });
+const types = defineModel<string[]>('filters', {
+    /**
+     * Create an empty default collection.
+     * @returns
+     */
+    default: () => [],
+});
 const emit = defineEmits<{ select: [item: CommandItem] }>();
 const { trans } = useI18n();
 const filtered = computed(() => {
@@ -169,13 +180,27 @@ const filterItems = computed(() =>
         removable: types.value.includes(filter.value),
     })),
 );
+
+/**
+ * Toggle the selected value or open state.
+ * @param key
+ */
 function toggle(key: string): void {
-    if (props.disabled || props.loading) return;
+    if (props.disabled || props.loading) {
+        return;
+    }
     types.value = types.value.includes(key)
         ? types.value.filter((value) => value !== key)
         : [...types.value, key];
 }
+
+/**
+ * Select the requested item and update the public value.
+ * @param item
+ */
 function select(item: CommandItem): void {
-    if (!props.disabled && !props.loading && !item.disabled) emit('select', item);
+    if (!props.disabled && !props.loading && !item.disabled) {
+        emit('select', item);
+    }
 }
 </script>

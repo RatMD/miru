@@ -22,7 +22,7 @@
     </ToggleGroupRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ToggleVariants } from '../toggle';
 import type { AcceptableValue, ToggleGroupRootEmits, ToggleGroupRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
@@ -77,13 +77,20 @@ const forwarded = useForwardProps(
     ),
 );
 
+/**
+ * Apply the requested value to the public model.
+ * @param next
+ */
 function updateValue(next: AcceptableValue | AcceptableValue[]): void {
-    if (props.disabled || isReadonly.value) return;
+    if (props.disabled || isReadonly.value) {
+        return;
+    }
     if (
         !props.allowEmpty &&
         (next === '' || next == null || (Array.isArray(next) && next.length === 0))
-    )
+    ) {
         return;
+    }
     value.value = next;
 }
 </script>

@@ -87,7 +87,8 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { FilterBadgeSize } from './types';
 import type { HTMLAttributes } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
@@ -134,21 +135,45 @@ const moreClass = computed(() =>
 const hiddenCount = computed(() => props.items.length - count.value);
 const visible = computed(() => props.items.slice(0, count.value));
 const overflow = computed(() => count.value < props.items.length);
+
+/**
+ * Build a filter label with its displayed value when present.
+ * @param item
+ * @returns
+ */
 function text(item: FilterBarItem): string {
     return item.value ? item.label + ': ' + item.value : item.label;
 }
+
+/**
+ * Activate the requested item and update its interaction state.
+ * @param item
+ * @returns
+ */
 async function activate(item: FilterBarItem): Promise<void> {
-    if (props.disabled) return;
-    if (item.removable !== false) emit('remove', item.key);
-    else emit('select', item.key);
+    if (props.disabled) {
+        return;
+    }
+    if (item.removable !== false) {
+        emit('remove', item.key);
+    } else {
+        emit('select', item.key);
+    }
     await nextTick();
-    if (open.value && document.activeElement === document.body)
+    if (open.value && document.activeElement === document.body) {
         popup.value?.querySelector<HTMLButtonElement>('button')?.focus();
+    }
 }
+
+/**
+ * Measure the current element and update its layout state.
+ */
 function measure(): void {
     const width = container.value?.clientWidth ?? 0,
         row = measurement.value;
-    if (!row) return;
+    if (!row) {
+        return;
+    }
     const widths = [...row.querySelectorAll<HTMLElement>('[data-measure]')].map(
             (el) => el.getBoundingClientRect().width,
         ),
@@ -165,7 +190,9 @@ function measure(): void {
     for (let n = 1; n < widths.length; n++) {
         used += (n > 1 ? 8 : 0) + widths[n - 1];
         const remainingWidth = moreWidths[widths.length - n - 1] ?? metrics.value.more;
-        if (used + 8 + remainingWidth <= width) visibleCount = n;
+        if (used + 8 + remainingWidth <= width) {
+            visibleCount = n;
+        }
     }
     count.value = visibleCount;
     moreWidth.value = moreWidths[props.items.length - visibleCount - 1] ?? metrics.value.more;
@@ -177,7 +204,9 @@ watch(
     () => [props.items, props.size],
     () => {
         void nextTick(measure);
-        if (!props.items.length) open.value = false;
+        if (!props.items.length) {
+            open.value = false;
+        }
     },
     { deep: true, immediate: true, flush: 'post' },
 );

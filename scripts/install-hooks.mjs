@@ -5,9 +5,11 @@ if (
     !process.env.CI &&
     process.env.NODE_ENV !== 'production' &&
     process.env.HUSKY !== '0' &&
-    existsSync(new URL('../.git', import.meta.url))
+    existsSync(new URL('../.git/', import.meta.url))
 ) {
     const { default: husky } = await import('husky');
     const message = husky();
-    if (message) throw new Error(message);
+    if (message) {
+        throw new Error(message);
+    }
 }

@@ -16,7 +16,7 @@
     </Copy>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { BadgeVariants } from '../badge';
 import type { CopyProps } from '../copy/Copy.vue';
 import type { Component, HTMLAttributes } from 'vue';

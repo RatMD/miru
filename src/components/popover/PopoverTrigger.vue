@@ -30,7 +30,7 @@
     </RekaPopoverTrigger>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { PopoverTriggerProps, TooltipContentProps } from 'reka-ui';
 import { reactiveOmit } from '@vueuse/core';
 import {
@@ -62,7 +62,9 @@ const forwarded = useForwardProps(
 const popover = injectPopoverRootContext();
 const tooltipOpen = ref(false);
 watch(popover.open, (open) => {
-    if (open) tooltipOpen.value = false;
+    if (open) {
+        tooltipOpen.value = false;
+    }
 });
 const { forwardRef, currentElement: element } = useForwardExpose();
 const currentElement = computed(() => element.value ?? undefined);

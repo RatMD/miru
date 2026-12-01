@@ -22,7 +22,8 @@
         </slot>
     </PaginationPrev>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { PaginationPrevProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

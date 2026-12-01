@@ -9,7 +9,10 @@ import { themes } from 'storybook/theming';
 let currentTheme: 'light' | 'dark' = 'light';
 const listeners = new Set<() => void>();
 
-/** Keep documentation pages in sync, including MDX pages without inline stories. */
+/**
+ * Keep documentation pages in sync, including MDX pages without inline stories.
+ * @param param0
+ */
 function applyTheme({ globals }: { globals: Record<string, unknown> }): void {
     currentTheme = globals.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.classList.toggle('dark', currentTheme === 'dark');
@@ -22,6 +25,11 @@ function applyTheme({ globals }: { globals: Record<string, unknown> }): void {
 addons.getChannel().on(SET_GLOBALS, applyTheme);
 addons.getChannel().on(GLOBALS_UPDATED, applyTheme);
 
+/**
+ * Subscribe to state changes and return an unsubscribe callback.
+ * @param listener
+ * @returns
+ */
 function subscribe(listener: () => void): () => void {
     listeners.add(listener);
     return () => {
@@ -29,7 +37,11 @@ function subscribe(listener: () => void): () => void {
     };
 }
 
-/** Apply Storybook's own documentation theme without replacing its standard blocks. */
+/**
+ * Apply Storybook's own documentation theme without replacing its standard blocks.
+ * @param param0
+ * @returns
+ */
 function MiruDocsContainer({ children, ...props }: PropsWithChildren<DocsContainerProps>) {
     const theme = useSyncExternalStore(
         subscribe,

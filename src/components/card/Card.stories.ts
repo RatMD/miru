@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { cardApiCopy } from '../../stories/card-documentation';
-import CardDashboardExamples from '../../stories/CardDashboardExamples.vue';
-import { CardDocs } from '../../stories/CardDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import CardDashboardExamples from '../../../.storybook/stories/CardDashboardExamples.vue';
+import { CardDocs } from '../../../.storybook/stories/CardDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { cardApiCopy } from '../../../docs/shared/card-documentation';
 import { Card } from './index';
 const meta = {
     ...componentControls('Card'),
@@ -22,7 +22,9 @@ const exampleCopy: Record<string, string> = {
     showFooter: 'Show the example footer and its button.',
 };
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
-    if (!control) continue;
+    if (!control) {
+        continue;
+    }
     const owner = name === 'headerBorder' ? 'CardHeader' : 'Card';
     const prop = name === 'headerBorder' ? 'border' : name;
     const description = cardApiCopy[owner].props[prop] ?? exampleCopy[name];
@@ -109,8 +111,17 @@ export const QuickAccess: StoryObj = {
             },
         },
     },
+    /**
+     * Render the card example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { CardDashboardExamples },
+        /**
+         * Initialize card state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<CardDashboardExamples kind="links" :container-width="args.containerWidth" />',
     }),
@@ -128,8 +139,17 @@ export const UpcomingEvents: StoryObj = {
             },
         },
     },
+    /**
+     * Render the card example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { CardDashboardExamples },
+        /**
+         * Initialize card state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<CardDashboardExamples kind="events" :container-width="args.containerWidth" />',
     }),

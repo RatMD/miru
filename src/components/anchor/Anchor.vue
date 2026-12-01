@@ -30,7 +30,8 @@
             class="ms-1 inline size-[0.9em] align-baseline" />
     </component>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { HTMLAttributes } from 'vue';
 import { IconExternalLink } from '@tabler/icons-vue';
@@ -68,6 +69,10 @@ const safeRel = computed(() => {
     return [...values].join(' ') || undefined;
 });
 
+/**
+ * Prevent interactions while the control is disabled.
+ * @param event
+ */
 function guardDisabled(event: MouseEvent): void {
     if (props.disabled) {
         event.preventDefault();
@@ -75,7 +80,10 @@ function guardDisabled(event: MouseEvent): void {
     }
 }
 
-/** Block disabled navigation before forwarding a permitted link click to the host. */
+/**
+ * Block disabled navigation before forwarding a permitted link click to the host.
+ * @param event
+ */
 function onClick(event: MouseEvent): void {
     if (props.disabled) {
         event.preventDefault();
@@ -85,6 +93,7 @@ function onClick(event: MouseEvent): void {
     emit('click', event);
 }
 </script>
+
 <style scoped>
 .miru-anchor {
     text-decoration-line: underline;

@@ -7,7 +7,8 @@
             :variant="variant" />
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { BadgeVariants } from '../badge';
 import type { TableAlign, TableStatusDefinition } from './types';
 import TableCell from './TableCell.vue';

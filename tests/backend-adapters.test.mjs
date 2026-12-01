@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test, vi } from 'vitest';
-import { createApp } from 'vue';
+import { createApp, shallowRef } from 'vue';
 import { adonisAdapter } from '../src/adapters/adonis.ts';
 import { ajaxAdapter } from '../src/adapters/ajax.ts';
 import { laravelAdapter } from '../src/adapters/laravel.ts';
@@ -37,7 +37,16 @@ test('Adonis and Laravel normalize and serialize globally with an independently 
         app.use(
             createMiruConfig({
                 dataTable,
-                adapter: { navigation: { visit: (...args) => visits.push(args) } },
+                adapter: {
+                    navigation: {
+                        /**
+                         * Navigate to the requested URL using the configured transport.
+                         * @param args
+                         * @returns
+                         */
+                        visit: (...args) => visits.push(args),
+                    },
+                },
             }),
         );
         const backend = app.runWithContext(() => useDataTableAdapter());
@@ -57,7 +66,7 @@ test('Adonis and Laravel normalize and serialize globally with an independently 
         const local = app.runWithContext(() => useDataTableAdapter('default'));
         assert.equal(local.value.normalize(list), list);
         const localQuery = app.runWithContext(() =>
-            useDataTableQuery({ list, dataFormat: 'default' }),
+            useDataTableQuery({ list, dataAdapter: 'default' }),
         );
         localQuery.visitPage(1);
         assert.equal(visits[1][1].data.per_page, 10);
@@ -65,9 +74,52 @@ test('Adonis and Laravel normalize and serialize globally with an independently 
     }
 });
 
+test('explicit reactive adapters override global conventions without losing their options', () => {
+    const app = createApp({});
+    const globalAdapter = adonisAdapter({ perPageKey: 'limit' });
+    app.use(createMiruConfig({ dataTable: globalAdapter }));
+    const selection = shallowRef();
+    const backend = app.runWithContext(() => useDataTableAdapter(selection));
+    assert.equal(backend.value, globalAdapter);
+    const customAdapter = adonisAdapter({ perPageKey: 'pageSize' });
+    selection.value = customAdapter;
+    assert.equal(backend.value, customAdapter);
+    const list = backend.value.normalize(lucid);
+    assert.equal(backend.value.serializeQuery(list.state, list.filters).pageSize, 10);
+    selection.value = 'default';
+    assert.equal(backend.value.normalize(list), list);
+    assert.equal(backend.value.format, 'default');
+    selection.value = laravelAdapter();
+    assert.equal(backend.value.normalize(laravel).state.order, 'DESC');
+    selection.value = undefined;
+    assert.equal(backend.value, globalAdapter);
+});
+
+test('native DataTable lists work without backend configuration', () => {
+    const app = createApp({});
+    const backend = app.runWithContext(() => useDataTableAdapter());
+    const list = laravelAdapter().normalize(laravel);
+    assert.equal(backend.value.format, 'default');
+    assert.equal(backend.value.normalize(list), list);
+    assert.deepEqual(backend.value.serializeQuery(list.state, list.filters), {
+        page: 2,
+        per_page: 10,
+        order_by: 'name',
+        order: 'DESC',
+        filters: { search: 'Ada' },
+    });
+});
+
 test('AJAX transport settings apply to named form submissions and table mutations', async () => {
     const seen = [];
-    vi.stubGlobal('window', { location: { reload() {} } });
+    vi.stubGlobal('window', {
+        location: {
+            /**
+             * Reload the active resource or page.
+             */
+            reload() {},
+        },
+    });
     vi.stubGlobal('fetch', async (_url, init) => {
         seen.push(init);
         return new Response(null, { status: 204 });

@@ -16,7 +16,8 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ApexOptions, ApexAxisChartSeries, ApexNonAxisChartSeries } from 'apexcharts';
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { useI18n } from '../../composables/useI18n';
@@ -38,10 +39,22 @@ const ready = ref(false);
 const theme = shallowRef<ApexOptions>({});
 const { trans } = useI18n();
 let observer: MutationObserver | undefined;
+
+/**
+ * Apply the requested theme to the current preview.
+ */
 function updateTheme(): void {
-    if (!host.value) return;
+    if (!host.value) {
+        return;
+    }
     const css = getComputedStyle(host.value);
     const dark = !!host.value.closest('.dark, [data-theme="dark"]');
+
+    /**
+     * Read a semantic color from the current theme variables.
+     * @param name
+     * @returns
+     */
     const color = (name: string) => css.getPropertyValue('--ui-' + name).trim();
     theme.value = {
         chart: {
@@ -63,7 +76,7 @@ onMounted(() => {
     updateTheme();
     ready.value = true;
     observer = new MutationObserver(updateTheme);
-    for (let node: HTMLElement | null = host.value ?? null; node; node = node.parentElement)
+    for (let node: HTMLElement | null = host.value ?? null; node; node = node.parentElement) {
         observer.observe(node, {
             attributes: true,
             attributeFilter: [
@@ -74,6 +87,7 @@ onMounted(() => {
                 'data-miru-color-revision',
             ],
         });
+    }
 });
 onBeforeUnmount(() => observer?.disconnect());
 const chartOptions = computed<ApexOptions>(() => merge(theme.value, props.options ?? {}));

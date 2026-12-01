@@ -34,7 +34,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AlertVariants } from '.';
 import type { HTMLAttributes, VNode } from 'vue';
 import {
@@ -77,6 +77,10 @@ const emit = defineEmits<{ 'update:open': [value: boolean]; dismiss: [] }>();
 const localOpen = ref(true);
 const visible = computed(() => props.open ?? localOpen.value);
 const { trans } = useI18n();
+
+/**
+ * Dismiss the active notification or interface.
+ */
 function dismiss() {
     localOpen.value = false;
     emit('update:open', false);
@@ -104,15 +108,25 @@ const statusIcon = computed(() => {
         danger: IconAlertHexagonFilled,
     }[props.variant ?? 'default'];
 });
+
+/**
+ * Check whether the supplied value represents an icon component.
+ * @param node
+ * @returns
+ */
 function isIcon(node: VNode): boolean {
-    if (node.type === 'svg') return true;
+    if (node.type === 'svg') {
+        return true;
+    }
     const type = node.type as {
         name?: string;
         __name?: string;
         displayName?: string;
         props?: unknown;
     };
-    if (/^Icon/.test(type?.name ?? type?.__name ?? '')) return true;
+    if (/^Icon/.test(type?.name ?? type?.__name ?? '')) {
+        return true;
+    }
     // Tabler exports functional components named "component", with a stable displayName/prop contract.
     return (
         !!type?.displayName &&
@@ -121,6 +135,12 @@ function isIcon(node: VNode): boolean {
         type.props.includes('stroke')
     );
 }
+
+/**
+ * Check whether the supplied content contains an icon.
+ * @param nodes
+ * @returns
+ */
 function containsIcon(nodes: VNode[]): boolean {
     return nodes.some(
         (node) =>
@@ -130,6 +150,11 @@ function containsIcon(nodes: VNode[]): boolean {
                 containsIcon(node.children as VNode[])),
     );
 }
+
+/**
+ * Check whether the content includes a leading icon.
+ * @returns
+ */
 function hasLeadingIcon(): boolean {
     return containsIcon(slots.default?.() ?? []);
 }

@@ -1,17 +1,23 @@
-import type { DataTableFormat } from '../components/data-table/contracts';
+import type { DataTableAdapterSelection } from '../components/data-table/contracts';
 import type { MaybeRefOrGetter } from 'vue';
 import { computed, inject, toValue } from 'vue';
-import { resolveDataTableAdapter } from '../components/data-table/normalization';
+import { defaultDataTableAdapter } from '../components/data-table/normalization';
 import { miruOptionsKey } from '../miru';
 
-/** Table-level format overrides take precedence over app-wide backend conventions. */
-export function useDataTableAdapter(format?: MaybeRefOrGetter<DataTableFormat | undefined>) {
+/**
+ * Explicit table adapters take precedence over app configuration and the native default.
+ * @param adapter
+ * @returns
+ */
+export function useDataTableAdapter(
+    adapter?: MaybeRefOrGetter<DataTableAdapterSelection | undefined>,
+) {
     const config = inject(miruOptionsKey, {});
     return computed(() => {
-        const explicitFormat = toValue(format);
-        if (config.dataTable && (!explicitFormat || explicitFormat === config.dataTable.format)) {
-            return config.dataTable;
+        const explicitAdapter = toValue(adapter);
+        if (explicitAdapter === 'default') {
+            return defaultDataTableAdapter;
         }
-        return resolveDataTableAdapter(explicitFormat ?? 'default');
+        return explicitAdapter ?? config.dataTable ?? defaultDataTableAdapter;
     });
 }

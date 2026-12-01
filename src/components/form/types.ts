@@ -267,6 +267,12 @@ export type CustomField<TName extends string = string> = CustomFieldDefinition<T
 export type FormSpacer = FormSpacerDefinition;
 export type FormHeader = FormHeaderDefinition;
 
+/**
+ * Create a translated text definition with named replacements.
+ * @param translation
+ * @param replacements
+ * @returns
+ */
 export function translated(
     translation: string,
     replacements?: Record<string, string | number>,
@@ -274,10 +280,20 @@ export function translated(
     return { translation, replacements };
 }
 
+/**
+ * Create a literal text definition without translation lookup.
+ * @param value
+ * @returns
+ */
 export function literal(value: string): FormText {
     return { value };
 }
 
+/**
+ * Preserve typed form section definitions for schema inference.
+ * @param sections
+ * @returns
+ */
 export function defineFormSections<TName extends string>(
     sections: FormSectionDefinition<TName>[],
 ): FormSectionDefinition<TName>[] {

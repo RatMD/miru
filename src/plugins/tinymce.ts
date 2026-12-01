@@ -1,13 +1,57 @@
 import type { I18nTranslator } from './i18n';
 import type { Editor, TinyMCE } from 'tinymce';
 import type { App, Plugin, ObjectDirective } from 'vue';
+import {
+    IconArrowBackUp,
+    IconArrowForwardUp,
+    IconBold,
+    IconItalic,
+    IconUnderline,
+    IconList,
+    IconListNumbers,
+    IconClearFormatting,
+    IconChevronDown,
+    IconChevronLeft,
+    IconChevronRight,
+    IconCheck,
+    IconX,
+} from '@tabler/icons-vue';
 import documentContent from 'tinymce/skins/content/default/content.min.css?inline';
 import uiContent from 'tinymce/skins/ui/oxide/content.min.css?inline';
 import 'tinymce/skins/ui/oxide/skin.min.css';
 import darkSkin from 'tinymce/skins/ui/oxide-dark/skin.min.css?inline';
-import './tinymce-theme.css';
-import { translateI18n } from './i18n';
-import { registerEditorIcons } from './tinymce-icons';
+import { h, render } from 'vue';
+import { loadLocale, translateI18n } from './i18n';
+
+/**
+ * Register installed Tabler SVGs locally while retaining TinyMCE's command controls.
+ * @param editor
+ * @param document
+ */
+function registerEditorIcons(editor: Editor, document: Document): void {
+    const icons = {
+        undo: IconArrowBackUp,
+        redo: IconArrowForwardUp,
+        bold: IconBold,
+        italic: IconItalic,
+        underline: IconUnderline,
+        'unordered-list': IconList,
+        'ordered-list': IconListNumbers,
+        'remove-formatting': IconClearFormatting,
+        'chevron-down': IconChevronDown,
+        'chevron-left': IconChevronLeft,
+        'chevron-right': IconChevronRight,
+        checkmark: IconCheck,
+        close: IconX,
+    };
+    const container = document.createElement('div');
+    for (const [name, icon] of Object.entries(icons)) {
+        render(h(icon, { size: 20, strokeWidth: 1.75, 'aria-hidden': 'true' }), container);
+        editor.ui.registry.addIcon(name, container.innerHTML);
+    }
+    render(null, container);
+}
+
 export interface TinymceBinding {
     licenseKey?: string;
     value: string;
@@ -15,21 +59,40 @@ export interface TinymceBinding {
     locale: string;
     translate?: I18nTranslator;
     disabled?: boolean;
+    /**
+     * Apply the supplied update to the current state.
+     * @param value
+     */
     update: (value: string) => void;
     readonly?: boolean;
     dark?: boolean;
     height?: number;
     toolbar?: string | false;
     placeholder?: string;
+    /**
+     * Handle focus leaving the active control.
+     */
     blur?: () => void;
+    /**
+     * Report the initialized TinyMCE editor instance.
+     * @param editor
+     */
     ready?: (editor: Editor) => void;
+    /**
+     * Report a TinyMCE initialization or runtime error.
+     * @param error
+     */
     error?: (error: unknown) => void;
 }
 export interface TinymceOptions {
     licenseKey?: string;
 }
 let editorOptions: TinymceOptions = {};
-/** Configure host-owned editor settings before mounting fields. */
+
+/**
+ * Configure host-owned editor settings before mounting fields.
+ * @param options
+ */
 export function configureTinymce(options: TinymceOptions): void {
     editorOptions = { ...options };
 }
@@ -40,7 +103,10 @@ const editors = new WeakMap<
 >();
 let runtime: Promise<TinyMCE> | undefined;
 
-/** Load the installed editor locally; no remote script or language service is required. */
+/**
+ * Load the installed editor locally; no remote script or language service is required.
+ * @returns
+ */
 async function loadEditor(): Promise<TinyMCE> {
     runtime ??= (async () => {
         const tiny = await import('tinymce');
@@ -55,7 +121,11 @@ async function loadEditor(): Promise<TinyMCE> {
     return runtime;
 }
 
-/** Refresh iframe presentation without changing HTML, selection or undo history. */
+/**
+ * Refresh iframe presentation without changing HTML, selection or undo history.
+ * @param element
+ * @param editor
+ */
 function updateContentAppearance(element: HTMLTextAreaElement, editor: Editor): void {
     const colors = getComputedStyle(element);
     const html = editor.getDoc().documentElement;
@@ -64,8 +134,9 @@ function updateContentAppearance(element: HTMLTextAreaElement, editor: Editor): 
         if (
             property.startsWith('--ui-') &&
             html.style.getPropertyValue(property) !== colors.getPropertyValue(property)
-        )
+        ) {
             html.style.setProperty(property, colors.getPropertyValue(property));
+        }
     }
     html.style.fontSize = getComputedStyle(element.ownerDocument.documentElement).fontSize;
     html.style.colorScheme = colors.colorScheme;
@@ -77,12 +148,24 @@ function updateContentAppearance(element: HTMLTextAreaElement, editor: Editor): 
 
 /** Bind a normal form textarea to TinyMCE while retaining Vue's field lifecycle. */
 export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
+    /**
+     * Initialize the binding after its element is mounted.
+     * @param element
+     * @param binding
+     * @returns
+     */
     async mounted(element, binding) {
         const state = {
             binding: binding.value,
             disposed: false,
             editor: undefined as Editor | undefined,
         };
+
+        /**
+         * Translate a message using the active locale and replacements.
+         * @param key
+         * @returns
+         */
         const trans = (key: string): string => {
             const value = state.binding.translate?.(key, {}, state.binding.locale);
             return value !== undefined && value !== key
@@ -91,6 +174,7 @@ export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
         };
         editors.set(element, state);
         try {
+            await loadLocale(state.binding.locale);
             const tiny = await loadEditor();
             if (!element.ownerDocument.querySelector('style[data-miru-editor-dark]')) {
                 const style = element.ownerDocument.createElement('style');
@@ -101,7 +185,9 @@ export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
                     '}';
                 element.ownerDocument.head.append(style);
             }
-            if (state.disposed) return;
+            if (state.disposed) {
+                return;
+            }
             const strings = {
                 Undo: 'undo',
                 Redo: 'redo',
@@ -161,6 +247,10 @@ export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
                 plugins: 'lists',
                 height: state.binding.height ?? 380,
                 iframe_attrs: { title: state.binding.label },
+                /**
+                 * Initialize tinymce state and expose its bindings.
+                 * @param editor
+                 */
                 setup(editor) {
                     state.editor = editor;
                     registerEditorIcons(editor, element.ownerDocument);
@@ -198,21 +288,34 @@ export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
             }
         }
     },
+    /**
+     * Refresh the binding after its value changes.
+     * @param element
+     * @param binding
+     */
     updated(element, binding) {
         const state = editors.get(element);
-        if (!state) return;
+        if (!state) {
+            return;
+        }
         state.binding = binding.value;
         if (state.editor?.initialized) {
-            if (state.editor.getContent() !== binding.value.value)
+            if (state.editor.getContent() !== binding.value.value) {
                 state.editor.setContent(binding.value.value);
+            }
             state.editor.mode.set(
                 binding.value.disabled || binding.value.readonly ? 'readonly' : 'design',
             );
-            if (binding.value.height)
+            if (binding.value.height) {
                 state.editor.getContainer().style.height = binding.value.height + 'px';
+            }
             updateContentAppearance(element, state.editor);
         }
     },
+    /**
+     * Release component resources before unmounting.
+     * @param element
+     */
     beforeUnmount(element) {
         const state = editors.get(element);
         if (state) {
@@ -225,8 +328,15 @@ export const vTinymce: ObjectDirective<HTMLTextAreaElement, TinymceBinding> = {
 
 /** Optional global registration; Editor uses vTinymce locally and needs no app.use call. */
 export const TinymcePlugin: Plugin<[TinymceOptions?]> = {
+    /**
+     * Install the plugin and provide its configuration to the Vue application.
+     * @param app
+     * @param options
+     */
     install(app: App, options?: TinymceOptions): void {
-        if (options) configureTinymce(options);
+        if (options) {
+            configureTinymce(options);
+        }
         app.directive('tinymce', vTinymce);
     },
 };

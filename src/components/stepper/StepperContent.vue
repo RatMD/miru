@@ -10,7 +10,8 @@
         <slot :active="active" :step="resolvedStep" />
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { computed, inject } from 'vue';
 import { cn } from '../../support/classNames';
@@ -21,9 +22,12 @@ const props = withDefaults(
 );
 const group = inject(stepperKey);
 const item = inject(stepperItemKey, undefined);
-if (!group) throw new Error('StepperContent must be inside Stepper.');
-if (props.step === undefined && !item)
+if (!group) {
+    throw new Error('StepperContent must be inside Stepper.');
+}
+if (props.step === undefined && !item) {
     throw new Error('StepperContent needs a step outside StepperItem.');
+}
 const resolvedStep = computed(() => props.step ?? item!.step.value);
 const active = computed(() => group.current.value === resolvedStep.value);
 </script>

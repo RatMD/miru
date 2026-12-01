@@ -1,8 +1,8 @@
 import type { NavigationAdapter } from './adapters/ajax';
 import type { DataTableBackendAdapter } from './components/data-table/contracts';
 import type { ToasterProps } from './components/toast';
+import type { BreakpointMap } from './composables/useBreakpoint';
 import type { PageToast } from './composables/useToast';
-import type { BreakpointMap } from './constants/breakpoints';
 import type { I18nOptions } from './plugins/i18n';
 import type { TinymceOptions } from './plugins/tinymce';
 import type { ValidationFactories } from './plugins/validation';
@@ -53,6 +53,8 @@ interface MiruOptions extends I18nOptions {
      * Run synchronous setup after configuration is provided and before automatic plugins.
      * Use app.use() for host plugins, mutate options or return shallow configuration overrides.
      * Vue inject() is available here; complete asynchronous preparation before app.use(miru).
+     * @param context
+     * @returns
      */
     configure?: (context: MiruConfigureContext) => MiruConfiguration | void;
     /** ISO 4217 currency used by v-price; defaults to EUR when the directive is installed. */
@@ -93,9 +95,9 @@ interface MiruConfigureContext {
 
 /**
  * Provide a fresh reactive configuration for one Vue application.
- * @param app Vue application receiving the configuration.
- * @param options Initial Miru settings; the top-level object is copied per app.
- * @returns The provided mutable configuration.
+ * @param app
+ * @param options
+ * @returns
  */
 function installMiruConfig(app: App, options: MiruOptions = {}): MiruOptions {
     const defaults = ajaxAdapter();
@@ -124,15 +126,14 @@ function installMiruConfig(app: App, options: MiruOptions = {}): MiruOptions {
 
 /**
  * Create a configuration-only plugin for manual Miru installation.
- * @param options Settings made available to composables and separately installed plugins.
- * @returns A Vue plugin that provides configuration without running configure or other plugins.
+ * @param options
+ * @returns
  */
 function createMiruConfig(options: MiruOptions = {}): Plugin {
     return {
         /**
          * Provide configuration without automatically installing Miru services.
-         * @param app Vue application receiving the settings.
-         * @returns Nothing.
+         * @param app
          */
         install(app) {
             installMiruConfig(app, options);
@@ -143,18 +144,18 @@ function createMiruConfig(options: MiruOptions = {}): Plugin {
 type MiruInstallation = Plugin & {
     /**
      * Wrap the application root with Miru's shared UI services.
-     * @param component Root component to render inside PageRoot.
-     * @param props Optional props forwarded to the root component.
-     * @returns A PageRoot vnode containing the supplied component.
+     * @param component
+     * @param props
+     * @returns
      */
     wrap(component: Component, props?: object): VNode;
 };
 
 /**
  * Provide app-local configuration, run setup and register the enabled built-in plugins.
- * @param app Vue application receiving the Miru configuration and plugins.
- * @param options Translation, validation, directive and root-service settings.
- * @returns Nothing; an asynchronous configure callback throws before plugins are installed.
+ * @param app
+ * @param options
+ * @throws {TypeError}
  */
 function install(app: App, options: MiruOptions = {}): void {
     const config = installMiruConfig(app, options);
@@ -188,15 +189,14 @@ function install(app: App, options: MiruOptions = {}): void {
 
 /**
  * Create a Vue plugin with configuration and an optional application-root wrapper.
- * @param options Settings applied when the host calls app.use(); import the stylesheet separately.
- * @returns A Miru plugin whose wrap method adds the shared PageRoot services.
+ * @param options
+ * @returns
  */
 function createMiru(options: MiruOptions = {}): MiruInstallation {
     return {
         /**
          * Install Miru in the host application using the captured options.
-         * @param app Vue application receiving Miru.
-         * @returns Nothing.
+         * @param app
          */
         install(app: App): void {
             install(app, options);
@@ -204,12 +204,18 @@ function createMiru(options: MiruOptions = {}): MiruInstallation {
 
         /**
          * Render the host root inside PageRoot; use once around the application.
-         * @param component Root component to wrap.
-         * @param props Optional props forwarded to the root component.
-         * @returns A vnode containing the root and Miru's shared UI services.
+         * @param component
+         * @param props
+         * @returns
          */
         wrap(component: Component, props?: object): VNode {
-            return h(PageRoot, null, { default: () => h(component, props) });
+            return h(PageRoot, null, {
+                /**
+                 * Render the default slot content.
+                 * @returns
+                 */
+                default: () => h(component, props),
+            });
         },
     };
 }

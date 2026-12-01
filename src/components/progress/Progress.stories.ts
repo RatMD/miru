@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { progressApiCopy } from '../../stories/progress-documentation';
-import { ProgressDocs } from '../../stories/ProgressDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { ProgressDocs } from '../../../.storybook/stories/ProgressDocs';
+import { progressApiCopy } from '../../../docs/shared/progress-documentation';
 import { Progress } from './index';
 const meta = {
     ...componentControls('Progress'),

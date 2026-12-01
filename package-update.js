@@ -11,9 +11,8 @@ const ANSI = {
 
 /**
  * Update Dependencies
- * @param {*} deps
- * @param {*} depType
- * @returns
+ * @param deps
+ * @param depType
  */
 function updateDependencies(deps, depType = 'dependencies') {
     if (!deps) {

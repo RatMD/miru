@@ -484,7 +484,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type {
     FormFieldDefinition,
     FormOption,
@@ -541,6 +541,11 @@ const fieldName = computed(() =>
         : props.definition.name,
 );
 
+/**
+ * Build references to the visible field description and validation message.
+ * @param field
+ * @returns
+ */
 function describedBy(field: AnyFieldApi): string | undefined {
     return (
         [
@@ -554,15 +559,29 @@ function describedBy(field: AnyFieldApi): string | undefined {
     );
 }
 
+/**
+ * Check whether the current value has validation errors.
+ * @param field
+ * @returns
+ */
 function isInvalid(field: AnyFieldApi): boolean {
     return field.state.meta.isTouched && !field.state.meta.isValid;
 }
 
+/**
+ * Check whether the field exposes a validation error message.
+ * @param field
+ * @returns
+ */
 function hasErrorMessage(field: AnyFieldApi): boolean {
-    if (!isInvalid(field)) return false;
+    if (!isInvalid(field)) {
+        return false;
+    }
 
     return field.state.meta.errors.some((error) => {
-        if (typeof error === 'string') return error.trim() !== '';
+        if (typeof error === 'string') {
+            return error.trim() !== '';
+        }
 
         if (typeof error !== 'object' || error === null || !('message' in error)) {
             return false;
@@ -572,6 +591,11 @@ function hasErrorMessage(field: AnyFieldApi): boolean {
     });
 }
 
+/**
+ * Check whether the current field has been validated.
+ * @param field
+ * @returns
+ */
 function isValidated(field: AnyFieldApi): boolean {
     return (
         field.state.meta.isTouched &&
@@ -581,14 +605,30 @@ function isValidated(field: AnyFieldApi): boolean {
     );
 }
 
+/**
+ * Convert the supplied value to its string representation.
+ * @param value
+ * @returns
+ */
 function stringValue(value: unknown): string {
     return value === null || value === undefined ? '' : String(value);
 }
 
+/**
+ * Normalize a multiple-selection value to an array of strings.
+ * @param value
+ * @returns
+ */
 function selectedValues(value: unknown): string[] {
     return Array.isArray(value) ? value.map(String) : [];
 }
 
+/**
+ * Normalize the incoming model value for the input.
+ * @param value
+ * @param definition
+ * @returns
+ */
 function normalizeInputValue(
     value: string | number,
     definition: FormFieldDefinition,
@@ -600,6 +640,12 @@ function normalizeInputValue(
     return value === '' ? null : Number(value);
 }
 
+/**
+ * Apply the requested value to the selection model.
+ * @param value
+ * @param definition
+ * @returns
+ */
 function selectValue(value: unknown, definition: SelectFieldDefinition): string | undefined {
     if (value === null || value === undefined || value === '') {
         return definition.clearable ? (definition.clearValue ?? '__none__') : undefined;
@@ -608,10 +654,21 @@ function selectValue(value: unknown, definition: SelectFieldDefinition): string 
     return String(value);
 }
 
+/**
+ * Find the option matching the current field value.
+ * @param value
+ * @param definition
+ * @returns
+ */
 function selectedOption(value: unknown, definition: SelectFieldDefinition): FormOption | undefined {
     return definition.options.find((option) => option.value === String(value ?? ''));
 }
 
+/**
+ * Group field options while preserving their labels and order.
+ * @param definition
+ * @returns
+ */
 function groupedOptions(
     definition: SelectFieldDefinition,
 ): Array<{ key: string; label?: FormTextDefinition; options: FormOption[] }> {
@@ -630,6 +687,12 @@ function groupedOptions(
     return [...groups.values()];
 }
 
+/**
+ * Normalize selection values for single or multiple selection.
+ * @param value
+ * @param definition
+ * @returns
+ */
 function normalizeSelectValue(value: unknown, definition: SelectFieldDefinition): string | null {
     const normalized = String(value);
     return definition.clearable && normalized === (definition.clearValue ?? '__none__')
@@ -637,6 +700,11 @@ function normalizeSelectValue(value: unknown, definition: SelectFieldDefinition)
         : normalized;
 }
 
+/**
+ * Resolve an explicit placeholder or its field-type default.
+ * @param definition
+ * @returns
+ */
 function placeholder(definition: FormFieldDefinition): string | undefined {
     if (definition.placeholder) {
         return resolveText(definition.placeholder);
@@ -656,12 +724,22 @@ function placeholder(definition: FormFieldDefinition): string | undefined {
     return undefined;
 }
 
+/**
+ * Resolve static or reactive text for display.
+ * @param text
+ * @returns
+ */
 function resolveText(text: FormTextDefinition): string {
     return 'translation' in text
         ? trans(text.translation, stringReplacements(text.replacements))
         : text.value;
 }
 
+/**
+ * Apply named replacements to a translated string.
+ * @param replacements
+ * @returns
+ */
 function stringReplacements(
     replacements?: Record<string, string | number>,
 ): Record<string, string> | undefined {

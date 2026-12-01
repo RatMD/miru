@@ -4,7 +4,7 @@
     </TooltipProvider>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { TooltipProviderProps } from 'reka-ui';
 import { TooltipProvider } from 'reka-ui';
 

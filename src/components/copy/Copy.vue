@@ -60,8 +60,9 @@ const clipboard = useClipboardItems();
 const open = computed<boolean>(() => clipboard.copied.value);
 
 /**
- *
+ * Normalize clipboard MIME types for native and custom formats.
  * @param type
+ * @returns
  */
 function prepareType(type: string) {
     if (['text/plain', 'text/html', 'image/png', 'image/svg+xml'].includes(type)) {
@@ -72,8 +73,7 @@ function prepareType(type: string) {
 }
 
 /**
- *
- * @param content
+ * Handle copy events for copy.
  */
 function onCopy() {
     const content: { [key: string]: Blob } = {};

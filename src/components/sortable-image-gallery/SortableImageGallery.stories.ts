@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
-import { componentSummary } from '../../stories/component-documentation';
-import SortableImageGalleryDemo from '../../stories/SortableImageGalleryDemo.vue';
+import SortableImageGalleryDemo from '../../../.storybook/stories/SortableImageGalleryDemo.vue';
+import { componentSummary } from '../../../docs/shared/component-documentation';
 import { SortableImageGallery } from './index';
 
 const meta = {
@@ -27,14 +27,28 @@ const meta = {
         showPrimary: { control: 'boolean' },
         disabled: { control: 'boolean' },
     },
+    /**
+     * Render the sortable image gallery example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { SortableImageGalleryDemo },
+        /**
+         * Initialize sortable image gallery state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<SortableImageGalleryDemo :args="args" />',
     }),
 } satisfies Meta<typeof SortableImageGallery>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+    /**
+     * Verify the sortable image gallery story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const next = canvasElement.querySelector<HTMLElement>(
             '[data-id="cover"] [data-slot="attachment-move-next"]',

@@ -25,8 +25,17 @@ export interface UiDirectiveOptions {
     currency?: string;
     tinymce?: TinymceOptions;
 }
-/** Creates app-local formatters. No window/document access occurs until a directive mounts. */
+
+/**
+ * Creates app-local formatters. No window/document access occurs until a directive mounts.
+ * @param options
+ * @returns
+ */
 export function createUiDirectives(options: UiDirectiveOptions = {}) {
+    /**
+     * Resolve and normalize the locale used by formatting directives.
+     * @returns
+     */
     const locale = () => (toValue(options.locale) ?? 'de-DE').replaceAll('_', '-');
     return {
         tinymce: vTinymce,
@@ -38,8 +47,16 @@ export function createUiDirectives(options: UiDirectiveOptions = {}) {
         'number-format': createNumberFormatDirective(locale),
     };
 }
+
+/**
+ * Register the configured Miru directives on the Vue application.
+ * @param app
+ * @param options
+ */
 export function installUiDirectives(app: App, options: UiDirectiveOptions = {}): void {
-    if (options.tinymce) configureTinymce(options.tinymce);
+    if (options.tinymce) {
+        configureTinymce(options.tinymce);
+    }
     const directives = createUiDirectives(options);
     app.directive('tinymce', directives.tinymce);
     app.directive('click-outside', directives['click-outside']);
@@ -51,9 +68,17 @@ export function installUiDirectives(app: App, options: UiDirectiveOptions = {}):
     app.directive('resize', directives.resize);
 }
 
-/** Standalone Vue plugin; by default reads this app's installed Miru configuration. */
+/**
+ * Standalone Vue plugin; by default reads this app's installed Miru configuration.
+ * @param options
+ * @returns
+ */
 export function createMiruDirectives(options?: UiDirectiveOptions): Plugin {
     return {
+        /**
+         * Install the plugin and provide its configuration to the Vue application.
+         * @param app
+         */
         install(app) {
             const config = options ?? app.runWithContext(() => inject(miruOptionsKey, {}));
             const i18n = createI18nContext(config);

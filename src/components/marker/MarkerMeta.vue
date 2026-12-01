@@ -10,7 +10,8 @@
         </p>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 import { useI18n } from '../../composables/useI18n';

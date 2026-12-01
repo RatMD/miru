@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import {
+    adonisAdapter,
     adaptLucidList,
     adaptLucidPagination,
     serializeLucidQuery,
@@ -16,6 +17,11 @@ import {
 import { normalizeDataTableList } from '../src/components/data-table/normalization.ts';
 import { dataTableRowId } from '../src/components/data-table/selection.ts';
 
+/**
+ * Create the default pagination configuration.
+ * @param overrides
+ * @returns
+ */
 const pagination = (overrides = {}) => ({
     data: [{ id: 'record-1' }],
     meta: { currentPage: 2, lastPage: 3, perPage: 20, total: 45, ...overrides },
@@ -64,7 +70,7 @@ test('Laravel paginator fills the Miru contract and preserves server URLs and li
         order: 'DESC',
         search: 'project',
     });
-    assert.strictEqual(normalizeDataTableList(list, 'default'), list);
+    assert.strictEqual(normalizeDataTableList(list), list);
 });
 
 test('Lucid metadata normalizes ranges and synthesizes usable pager URLs without mutating source', () => {
@@ -96,12 +102,12 @@ test('format selection preserves the MIRU contract and normalizes Lucid state in
         filters: { search: 'motor', brands: ['a', 'b'] },
         state: { orderBy: 'name', order: 'desc' },
     };
-    const normalized = normalizeDataTableList(source, 'lucid');
+    const normalized = normalizeDataTableList(source, adonisAdapter());
     assert.equal(normalized.state.order, 'DESC');
     assert.equal(normalized.state.order_by, 'name');
     assert.equal(normalized.state.search, 'motor');
     assert.equal(normalized.state.page, 2);
-    assert.strictEqual(normalizeDataTableList(normalized, 'default'), normalized);
+    assert.strictEqual(normalizeDataTableList(normalized), normalized);
     assert.equal(
         adaptLucidList({ ...source, state: { search: 'term' }, filters: {} }).filters.search,
         'term',
@@ -121,6 +127,11 @@ test('Lucid query serialization leaves endpoint naming and domain-specific filte
     });
     const custom = serializeLucidQuery(state, filters, {
         perPageKey: 'limit',
+        /**
+         * Serialize structured filters using the endpoint conventions.
+         * @param values
+         * @returns
+         */
         serializeFilters: (values) => ({
             brands: values.brands.join(','),
             sizeMin: values.size.from,
@@ -153,8 +164,9 @@ test('filter drafts isolate cancellation, preserve zero and remove empty values'
     copy.to = 20;
     assert.equal(range.to, 10);
     assert.equal(hasFilterValue({ from: 0, to: '' }), true);
-    for (const value of [[], { from: '', to: '' }, undefined, null, ''])
+    for (const value of [[], { from: '', to: '' }, undefined, null, '']) {
         assert.equal(hasFilterValue(value), false);
+    }
     assert.equal(appliedFilterValue([]), undefined);
     assert.equal(appliedFilterValue('__all__'), undefined);
     assert.deepEqual(appliedFilterValue({ from: 0, to: '' }), { from: 0, to: undefined });
@@ -169,8 +181,9 @@ test('range validation rejects inverted, nonfinite and impossible calendar bound
         { to: 101 },
         { from: 'Infinity' },
         { from: 'bad' },
-    ])
+    ]) {
         assert.equal(filterRangeInvalid(numbers, value), true);
+    }
     const dates = { type: 'date-range', options: [] };
     assert.equal(filterRangeInvalid(dates, { from: '2026-10-25', to: '2026-10-25' }), false);
     assert.equal(filterRangeInvalid(dates, { from: '2026-02-30' }), true);
@@ -195,7 +208,7 @@ const { readFile } = await import('node:fs/promises');
 const ts = (await import('typescript')).default;
 const { ref, toValue, unref } = await import('vue');
 const { computed } = await import('vue');
-const { resolveDataTableAdapter } = await import('../src/components/data-table/normalization.ts');
+const { defaultDataTableAdapter } = await import('../src/components/data-table/normalization.ts');
 const querySource = await readFile(
     new URL('../src/components/data-table/useDataTableQuery.ts', import.meta.url),
     'utf8',
@@ -203,6 +216,12 @@ const querySource = await readFile(
 const queryOutput = ts.transpileModule(querySource.replace(/^import[\s\S]*?;\r?\n/gm, ''), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
+
+/**
+ * Create the query test fixture.
+ * @param options
+ * @returns
+ */
 function queryFixture(options = {}) {
     const exports = {};
     const calls = [];
@@ -216,8 +235,20 @@ function queryFixture(options = {}) {
         queryOutput,
     )(
         exports,
-        () => ({ visit: (url, { data, ...options }) => calls.push([url, data, options]) }),
-        (format) => computed(() => resolveDataTableAdapter(toValue(format) ?? 'default')),
+        () => ({
+            /**
+             * Navigate to the requested URL using the configured transport.
+             * @param url
+             * @param param1
+             * @returns
+             */
+            visit: (url, { data, ...options }) => calls.push([url, data, options]),
+        }),
+        (adapter) =>
+            computed(() => {
+                const value = toValue(adapter);
+                return value && value !== 'default' ? value : defaultDataTableAdapter;
+            }),
         toValue,
         unref,
     );
@@ -229,18 +260,35 @@ function queryFixture(options = {}) {
     });
     const controller = exports.useDataTableQuery({
         list,
+        /**
+         * Handle navigate events for data table.
+         */
         onNavigate: () => {
             cleared++;
         },
         ...options,
     });
-    return { ...controller, calls, cleared: () => cleared };
+    return {
+        ...controller,
+        calls,
+        /**
+         * Read how often the fixture cleared its selection.
+         * @returns
+         */
+        cleared: () => cleared,
+    };
 }
 test('raw transport callbacks are called only on navigation and locks prevent both navigation and selection clearing', () => {
     const disabled = ref(true);
     const visits = [];
     const fixture = queryFixture({
         disabled,
+        /**
+         * Handle the requested table query using the host callback.
+         * @param state
+         * @param filters
+         * @returns
+         */
         queryHandler: (state, filters) => visits.push({ state, filters }),
     });
     assert.equal(visits.length, 0);
@@ -266,8 +314,14 @@ test('raw serializers receive normalized state exactly once and retain the MIRU 
         assert.deepEqual(legacy.calls[0][2].only, ['list']);
         let serializations = 0;
         const custom = queryFixture({
-            dataFormat: 'lucid',
+            dataAdapter: adonisAdapter(),
             queryProps: ['items'],
+            /**
+             * Serialize the current table state and filters for navigation.
+             * @param state
+             * @param filters
+             * @returns
+             */
             querySerializer: (state, filters) => {
                 serializations++;
                 return serializeLucidQuery(state, filters, { perPageKey: 'limit' });
@@ -278,11 +332,14 @@ test('raw serializers receive normalized state exactly once and retain the MIRU 
         assert.equal(custom.calls[0][1].limit, 50);
         assert.equal(custom.calls[0][1].order, 'asc');
         assert.deepEqual(custom.calls[0][2].only, ['items']);
-        const lucid = queryFixture({ dataFormat: 'lucid' });
+        const lucid = queryFixture({ dataAdapter: adonisAdapter() });
         lucid.visitPage(2);
         assert.equal(lucid.calls[0][2].only, undefined);
     } finally {
-        if (originalWindow === undefined) delete globalThis.window;
-        else globalThis.window = originalWindow;
+        if (originalWindow === undefined) {
+            delete globalThis.window;
+        } else {
+            globalThis.window = originalWindow;
+        }
     }
 });

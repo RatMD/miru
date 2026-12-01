@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { skeletonApiCopy } from '../../stories/skeleton-documentation';
-import { SkeletonDocs } from '../../stories/SkeletonDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { SkeletonDocs } from '../../../.storybook/stories/SkeletonDocs';
+import { skeletonApiCopy } from '../../../docs/shared/skeleton-documentation';
 import { Skeleton } from './index';
 const meta = {
     ...componentControls('Skeleton'),

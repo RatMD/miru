@@ -15,7 +15,8 @@
         </ToastViewport>
     </ToastProvider>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ToasterProps } from './types';
 import { ToastProvider } from 'reka-ui';
 import { onBeforeUnmount, shallowRef, watch } from 'vue';

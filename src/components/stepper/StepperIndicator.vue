@@ -15,7 +15,8 @@
         </slot>
     </StepperIndicator>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { Component, HTMLAttributes } from 'vue';
 import { IconAlertCircle, IconCheck } from '@tabler/icons-vue';
 import { StepperIndicator } from 'reka-ui';
@@ -28,7 +29,9 @@ const props = withDefaults(
 );
 const group = inject(stepperKey);
 const item = inject(stepperItemKey);
-if (!group || !item) throw new Error('StepperIndicator must be inside StepperItem.');
+if (!group || !item) {
+    throw new Error('StepperIndicator must be inside StepperItem.');
+}
 const active = computed(() => group.current.value === item.step.value);
 const completed = item.completed;
 </script>

@@ -71,6 +71,11 @@ const xlSpans: Record<FormColumnSpan, string> = {
     12: 'xl:col-span-12',
 };
 
+/**
+ * Resolve responsive grid classes for a form field span.
+ * @param span
+ * @returns
+ */
 export function formSpanClasses(span: FormColumnSpan | ResponsiveFormSpan = 12): string[] {
     if (typeof span === 'number') {
         return [baseSpans[12], mdSpans[span]];

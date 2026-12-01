@@ -17,12 +17,37 @@ after(() => server.close());
 const { createMiru, MiruPlugin } = await server.ssrLoadModule('/src/miru.ts');
 
 test('PageRoot renders on the server with the default Reka toast host without retaining page notices', async () => {
-    const ui=createMiru({plugins:false,pageToasts:[{id:'private-ssr',status:'success',title:'Private server notice',description:null,duration:null,closable:true}]});
-    const app=createSSRApp({render:()=>ui.wrap({render:()=>h('main','Application content')})});
+    const ui = createMiru({
+        plugins: false,
+        pageToasts: [
+            {
+                id: 'private-ssr',
+                status: 'success',
+                title: 'Private server notice',
+                description: null,
+                duration: null,
+                closable: true,
+            },
+        ],
+    });
+    const app = createSSRApp({
+        /**
+         * Render the installation example.
+         * @returns
+         */
+        render: () =>
+            ui.wrap({
+                /**
+                 * Render the installation example.
+                 * @returns
+                 */
+                render: () => h('main', 'Application content'),
+            }),
+    });
     app.use(ui);
-    const html=await renderToString(app);
-    assert.match(html,/<main>Application content<\/main>/);
-    assert.doesNotMatch(html,/Private server notice/);
+    const html = await renderToString(app);
+    assert.match(html, /<main>Application content<\/main>/);
+    assert.doesNotMatch(html, /Private server notice/);
 });
 const { useMiru } = await server.ssrLoadModule('/src/composables/useMiru.ts');
 const { translateI18n } = await server.ssrLoadModule('/src/plugins/i18n.ts');
@@ -34,6 +59,11 @@ const { default: ContextProvider } = await server.ssrLoadModule(
     '/src/components/provider/ContextProvider.vue',
 );
 
+/**
+ * Read the configuration provided by the current context.
+ * @param app
+ * @returns
+ */
 function readContext(app) {
     return app.runWithContext(() => useMiru());
 }
@@ -42,12 +72,25 @@ test('form adapter defaults and configure overrides remain local to each app', (
     const first = createApp({});
     const second = createApp({});
     const adapter = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
         async submit() {
             return { status: 'success', result: true };
         },
     };
     first.use(createMiru({ plugins: false, formAdapter: adapter }));
-    second.use(createMiru({ plugins: false, configure: () => ({ formAdapter: 'ajax' }) }));
+    second.use(
+        createMiru({
+            plugins: false,
+            /**
+             * Apply the supplied configuration to the current integration.
+             * @returns
+             */
+            configure: () => ({ formAdapter: 'ajax' }),
+        }),
+    );
     assert.equal(readContext(first).options.formAdapter, adapter);
     assert.equal(readContext(second).options.formAdapter, 'ajax');
 });
@@ -61,6 +104,11 @@ test('separate Vue apps have independent reactive locales, translators and curre
             locale,
             currency: 'CHF',
             directives: false,
+            /**
+             * Resolve a translated message for the current locale.
+             * @param key
+             * @returns
+             */
             translate: (key) => (key === 'host.label' ? 'Host' : key),
         }),
     );
@@ -86,6 +134,13 @@ test('host pluralization receives count and replacements', () => {
     app.use(
         createMiru({
             directives: false,
+            /**
+             * Resolve the plural form of a translated message.
+             * @param key
+             * @param count
+             * @param values
+             * @returns
+             */
             translateChoice: (key, count, values) =>
                 key === 'host.count' ? count + ':' + values.name : undefined,
         }),
@@ -97,6 +152,11 @@ test('the root wrapper preserves component props and provider overrides during S
     const ui = createMiru({ locale: 'en', directives: false, toast: false });
     const probe = {
         props: ['title'],
+        /**
+         * Initialize installation state and expose its bindings.
+         * @param props
+         * @returns
+         */
         setup: (props) => {
             const ui = useMiru();
             return () =>
@@ -104,17 +164,38 @@ test('the root wrapper preserves component props and provider overrides during S
         },
     };
     const content = {
+        /**
+         * Initialize installation state and expose its bindings.
+         * @returns
+         */
         setup: () => () =>
             h(
                 ContextProvider,
                 {
                     locale: 'de_DE',
+                    /**
+                     * Resolve a translated message for the current locale.
+                     * @param key
+                     * @returns
+                     */
                     translate: (key) => (key === 'host.label' ? 'Lokal' : undefined),
                 },
-                { default: () => h(probe, { title: 'Passed' }) },
+                {
+                    /**
+                     * Render the default slot content.
+                     * @returns
+                     */
+                    default: () => h(probe, { title: 'Passed' }),
+                },
             ),
     };
-    const app = createSSRApp({ render: () => ui.wrap(content) });
+    const app = createSSRApp({
+        /**
+         * Render the installation example.
+         * @returns
+         */
+        render: () => ui.wrap(content),
+    });
     app.use(ui);
     assert.match(await renderToString(app), /Passed:de-DE:Lokal/);
 });
@@ -125,6 +206,12 @@ test('directive locale changes refresh the latest value and stop after unmount',
     app.use(createMiru({ locale }));
     const price = app.directive('price');
     const el = { textContent: '', dataset: {} };
+
+    /**
+     * Create the default binding configuration.
+     * @param value
+     * @returns
+     */
     const binding = (value) => ({ value, modifiers: {} });
     price.mounted(el, binding(12.5));
     price.updated(el, binding(45.5));
@@ -173,12 +260,22 @@ test('Inertia installation can render before the initial page props exist', asyn
     const { inertiaAdapter } = await server.ssrLoadModule('/src/adapters/inertia.ts');
     const ui = createMiru({ adapter: inertiaAdapter(), directives: false });
     const probe = {
+        /**
+         * Initialize installation state and expose its bindings.
+         * @returns
+         */
         setup() {
             const context = useMiru();
             return () => h('p', context.locale.value);
         },
     };
-    const app = createSSRApp({ render: () => ui.wrap(probe) });
+    const app = createSSRApp({
+        /**
+         * Render the installation example.
+         * @returns
+         */
+        render: () => ui.wrap(probe),
+    });
     app.use(ui);
     // PageRoot's immediate toast watcher runs before the Inertia child initializes usePage().props.
     assert.match(await renderToString(app), /<p>en<\/p>/);
@@ -211,6 +308,11 @@ test('configure runs once in app context before formatters and can return overri
     app.provide(host, 'injected');
     let calls = 0;
     const plugin = createMiru({
+        /**
+         * Apply the supplied configuration to the current integration.
+         * @param param0
+         * @returns
+         */
         configure({ app: target, options }) {
             calls++;
             assert.equal(target, app);
@@ -251,6 +353,10 @@ test('manual plugins and custom configure installation preserve host-owned setti
     custom.use(
         createMiru({
             plugins: false,
+            /**
+             * Apply the supplied configuration to the current integration.
+             * @param param0
+             */
             configure({ app }) {
                 app.use(
                     createMiruI18n({ locale: 'fr', messages: { fr: { greeting: 'Bonjour' } } }),
@@ -272,7 +378,16 @@ test('automatic plugins can be selected independently and configure rejects asyn
     assert.ok(manual.directive('price'));
     assert.equal(readContext(manual).locale.value, 'en');
     assert.throws(
-        () => createApp({}).use(createMiru({ configure: async () => ({ locale: 'de' }) })),
+        () =>
+            createApp({}).use(
+                createMiru({
+                    /**
+                     * Apply the supplied configuration to the current integration.
+                     * @returns
+                     */
+                    configure: async () => ({ locale: 'de' }),
+                }),
+            ),
         /must be synchronous/,
     );
 });
@@ -299,10 +414,25 @@ test('adapter locale, parameters and pluralization stay reactive without a libra
             directives: false,
             i18n: {
                 locale,
+                /**
+                 * Resolve a translated message for the current locale.
+                 * @param key
+                 * @param parameters
+                 * @param active
+                 * @returns
+                 */
                 translate(key, parameters, active) {
                     seen.push([key, parameters, active]);
                     return key === 'host.greeting' ? `${active}:${parameters.name}` : key;
                 },
+                /**
+                 * Resolve the plural form of a translated message.
+                 * @param key
+                 * @param count
+                 * @param parameters
+                 * @param active
+                 * @returns
+                 */
                 translateChoice(key, count, parameters, active) {
                     return key === 'host.count'
                         ? `${active}:${count}:${parameters.name}`
@@ -342,10 +472,31 @@ test('custom dictionaries support locale variants, reactive replacement and fall
 
 test('provider locale is passed to inherited host adapters without changing sibling trees', async () => {
     const app = createSSRApp({
+        /**
+         * Render the installation example.
+         * @returns
+         */
         render: () =>
-            h('main', [h(ContextProvider, { locale: 'de' }, { default: () => h(probe) }), h(probe)]),
+            h('main', [
+                h(
+                    ContextProvider,
+                    { locale: 'de' },
+                    {
+                        /**
+                         * Render the default slot content.
+                         * @returns
+                         */
+                        default: () => h(probe),
+                    },
+                ),
+                h(probe),
+            ]),
     });
     const probe = {
+        /**
+         * Initialize installation state and expose its bindings.
+         * @returns
+         */
         setup() {
             const context = useI18n();
             return () => h('span', context.t('label'));
@@ -355,7 +506,16 @@ test('provider locale is passed to inherited host adapters without changing sibl
         createMiru({
             locale: 'en',
             directives: false,
-            i18n: { translate: (key, parameters, locale) => `${locale}:${key}` },
+            i18n: {
+                /**
+                 * Resolve a translated message for the current locale.
+                 * @param key
+                 * @param parameters
+                 * @param locale
+                 * @returns
+                 */
+                translate: (key, parameters, locale) => `${locale}:${key}`,
+            },
         }),
     );
     assert.match(await renderToString(app), /<span>de:label<\/span>.*<span>en:label<\/span>/);
@@ -364,7 +524,9 @@ test('provider locale is passed to inherited host adapters without changing sibl
 test('Inertia respects an explicit adapter locale before its page default', async () => {
     const { inertiaAdapter } = await server.ssrLoadModule('/src/adapters/inertia.ts');
     const app = createApp({});
-    app.use(createMiru({ adapter: inertiaAdapter(), directives: false, i18n: { locale: 'fr_CA' } }));
+    app.use(
+        createMiru({ adapter: inertiaAdapter(), directives: false, i18n: { locale: 'fr_CA' } }),
+    );
     assert.equal(readContext(app).locale.value, 'fr-CA');
 });
 
@@ -387,20 +549,52 @@ test('Inertia integration supplies forms and navigation while plain apps remain 
 
 test('host adapters supply reactive defaults with explicit and configure overrides', async () => {
     const locale = ref('de');
-    const transport = { async submit() { return { status: 'success', result: true }; } };
-    const override = { async submit() { return { status: 'success', result: false }; } };
-    const navigation = { visit() {} };
-    const adapter = { locale, formAdapter: transport, formAdapters: { inertia: transport }, navigation };
+    const transport = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
+        async submit() {
+            return { status: 'success', result: true };
+        },
+    };
+    const override = {
+        /**
+         * Submit the current payload through the configured adapter.
+         * @returns
+         */
+        async submit() {
+            return { status: 'success', result: false };
+        },
+    };
+    const navigation = {
+        /**
+         * Navigate to the requested URL using the configured transport.
+         */
+        visit() {},
+    };
+    const adapter = {
+        locale,
+        formAdapter: transport,
+        formAdapters: { inertia: transport },
+        navigation,
+    };
     const first = createApp({});
     const second = createApp({});
     first.use(createMiru({ adapter, directives: false }));
-    second.use(createMiru({
-        adapter,
-        directives: false,
-        locale: 'fr',
-        formAdapters: { inertia: override },
-        configure: () => ({ formAdapter: override }),
-    }));
+    second.use(
+        createMiru({
+            adapter,
+            directives: false,
+            locale: 'fr',
+            formAdapters: { inertia: override },
+            /**
+             * Apply the supplied configuration to the current integration.
+             * @returns
+             */
+            configure: () => ({ formAdapter: override }),
+        }),
+    );
     assert.equal(readContext(first).locale.value, 'de');
     locale.value = 'en';
     await nextTick();
@@ -416,18 +610,41 @@ test('host adapters supply reactive defaults with explicit and configure overrid
 });
 
 test('form navigation links render ordinary anchors or the app-local host link', async () => {
-    const { default: NavigationLink } = await server.ssrLoadModule('/src/components/anchor/NavigationLink.vue');
+    const { default: NavigationLink } = await server.ssrLoadModule(
+        '/src/components/anchor/NavigationLink.vue',
+    );
     const hostLink = {
         inheritAttrs: false,
+        /**
+         * Initialize installation state and expose its bindings.
+         * @param _props
+         * @param param1
+         * @returns
+         */
         setup(_props, { attrs, slots }) {
             return () => h('a', { ...attrs, 'data-router': 'host' }, slots.default?.());
         },
     };
     for (const link of [undefined, hostLink]) {
         const app = createSSRApp({
-            render: () => h(NavigationLink, { href: '/cancel', 'aria-label': 'Cancel form' }, () => 'Cancel'),
+            /**
+             * Render the installation example.
+             * @returns
+             */
+            render: () =>
+                h(NavigationLink, { href: '/cancel', 'aria-label': 'Cancel form' }, () => 'Cancel'),
         });
-        app.use(createMiruConfig({ navigation: { link, visit() {} } }));
+        app.use(
+            createMiruConfig({
+                navigation: {
+                    link,
+                    /**
+                     * Navigate to the requested URL using the configured transport.
+                     */
+                    visit() {},
+                },
+            }),
+        );
         const html = await renderToString(app);
         assert.match(html, /href="\/cancel"/);
         assert.match(html, /aria-label="Cancel form"/);

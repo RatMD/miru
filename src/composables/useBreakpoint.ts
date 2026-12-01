@@ -1,4 +1,3 @@
-import type { BreakpointMap, BreakpointValue } from '../constants/breakpoints';
 import type { ScreenOrientation } from './useClient';
 import type { MaybeRefOrGetter } from 'vue';
 import {
@@ -12,9 +11,21 @@ import {
     watch,
     getCurrentInstance,
 } from 'vue';
-import { defaultBreakpoints } from '../constants/breakpoints';
 import { miruOptionsKey } from '../miru';
 import { useClient } from './useClient';
+
+/** Default viewport thresholds in CSS pixels, including the legacy small-screen names. */
+const defaultBreakpoints = Object.freeze({
+    xxs: 364,
+    xs: 576,
+    sm: 640,
+    md: 768,
+    lg: 1024,
+    xl: 1280,
+    xxl: 1536,
+});
+type BreakpointMap = Readonly<Record<string, number>>;
+type BreakpointValue = number | string | null;
 
 interface BreakpointOptions {
     min?: BreakpointValue;
@@ -27,14 +38,24 @@ interface BreakpointOptions {
     ssrHeight?: number;
 }
 
-/** Resolve reactive viewport rules using local, app-configured or default thresholds. */
+/**
+ * Resolve reactive viewport rules using local, app-configured or default thresholds.
+ * @param options
+ * @returns
+ */
 function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
     const config = hasInjectionContext() ? inject(miruOptionsKey, {}) : {};
     const client = useClient();
     const settings = computed(() => toValue(options));
     const cssBreakpoints = shallowRef<BreakpointMap>({});
+
+    /**
+     * Read resolved theme token values from the current document.
+     */
     function readTokens() {
-        if (typeof document === 'undefined') return;
+        if (typeof document === 'undefined') {
+            return;
+        }
         const style = getComputedStyle(document.documentElement);
         const fontSize = Number.parseFloat(style.fontSize) || 16;
         const values: Record<string, number> = {};
@@ -45,11 +66,17 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
         })) {
             const raw = style.getPropertyValue(`--ui-breakpoint-${name}`).trim();
             const match = raw.match(/^(\d+(?:\.\d+)?)(px|rem)?$/);
-            if (match) values[name] = Number(match[1]) * (match[2] === 'rem' ? fontSize : 1);
+            if (match) {
+                values[name] = Number(match[1]) * (match[2] === 'rem' ? fontSize : 1);
+            }
         }
         cssBreakpoints.value = values;
     }
     let observer: MutationObserver | undefined;
+
+    /**
+     * Observe theme changes and refresh the resolved token values.
+     */
     function observeTokens() {
         readTokens();
         observer = new MutationObserver(readTokens);
@@ -59,8 +86,11 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
         });
         observer.observe(document.head, { childList: true, subtree: true, characterData: true });
     }
-    if (getCurrentInstance()) onMounted(observeTokens);
-    else if (typeof document !== 'undefined') observeTokens();
+    if (getCurrentInstance()) {
+        onMounted(observeTokens);
+    } else if (typeof document !== 'undefined') {
+        observeTokens();
+    }
     onScopeDispose(() => observer?.disconnect(), true);
     watch(() => client.screen.width, readTokens);
     const breakpoints = computed(() => ({
@@ -84,7 +114,12 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
     );
     const ready = computed(() => client.isSupported.value || settings.value.ssrWidth !== undefined);
 
-    /** Resolve a named threshold; reject misspellings instead of silently matching everything. */
+    /**
+     * Resolve a named threshold; reject misspellings instead of silently matching everything.
+     * @param value
+     * @returns
+     * @throws {RangeError}
+     */
     function resolve(value: BreakpointValue): number {
         const result =
             typeof value === 'number'
@@ -97,6 +132,13 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
         }
         return result;
     }
+
+    /**
+     * Check whether the ready viewport width falls between the supplied bounds.
+     * @param min
+     * @param max
+     * @returns
+     */
     function between(min?: BreakpointValue, max?: BreakpointValue): boolean {
         return (
             ready.value &&
@@ -118,6 +160,9 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
     );
 
     return {
+        /**
+         * Release the resources owned by this instance.
+         */
         dispose: () => {
             observer?.disconnect();
             client.dispose();
@@ -131,10 +176,20 @@ function useBreakpoint(options: MaybeRefOrGetter<BreakpointOptions> = {}) {
         ready,
         resolve,
         between,
+        /**
+         * Track whether the viewport meets the supplied minimum breakpoint.
+         * @param value
+         * @returns
+         */
         greaterOrEqual: (value: BreakpointValue) => computed(() => between(value)),
+        /**
+         * Track whether the viewport is below the supplied breakpoint.
+         * @param value
+         * @returns
+         */
         smaller: (value: BreakpointValue) => computed(() => between(undefined, value)),
     };
 }
 
-export { useBreakpoint };
-export type { BreakpointOptions };
+export { defaultBreakpoints, useBreakpoint };
+export type { BreakpointMap, BreakpointValue, BreakpointOptions };

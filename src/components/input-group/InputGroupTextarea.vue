@@ -9,7 +9,7 @@
         " />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
 import { Textarea } from '../textarea';

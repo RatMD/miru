@@ -43,6 +43,7 @@ for (const removed of [
     './form-adapters/inertia',
     './plugins/inertia',
     './support/navigation',
+    './composables/useCalendarBooking',
 ]) {
     await assert.rejects(import(manifest.name + removed.slice(1)), (error) =>
         ['ERR_PACKAGE_PATH_NOT_EXPORTED', 'ERR_MODULE_NOT_FOUND'].includes(error.code),
@@ -57,8 +58,10 @@ for (const [subpath, entry] of Object.entries(manifest.exports)) {
         continue;
     }
 
-    // Expand against the files npm will actually ship, then verify JS and types together.
-    const [prefix, suffix] = targets.import.slice(2).split('*');
+    // Expand against the files npm will actually ship, including CSS-only patterns.
+    const runtimeTarget = targets.import ?? targets.default;
+    assert.equal(typeof runtimeTarget, 'string', `Missing runtime export: ${subpath}`);
+    const [prefix, suffix] = runtimeTarget.slice(2).split('*');
     const modules = paths
         .filter((path) => path.startsWith(prefix) && path.endsWith(suffix))
         .map((path) => path.slice(prefix.length, -suffix.length));
@@ -71,12 +74,17 @@ for (const [subpath, entry] of Object.entries(manifest.exports)) {
         }
         assert.equal(
             import.meta.resolve(specifier),
-            new URL('../' + targets.import.replace('*', name), import.meta.url).href,
+            new URL('../' + runtimeTarget.replace('*', name), import.meta.url).href,
             `Incorrect runtime resolution: ${specifier}`,
         );
-        const module = await import(specifier);
-        if (subpath.startsWith('./support/')) {
-            assert.ok(!('default' in module), `Support modules use named exports: ${specifier}`);
+        if (!runtimeTarget.endsWith('.css')) {
+            const module = await import(specifier);
+            if (subpath.startsWith('./support/')) {
+                assert.ok(
+                    !('default' in module),
+                    `Support modules use named exports: ${specifier}`,
+                );
+            }
         }
         const resolved = ts.resolveModuleName(
             specifier,
@@ -100,15 +108,33 @@ for (const [, value] of stylesheet.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g
     const asset = new URL(value, 'file:///dist/style.css').pathname.slice(1);
     assert.ok(paths.includes(asset), 'Missing packaged font: ' + asset);
 }
-for (const removed of ['./support/propertyNumberFormat', './support/richText', './support/utils'])
+for (const removed of ['./support/propertyNumberFormat', './support/richText', './support/utils']) {
     await assert.rejects(import(manifest.name + removed.slice(1)), {
         code: 'ERR_MODULE_NOT_FOUND',
     });
+}
 const helpers = await import('../dist/support.js');
 const entry = await import(manifest.name + '/miru');
 const composables = await import(manifest.name + '/composables');
 const layouts = await import(manifest.name + '/layouts');
 const root = await import(manifest.name);
+assert.equal(typeof root.TimeSlots, 'object');
+assert.equal(typeof root.useTimeSlots, 'function');
+assert.ok(!('CalendarBooking' in root) && !('useCalendarBooking' in root));
+// Framework conversion helpers belong exclusively to their optional adapter entries.
+for (const [adapter, names] of [
+    ['adonis', ['adonisAdapter', 'adaptLucidList', 'adaptLucidPagination', 'serializeLucidQuery']],
+    ['laravel', ['laravelAdapter', 'adaptLaravelList', 'adaptLaravelPagination']],
+]) {
+    const backend = await import(manifest.name + '/adapters/' + adapter);
+    for (const name of names) {
+        assert.equal(typeof backend[name], 'function', `Missing adapter export: ${name}`);
+        assert.ok(!(name in root), `Backend helper leaked into core: ${name}`);
+    }
+}
+for (const name of ['normalizePagination', 'normalizeDataTableList', 'serializeMiruQuery']) {
+    assert.equal(typeof root[name], 'function', `Missing native DataTable helper: ${name}`);
+}
 for (const name of ['AuthPage', 'DashboardPage', 'PageRoot']) {
     assert.equal(typeof layouts[name], 'object', `Missing layout: ${name}`);
     assert.equal(root[name], layouts[name], `Root layout export differs: ${name}`);
@@ -120,7 +146,7 @@ for (const name of [
     'EditorFrame',
     'EditorJson',
     'EditorMarkdown',
-    'FloatingAppBar',
+    'AppBar',
     'Anchor',
     'Code',
     'Kbd',

@@ -18,7 +18,8 @@
             @click="interactive && emit('click', $event)" />
     </Transition>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 import { cn } from '../../support/classNames';
@@ -44,10 +45,20 @@ const props = withDefaults(
         faded: false,
         color: 'rgb(0 0 0 / 0.2)',
         interactive: false,
+        /**
+         * Create the default origin configuration.
+         * @returns
+         */
         origin: () => ({ x: '50%', y: '50%' }),
     },
 );
 const emit = defineEmits<{ click: [event: MouseEvent] }>();
+
+/**
+ * Convert a numeric dimension to pixels while retaining CSS lengths.
+ * @param value
+ * @returns
+ */
 const length = (value: string | number) => (typeof value === 'number' ? `${value}px` : value);
 const amount = computed(() =>
     typeof props.blur === 'number'
@@ -66,6 +77,7 @@ const surfaceStyle = computed<CSSProperties>(() => ({
     '--backdrop-origin-y': length(props.origin.y),
 }));
 </script>
+
 <style scoped>
 .miru-backdrop[data-faded='true'] {
     --backdrop-mask: radial-gradient(

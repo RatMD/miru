@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { codeApiCopy } from '../../stories/code-documentation';
-import { CodeDocs } from '../../stories/CodeDocs';
-import { componentDescription } from '../../stories/component-descriptions';
+import { CodeDocs } from '../../../.storybook/stories/CodeDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { codeApiCopy } from '../../../docs/shared/code-documentation';
 import { inlineColorVariants } from '../inline-variants';
 import { ContextProvider } from '../provider';
 import { Code } from './index';
@@ -38,8 +38,17 @@ const meta = {
         prefixVariant: { control: 'select', options: [undefined, ...inlineColorVariants] },
         copyTarget: { control: 'select', options: ['all', 'button'] },
     },
+    /**
+     * Render the code example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { Code },
+        /**
+         * Initialize code state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<p>Run <Code v-bind="args" /> to get started.</p>',
     }),
@@ -66,6 +75,10 @@ export const CopyButton: StoryObj = {
     args: { prefix: '$', prefixVariant: 'accent', copyable: true, copyTarget: 'button' },
 };
 export const CopyFeedback: StoryObj = {
+    /**
+     * Render the code example.
+     * @returns
+     */
     render: () => ({
         components: { Code, ContextProvider },
         template: `<div class="flex flex-col items-start gap-6">
@@ -73,12 +86,22 @@ export const CopyFeedback: StoryObj = {
             <ContextProvider locale="de"><Code copyable copy-target="button" prefix="$" prefix-variant="accent" value="npm install @rat.md/miru" /></ContextProvider>
         </div>`,
     }),
+    /**
+     * Verify the code story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
         const writes: string[] = [];
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
             value: {
+                /**
+                 * Write the supplied text to the clipboard.
+                 * @param text
+                 * @returns
+                 */
                 writeText: async (text: string) => {
                     writes.push(text);
                 },
@@ -86,6 +109,7 @@ export const CopyFeedback: StoryObj = {
         });
         try {
             const canvas = within(canvasElement);
+            await canvas.findByRole('button', { name: 'Daten kopieren' });
             for (const [label, result] of [
                 ['Copy data', 'Data copied'],
                 ['Daten kopieren', 'Daten kopiert'],
@@ -120,25 +144,47 @@ export const CopyFeedback: StoryObj = {
     },
 };
 export const Variants: StoryObj = {
+    /**
+     * Render the code example.
+     * @returns
+     */
     render: () => ({
         components: { Code },
+        /**
+         * Initialize code state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ variants: inlineColorVariants }),
         template:
             '<div class="flex flex-wrap gap-4"><Code v-for="variant in variants" :key="variant" :variant="variant" :value="variant" /></div>',
     }),
 };
 export const SlotContent: StoryObj = {
+    /**
+     * Render the code example.
+     * @returns
+     */
     render: () => ({
         components: { Code },
         template:
             '<Code copyable prefix="$" prefix-variant="accent">npm install @rat.md/miru</Code>',
     }),
+    /**
+     * Verify the code story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
         const writes: string[] = [];
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
             value: {
+                /**
+                 * Write the supplied text to the clipboard.
+                 * @param value
+                 * @returns
+                 */
                 writeText: async (value: string) => {
                     writes.push(value);
                 },
@@ -154,18 +200,31 @@ export const SlotContent: StoryObj = {
                 /copied|kopiert/i,
             );
         } finally {
-            if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
-            else Reflect.deleteProperty(navigator, 'clipboard');
+            if (descriptor) {
+                Object.defineProperty(navigator, 'clipboard', descriptor);
+            } else {
+                Reflect.deleteProperty(navigator, 'clipboard');
+            }
         }
     },
 };
 export const ClipboardFailure: StoryObj = {
     args: { copyable: true },
+    /**
+     * Verify the code story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
             value: {
+                /**
+                 * Write the supplied text to the clipboard.
+                 * @returns
+                 * @throws {Error}
+                 */
                 writeText: async () => {
                     throw new Error('Clipboard unavailable');
                 },
@@ -179,8 +238,11 @@ export const ClipboardFailure: StoryObj = {
             );
             await expect(canvas.getByRole('button')).toHaveAttribute('data-copied', 'false');
         } finally {
-            if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
-            else Reflect.deleteProperty(navigator, 'clipboard');
+            if (descriptor) {
+                Object.defineProperty(navigator, 'clipboard', descriptor);
+            } else {
+                Reflect.deleteProperty(navigator, 'clipboard');
+            }
         }
     },
 };

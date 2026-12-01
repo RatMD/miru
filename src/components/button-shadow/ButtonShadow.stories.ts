@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { buttonApiCopy } from '../../stories/button-documentation';
-import { ButtonShadowDocs } from '../../stories/ButtonShadowDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { ButtonShadowDocs } from '../../../.storybook/stories/ButtonShadowDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { buttonApiCopy } from '../../../docs/shared/button-documentation';
 import { ButtonShadow } from './index';
 const meta = {
     ...componentControls('ButtonShadow'),
@@ -18,7 +18,9 @@ const meta = {
     },
 } satisfies Meta;
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
-    if (!control) continue;
+    if (!control) {
+        continue;
+    }
     const description = buttonApiCopy.ButtonShadow.props[name];
     const category = 'ButtonShadow props';
     Object.assign(control, { description, table: { category } });

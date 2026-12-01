@@ -2,9 +2,9 @@ import type { InputDateTimeMode, InputDateTimeValue } from './types';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { computed, ref } from 'vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { InputDateTime } from './index';
 
 const meta: Meta = {
@@ -22,8 +22,18 @@ const meta: Meta = {
         size: { control: 'select', options: ['sm', 'default'] },
         disabled: { control: 'boolean' },
     },
+    /**
+     * Render the input date time example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { InputDateTime },
+        /**
+         * Initialize input date time state and expose its bindings.
+         * @returns
+         */
         setup() {
             const values = ref<Record<InputDateTimeMode, InputDateTimeValue>>({
                 datetime: '2026-11-17T12:30',
@@ -32,7 +42,15 @@ const meta: Meta = {
                 timeframe: { start: '09:00', end: '17:00' },
             });
             const value = computed({
+                /**
+                 * Read the controlled value or its local fallback.
+                 * @returns
+                 */
                 get: () => values.value[args.mode as InputDateTimeMode],
+                /**
+                 * Store the supplied value in the current state container.
+                 * @param value
+                 */
                 set: (value) => {
                     values.value[args.mode as InputDateTimeMode] = value;
                 },
@@ -54,6 +72,11 @@ export const Time: StoryObj = { args: { mode: 'time' } };
 export const Timeframe: StoryObj = { args: { mode: 'timeframe' } };
 export const TimeframeInteraction: StoryObj = {
     args: { mode: 'timeframe' },
+    /**
+     * Verify the input date time story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const body = within(canvasElement.ownerDocument.body);

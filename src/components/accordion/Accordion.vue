@@ -8,7 +8,7 @@
     </AccordionRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AccordionIconMode } from './context';
 import type { AccordionRootEmits, AccordionRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

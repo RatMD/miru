@@ -43,7 +43,8 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { HTMLAttributes } from 'vue';
 import { IconArrowLeft, IconArrowRight, IconAlertTriangle } from '@tabler/icons-vue';
@@ -66,7 +67,9 @@ const props = withDefaults(
     { showPrevious: true, showNext: true, variant: 'primary', size: 'sm' },
 );
 const group = inject(stepperKey);
-if (!group) throw new Error('StepperActions must be inside Stepper.');
+if (!group) {
+    throw new Error('StepperActions must be inside Stepper.');
+}
 const { trans } = useI18n();
 const unavailable = computed(
     () => group.disabled.value || group.busy.value || group.steps.size === 0,

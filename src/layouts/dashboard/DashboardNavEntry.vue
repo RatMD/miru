@@ -76,7 +76,7 @@
     </li>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DashboardNavigationItem } from '../types';
 import type { Component } from 'vue';
 import { IconChevronDown, IconCircle, IconLayoutGrid } from '@tabler/icons-vue';
@@ -95,6 +95,11 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ navigate: [item: DashboardNavigationItem, event: MouseEvent] }>();
 
+/**
+ * Check whether the container includes the active element.
+ * @param item
+ * @returns
+ */
 function containsActive(item: DashboardNavigationItem): boolean {
     return !!item.active || !!item.children?.some(containsActive);
 }
@@ -117,11 +122,20 @@ const entryClass = computed(() =>
     ),
 );
 
+/**
+ * Move focus between the current item and its children.
+ * @param item
+ * @param event
+ */
 function navigateChild(item: DashboardNavigationItem, event: MouseEvent): void {
     popoverOpen.value = false;
     emit('navigate', item, event);
 }
 
+/**
+ * Apply the requested navigation state.
+ * @param event
+ */
 function navigate(event: MouseEvent): void {
     if (props.item.disabled) {
         event.preventDefault();

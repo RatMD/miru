@@ -46,7 +46,8 @@
         </slot>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { HTMLAttributes } from 'vue';
 import { useVModel } from '@vueuse/core';
@@ -77,7 +78,16 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { options: () => [], orientation: 'vertical', size: 'default', variant: 'default' },
+    {
+        /**
+         * Create an empty options collection.
+         * @returns
+         */
+        options: () => [],
+        orientation: 'vertical',
+        size: 'default',
+        variant: 'default',
+    },
 );
 provide(
     checkboxVariantKey,
@@ -89,8 +99,16 @@ const value = useVModel(props, 'modelValue', emit, {
     passive: true,
     defaultValue: props.defaultValue ?? [],
 });
+
+/**
+ * Toggle the selected value or open state.
+ * @param option
+ * @param checked
+ */
 function toggle(option: CheckboxOption, checked: boolean | 'indeterminate'): void {
-    if (props.disabled || isReadonly.value || option.disabled) return;
+    if (props.disabled || isReadonly.value || option.disabled) {
+        return;
+    }
     const selected = value.value ?? [];
     value.value =
         checked === true

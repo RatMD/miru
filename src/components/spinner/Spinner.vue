@@ -15,7 +15,7 @@
     </span>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SpinnerVariants } from './variants';
 import type { HTMLAttributes } from 'vue';
 import { IconLoaderQuarter, IconLoader2 } from '@tabler/icons-vue';

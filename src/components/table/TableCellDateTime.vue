@@ -3,7 +3,8 @@
         <TableDateTimeValue :value="value" :display="display" :align="align" />
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableAlign } from './types';
 import TableCell from './TableCell.vue';
 import TableDateTimeValue from './values/TableDateTimeValue.vue';

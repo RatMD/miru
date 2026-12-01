@@ -6,7 +6,7 @@
     <span v-else class="text-muted-foreground">—</span>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { computed } from 'vue';
 import { useI18n } from '../../../composables/useI18n';
 const { locale } = useI18n();
@@ -23,20 +23,29 @@ const props = withDefaults(
     },
 );
 const alignment = computed(() => {
-    if (props.align === 'center') return 'items-center';
-    if (props.align === 'left') return 'items-start';
+    if (props.align === 'center') {
+        return 'items-center';
+    }
+    if (props.align === 'left') {
+        return 'items-start';
+    }
     return 'items-end';
 });
 const formatted = computed(() => {
-    if (props.value == null || props.value === '') return null;
+    if (props.value == null || props.value === '') {
+        return null;
+    }
     if (
         !(props.value instanceof Date) &&
         typeof props.value !== 'string' &&
         typeof props.value !== 'number'
-    )
+    ) {
         return null;
+    }
     const date = new Date(props.value);
-    if (Number.isNaN(date.getTime())) return null;
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
     const activeLocale = locale.value;
 
     return {

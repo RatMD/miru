@@ -12,10 +12,30 @@ export interface CarouselResponsive<T> {
 /** Public template-ref methods. Vue unwraps the exposed API ref. */
 export interface CarouselHandle {
     api: EmblaCarouselType | undefined;
+    /**
+     * Return to the previous item in the sequence.
+     */
     previous: () => void;
+    /**
+     * Advance to the next item in the sequence.
+     */
     next: () => void;
+    /**
+     * Navigate to the requested position or step.
+     * @param index
+     * @param instant
+     */
     goTo: (index: number, instant?: boolean) => void;
+    /**
+     * Start automatic carousel playback.
+     */
     play: () => void;
+    /**
+     * Pause the active playback or timer.
+     */
     pause: () => void;
+    /**
+     * Reinitialize the component after its configuration changes.
+     */
     reInit: () => void;
 }

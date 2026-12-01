@@ -16,12 +16,24 @@ export interface FieldValidationState {
 }
 export const fieldValidationKey: InjectionKey<ComputedRef<FieldValidationState>> =
     Symbol('miru-field-validation');
+
+/**
+ * Normalize native and ARIA invalid-state values to a boolean flag.
+ * @param value
+ * @returns
+ */
 function flag(value: unknown): boolean | undefined {
     return value == null
         ? undefined
         : value === true || value === 'true' || value === 'grammar' || value === 'spelling';
 }
-/** Accept aria-valid as an input alias, but emit data-valid instead of a nonstandard ARIA attribute. */
+
+/**
+ * Accept aria-valid as an input alias, but emit data-valid instead of a nonstandard ARIA attribute.
+ * @param props
+ * @param parent
+ * @returns
+ */
 export function resolveValidation(
     props: ValidationProps,
     parent?: FieldValidationState,

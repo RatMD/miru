@@ -142,7 +142,8 @@
         </component>
     </component>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ScheduleEvent, ScheduleDetailPresentation } from './types';
 import { IconArrowLeft, IconChevronRight } from '@tabler/icons-vue';
 import { useResizeObserver } from '@vueuse/core';
@@ -181,19 +182,42 @@ const weekNumber = computed(() => isoWeekNumber(props.date));
 const titleId = useId(),
     descriptionId = useId();
 let lastEventId: string | null = null;
+
+/**
+ * Select the requested calendar event.
+ * @param id
+ */
 function selectEvent(id: string) {
     lastEventId = id;
     selectedId.value = id;
 }
+
+/**
+ * Retain the current container height during a layout transition.
+ */
 function freezeHeight() {
-    if (pane.value) height.value = pane.value.getBoundingClientRect().height;
+    if (pane.value) {
+        height.value = pane.value.getBoundingClientRect().height;
+    }
 }
+
+/**
+ * Measure the current element and update its layout state.
+ */
 function measure() {
     void nextTick(() => {
-        if (header.value) headerHeight.value = header.value.getBoundingClientRect().height;
-        if (pane.value) height.value = pane.value.getBoundingClientRect().height;
+        if (header.value) {
+            headerHeight.value = header.value.getBoundingClientRect().height;
+        }
+        if (pane.value) {
+            height.value = pane.value.getBoundingClientRect().height;
+        }
     });
 }
+
+/**
+ * Move focus into the active view.
+ */
 function focusView() {
     if (!selected.value && lastEventId) {
         const button = Array.from(
@@ -212,9 +236,12 @@ watch(open, (value) => {
         selectedId.value = null;
         height.value = 0;
         lastEventId = null;
-    } else measure();
+    } else {
+        measure();
+    }
 });
 </script>
+
 <style scoped>
 .schedule-detail-viewport {
     --schedule-detail-max-height: min(

@@ -1,14 +1,33 @@
-import type { App, ComputedRef, InjectionKey, MaybeRefOrGetter, Plugin } from 'vue';
-import { computed, inject, toValue } from 'vue';
+import type { App, ComputedRef, InjectionKey, MaybeRefOrGetter, Plugin, ShallowRef } from 'vue';
+import { computed, inject, shallowRef, toValue, watch } from 'vue';
+import { loadLocale, messages } from '../locales';
 import { miruOptionsKey } from '../miru';
-import { messages } from './i18n/messages';
+
+export { loadLocale } from '../locales';
 
 export type I18nParameters = Record<string, string | number>;
+
+/**
+ * Translate a message key using named replacements.
+ * @param key
+ * @param parameters
+ * @param locale
+ * @returns
+ */
 export type I18nTranslator = (
     key: string,
     parameters: I18nParameters,
     locale: string,
 ) => string | undefined;
+
+/**
+ * Translate a pluralized message using its count and named replacements.
+ * @param key
+ * @param count
+ * @param parameters
+ * @param locale
+ * @returns
+ */
 export type I18nChoiceTranslator = (
     key: string,
     count: number,
@@ -40,6 +59,10 @@ export interface I18nOptions extends I18nAdapter {
 
 /** @internal Shared by the app plugin and subtree providers. */
 export interface I18nContext {
+    /** Resolves when the configured built-in language and fallback are available. */
+    ready: ComputedRef<Promise<void>>;
+    /** Most recent asynchronous dictionary loading error. */
+    error: ShallowRef<unknown>;
     locale: ComputedRef<string>;
     fallbackLocale: ComputedRef<string>;
     messages: ComputedRef<I18nMessages | undefined>;
@@ -48,10 +71,21 @@ export interface I18nContext {
 }
 export const i18nKey: InjectionKey<I18nContext> = Symbol('MiruI18n');
 
+/**
+ * Resolve a supported locale identifier.
+ * @param locale
+ * @returns
+ */
 export function normalizeLocale(locale?: string): string {
     return locale?.replaceAll('_', '-') || 'en';
 }
 
+/**
+ * Find the matching entry in the current collection.
+ * @param dictionary
+ * @param key
+ * @returns
+ */
 function lookup(dictionary: I18nDictionary | undefined, key: string): string | undefined {
     let value: string | I18nDictionary | undefined = dictionary;
     for (const segment of key.split('.')) {
@@ -63,7 +97,14 @@ function lookup(dictionary: I18nDictionary | undefined, key: string): string | u
     return typeof value === 'string' ? value : undefined;
 }
 
-/** Pure translation, also usable by directives outside Vue setup. */
+/**
+ * Pure translation, also usable by directives outside Vue setup.
+ * @param locale
+ * @param key
+ * @param parameters
+ * @param options
+ * @returns
+ */
 export function translateI18n(
     locale: string,
     key: string,
@@ -87,32 +128,74 @@ export function translateI18n(
     ])) {
         const value =
             lookup(custom[candidate], key) ?? lookup((messages as I18nMessages)[candidate], key);
-        if (value !== undefined)
+        if (value !== undefined) {
             return value.replace(/:([a-z_]+)/gi, (match, name: string) =>
                 String(parameters[name] ?? match),
             );
+        }
     }
     return key;
 }
 
-/** @internal Options remain reactive so changing the app configuration updates consumers. */
+/**
+ * Create reactive locale, message and translation bindings for the host.
+ * @param options
+ * @returns
+ * @internal Options remain reactive so changing the app configuration updates consumers.
+ */
 export function createI18nContext(options: I18nOptions = {}): I18nContext {
+    const locale = computed(() => normalizeLocale(toValue(options.locale ?? options.i18n?.locale)));
+    const fallbackLocale = computed(() => normalizeLocale(toValue(options.fallbackLocale)));
     return {
-        locale: computed(() => normalizeLocale(toValue(options.locale ?? options.i18n?.locale))),
-        fallbackLocale: computed(() => normalizeLocale(toValue(options.fallbackLocale))),
+        locale,
+        fallbackLocale,
+        ready: computed(() =>
+            Promise.all([loadLocale(locale.value), loadLocale(fallbackLocale.value)]).then(
+                () => undefined,
+            ),
+        ),
+        error: shallowRef(),
         messages: computed(() => toValue(options.messages)),
         translate: computed(() => options.translate ?? options.i18n?.translate),
         translateChoice: computed(() => options.translateChoice ?? options.i18n?.translateChoice),
     };
 }
 
-/** Install app-local translation settings; use installed Miru configuration when omitted. */
+/**
+ * Install app-local translation settings; use installed Miru configuration when omitted.
+ * @param app
+ * @param options
+ */
 export function installI18n(app: App, options?: I18nOptions): void {
     const config = options ?? app.runWithContext(() => inject(miruOptionsKey, {}));
-    app.provide(i18nKey, createI18nContext(config));
+    const context = createI18nContext(config);
+    app.provide(i18nKey, context);
+    const stop = watch(
+        context.ready,
+        (ready) => {
+            context.error.value = undefined;
+            void ready.catch((error: unknown) => {
+                if (ready === context.ready.value) {
+                    context.error.value = error;
+                }
+            });
+        },
+        { immediate: true, flush: 'sync' },
+    );
+    app.onUnmount(stop);
 }
+
+/**
+ * Create the Miru translation plugin and its reactive configuration.
+ * @param options
+ * @returns
+ */
 export function createMiruI18n(options?: I18nOptions): Plugin {
     return {
+        /**
+         * Install the plugin and provide its configuration to the Vue application.
+         * @param app
+         */
         install(app) {
             installI18n(app, options);
         },

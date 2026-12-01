@@ -7,7 +7,8 @@
         </NumberFieldDecrement>
     </InputGroupAddon>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { NumberFieldDecrementProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconMinus } from '@tabler/icons-vue';

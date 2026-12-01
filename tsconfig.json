@@ -19,6 +19,8 @@
         "src/**/*.ts",
         "src/**/*.vue",
         ".storybook/**/*.ts",
+        ".storybook/**/*.vue",
+        "docs/shared/**/*.ts",
         "vite.config.ts",
         "eslint.config.ts",
         "vitest.config.ts"

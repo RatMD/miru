@@ -105,7 +105,7 @@
     </div>
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { DataTableRowAction, DataTableText } from './types';
 import type { RowData } from '@tanstack/vue-table';
 import { IconDots } from '@tabler/icons-vue';
@@ -165,12 +165,24 @@ const desktopOverflowActions = computed(() =>
         : [],
 );
 
+/**
+ * Resolve static or reactive action text.
+ * @param value
+ * @returns
+ */
 function text(value: DataTableText): string {
     return toValue(value);
 }
 
+/**
+ * Select the row action to execute.
+ * @param action
+ * @param closeMobile
+ */
 function selectAction(action: DataTableRowAction<TData>, closeMobile = false): void {
-    if (unavailable.value || action.disabled?.(props.item)) return;
+    if (unavailable.value || action.disabled?.(props.item)) {
+        return;
+    }
     if (closeMobile) {
         mobileActionsOpen.value = false;
     }
@@ -183,6 +195,10 @@ function selectAction(action: DataTableRowAction<TData>, closeMobile = false): v
     action.execute(props.item);
 }
 
+/**
+ * Execute the currently selected action.
+ * @param optionEnabled
+ */
 function executeSelected(optionEnabled: boolean): void {
     const action = selectedAction.value;
     if (

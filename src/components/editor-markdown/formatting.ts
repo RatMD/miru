@@ -11,6 +11,12 @@ export interface MarkdownSyntax {
     divider: string;
 }
 const defaults: MarkdownSyntax = { heading: '# ', bold: '**', bullet: '- ', divider: '---' };
+
+/**
+ * Escape special characters before building a regular expression.
+ * @param value
+ * @returns
+ */
 function escapePattern(value: string): string {
     return Array.from(value, (character) =>
         ['\\', '^', '$', '.', '*', '+', '?', '(', ')', '[', ']', '{', '}', '|'].includes(character)
@@ -19,7 +25,14 @@ function escapePattern(value: string): string {
     ).join('');
 }
 
-/** Format the selected text while preserving a collapsed cursor when nothing is selected. */
+/**
+ * Format the selected text while preserving a collapsed cursor when nothing is selected.
+ * @param selection
+ * @param tool
+ * @param maxlength
+ * @param options
+ * @returns
+ */
 export function formatMarkdown(
     selection: MarkdownSelection,
     tool: MarkdownTool,
@@ -113,6 +126,12 @@ export function formatMarkdown(
                     : `${index + 1}. `;
             return { line, oldPrefix, prefix, text: prefix + line.slice(oldPrefix.length) };
         });
+
+        /**
+         * Map the requested position to its layout coordinates.
+         * @param position
+         * @returns
+         */
         const mapPosition = (position: number): number => {
             let oldOffset = lineStart;
             let newOffset = lineStart;
@@ -140,7 +159,13 @@ export function formatMarkdown(
     return result.value.length <= maxlength ? result : null;
 }
 
-/** Continue the current list on Enter, or remove an empty item to return to plain text. */
+/**
+ * Continue the current list on Enter, or remove an empty item to return to plain text.
+ * @param selection
+ * @param maxlength
+ * @param options
+ * @returns
+ */
 export function continueMarkdownList(
     selection: MarkdownSelection,
     maxlength: number,
@@ -151,14 +176,18 @@ export function continueMarkdownList(
     const lineStart = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
     const nextBreak = value.indexOf('\n', start);
     const lineEnd = nextBreak < 0 ? value.length : nextBreak;
-    if (end > lineEnd) return null;
+    if (end > lineEnd) {
+        return null;
+    }
     const line = value.slice(lineStart, lineEnd);
     const match = line.match(
         new RegExp(
             '^([ \\t]*)(' + escapePattern(syntax.bullet.trim()) + '|[*+-]|\\d+\\.)([ \\t]+)(.*)$',
         ),
     );
-    if (!match) return null;
+    if (!match) {
+        return null;
+    }
     const [, indent, marker, spacing, content] = match;
     if (content.trim() === '') {
         const following = value.slice(lineEnd);
@@ -170,11 +199,15 @@ export function continueMarkdownList(
             end: cursor,
         };
     }
-    if (start < lineStart + indent.length + marker.length + spacing.length) return null;
+    if (start < lineStart + indent.length + marker.length + spacing.length) {
+        return null;
+    }
     let nextMarker = marker;
     if (/^\d+\.$/.test(marker)) {
         const number = Number(marker.slice(0, -1));
-        if (!Number.isSafeInteger(number + 1)) return null;
+        if (!Number.isSafeInteger(number + 1)) {
+            return null;
+        }
         nextMarker = `${number + 1}.`;
     }
     const insert = `\n${indent}${nextMarker} `;
@@ -194,19 +227,36 @@ interface HistoryEntry {
 export class MarkdownHistory {
     private undoEntries: HistoryEntry[] = [];
     private redoEntries: HistoryEntry[] = [];
+    /**
+     * Check whether an earlier history entry can be restored.
+     * @returns
+     */
     get canUndo(): boolean {
         return this.undoEntries.length > 0;
     }
+    /**
+     * Check whether a later history entry can be restored.
+     * @returns
+     */
     get canRedo(): boolean {
         return this.redoEntries.length > 0;
     }
+    /**
+     * Record an edit and merge adjacent changes within the same history group.
+     * @param before
+     * @param after
+     * @param group
+     * @param timestamp
+     */
     record(
         before: MarkdownSelection,
         after: MarkdownSelection,
         group: string | null = null,
         timestamp = Date.now(),
     ): void {
-        if (before.value === after.value) return;
+        if (before.value === after.value) {
+            return;
+        }
         const previous = this.undoEntries.at(-1);
         if (
             group !== null &&
@@ -223,22 +273,39 @@ export class MarkdownHistory {
             previous.timestamp = timestamp;
         } else {
             this.undoEntries.push({ before: { ...before }, after: { ...after }, group, timestamp });
-            if (this.undoEntries.length > 100) this.undoEntries.shift();
+            if (this.undoEntries.length > 100) {
+                this.undoEntries.shift();
+            }
         }
         this.redoEntries = [];
     }
+    /**
+     * Restore the previous entry in the editing history.
+     * @returns
+     */
     undo(): MarkdownSelection | null {
         const entry = this.undoEntries.pop();
-        if (!entry) return null;
+        if (!entry) {
+            return null;
+        }
         this.redoEntries.push(entry);
         return { ...entry.before };
     }
+    /**
+     * Restore the next entry in the editing history.
+     * @returns
+     */
     redo(): MarkdownSelection | null {
         const entry = this.redoEntries.pop();
-        if (!entry) return null;
+        if (!entry) {
+            return null;
+        }
         this.undoEntries.push(entry);
         return { ...entry.after };
     }
+    /**
+     * Clear the current value or stored state.
+     */
     clear(): void {
         this.undoEntries = [];
         this.redoEntries = [];

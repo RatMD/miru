@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeOverlayControls } from '../../stories/overlay-documentation';
-import { OverlayDocs } from '../../stories/OverlayDocs';
-import ToastDemo from '../../stories/ToastDemo.vue';
-import ToastLifecycleDemo from '../../stories/ToastLifecycleDemo.vue';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { OverlayDocs } from '../../../.storybook/stories/OverlayDocs';
+import ToastDemo from '../../../.storybook/stories/ToastDemo.vue';
+import ToastLifecycleDemo from '../../../.storybook/stories/ToastLifecycleDemo.vue';
+import { describeOverlayControls } from '../../../docs/shared/overlay-documentation';
 import { Toast } from './index';
 const meta = {
     ...componentControls('Toast'),
@@ -19,8 +19,19 @@ const meta = {
 } satisfies Meta;
 describeOverlayControls('Toast', meta.argTypes);
 export default meta;
+
+/**
+ * Render the toast example.
+ * @param args
+ * @param param1
+ * @returns
+ */
 const render: StoryObj['render'] = (args, { globals }) => ({
     components: { ToastDemo },
+    /**
+     * Initialize toast state and expose its bindings.
+     * @returns
+     */
     setup: () => ({ args, locale: globals.locale }),
     template: '<ToastDemo v-bind="args" :locale="locale"/>',
 });
@@ -33,17 +44,39 @@ export const Flat: StoryObj = { render, args: { appearance: 'flat' } };
 export const Graphite: StoryObj = { render, args: { appearance: 'graphite' } };
 export const RichColors: StoryObj = { render, args: { richColors: true, appearance: 'flat' } };
 
+/**
+ * Resolve the host for the current context.
+ * @param canvas
+ * @returns
+ */
 function host(canvas: HTMLElement) {
     return (
         canvas.querySelector<HTMLElement>('[data-slot="toast"]') ??
         document.body.querySelector<HTMLElement>('[id^="toast-lifecycle-"][data-slot="toast"]')!
     );
 }
+
+/**
+ * Resolve the messages for the current context.
+ * @param canvas
+ * @returns
+ */
 const messages = (canvas: HTMLElement) =>
     host(canvas)?.querySelectorAll<HTMLElement>('[data-slot="toast-message"][data-state="open"]') ??
     [];
+
+/**
+ * Record the lifecycle transitions used by the test fixture.
+ * @param _args
+ * @param param1
+ * @returns
+ */
 const lifecycle: StoryObj['render'] = (_args, { parameters }) => ({
     components: { ToastLifecycleDemo },
+    /**
+     * Initialize toast state and expose its bindings.
+     * @returns
+     */
     setup: () => ({
         mode: parameters.toastMode || 'lifecycle',
         floating: !!parameters.toastFloating,
@@ -52,6 +85,11 @@ const lifecycle: StoryObj['render'] = (_args, { parameters }) => ({
 });
 export const Lifecycle: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Loading' }));
@@ -74,6 +112,11 @@ export const Lifecycle: StoryObj = {
 };
 export const TimedDismissal: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Timed' }));
@@ -85,6 +128,11 @@ export const TimedDismissal: StoryObj = {
 };
 export const NonDismissible: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Locked' }));
@@ -101,6 +149,11 @@ export const NonDismissible: StoryObj = {
 };
 export const Actions: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
@@ -117,6 +170,11 @@ export const Actions: StoryObj = {
 };
 export const PromiseStates: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Promise success' }));
@@ -138,6 +196,11 @@ export const PromiseStates: StoryObj = {
 export const Stacked: StoryObj = {
     render: lifecycle,
     parameters: { toastFloating: true },
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Send batch' }));
         await waitFor(() => expect(messages(canvasElement)).toHaveLength(4));
@@ -156,6 +219,11 @@ export const Stacked: StoryObj = {
 export const MultipleHosts: StoryObj = {
     render: lifecycle,
     parameters: { toastMode: 'hosts' },
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
@@ -171,6 +239,11 @@ export const MultipleHosts: StoryObj = {
 export const RootIntegration: StoryObj = {
     render: lifecycle,
     parameters: { toastMode: 'root' },
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Server notice' }));
@@ -185,6 +258,11 @@ export const RootIntegration: StoryObj = {
 };
 export const HostLifecycle: StoryObj = {
     render: lifecycle,
+    /**
+     * Verify the toast story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Start deferred request' }));

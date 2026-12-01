@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentStory } from '../../stories/component-fixtures';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
 import {
     utilitySummaries,
     utilityDependencyMarkdown,
     describeUtilityControls,
-} from '../../stories/utilities-documentation';
+} from '../../../docs/shared/utilities-documentation';
 import { DropdownMenu } from './index';
 const meta = {
     ...componentControls('DropdownMenu'),

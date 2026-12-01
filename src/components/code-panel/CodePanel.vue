@@ -48,7 +48,8 @@
         </ScrollArea>
     </section>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { CodeLanguage } from './types';
 import type { HTMLAttributes } from 'vue';
 import { IconCopy, IconClipboardCheck } from '@tabler/icons-vue';
@@ -121,12 +122,19 @@ watch(
     },
     { immediate: true, deep: true },
 );
+
+/**
+ * Copy the supplied data and update clipboard feedback.
+ * @returns
+ */
 async function copyData(): Promise<void> {
     copyFailed.value = false;
     try {
         const snapshot = text.value;
         await copyCode(snapshot);
-        if (snapshot !== text.value) return;
+        if (snapshot !== text.value) {
+            return;
+        }
         copied.value = true;
         tooltipOpen.value = true;
         startCopiedTimer();

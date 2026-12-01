@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { provide, useId } from 'vue';
+import { ComponentExamplesDocs } from '../../.storybook/stories/ComponentDocs';
+import { layoutSummaries, layoutDependencyMarkdown } from '../../docs/shared/layout-documentation';
 import { Button } from '../components/button';
 import { toast } from '../components/toast';
 import { miruOptionsKey } from '../miru';
-import { ComponentExamplesDocs } from '../stories/ComponentDocs';
-import { layoutSummaries, layoutDependencyMarkdown } from '../stories/layout-documentation';
 import { PageRoot } from './index';
 
 export default {
@@ -20,12 +20,26 @@ export default {
             },
         },
     },
+    /**
+     * Render the page root example.
+     * @returns
+     */
     render: () => ({
         components: { PageRoot, Button },
+        /**
+         * Initialize page root state and expose its bindings.
+         * @returns
+         */
         setup() {
             const id = 'page-root-' + useId();
             provide(miruOptionsKey, { toast: { id } });
-            return { notify: () => toast.success('Application ready', { toasterId: id }) };
+            return {
+                /**
+                 * Notify subscribers that the current state has changed.
+                 * @returns
+                 */
+                notify: () => toast.success('Application ready', { toasterId: id }),
+            };
         },
         template:
             '<PageRoot><div class="space-y-3 rounded-lg border border-border p-6"><p>Your application content</p><Button @click="notify">Show notification</Button></div></PageRoot>',

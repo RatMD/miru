@@ -79,7 +79,8 @@
         </span>
     </span>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { IndicatorPosition } from './types';
 import type { Component, CSSProperties, HTMLAttributes } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
@@ -143,6 +144,10 @@ const accessible = computed(
     () => !!props.ariaLabel || displayValue.value !== undefined || !!slots.indicator,
 );
 const shown = computed(() => props.visible && (props.showZero || props.value !== 0));
+
+/**
+ * Recalculate the mask used by the indicator or avatar.
+ */
 function updateMask() {
     if (!props.overlay || !shown.value || !props.cutout || !target.value || !bubble.value) {
         maskStyle.value = undefined;
@@ -207,9 +212,17 @@ const resolvedForeground = computed(
                 ? `var(--ui-${props.color}-foreground)`
                 : indicatorInk(props.color)),
 );
+
+/**
+ * Convert a numeric dimension to pixels while retaining CSS lengths.
+ * @param value
+ * @returns
+ */
 const length = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
 const placement = computed<CSSProperties | undefined>(() => {
-    if (!props.overlay) return undefined;
+    if (!props.overlay) {
+        return undefined;
+    }
     const [vertical, horizontal] =
         props.position === 'center' ? ['center', 'center'] : props.position.split('-');
     const x = horizontal === 'left' ? '-50%' : horizontal === 'right' ? '50%' : '-50%';

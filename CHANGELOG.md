@@ -2,19 +2,23 @@ miru. / Chagnelog
 =================
 
 ## Version 0.1.0 (Alpha)
+
 - Info: Complete redesign and reimagining.
 
 ## Version 0.0.26 (Experimental)
+
 - Add: `icon`, `icon-props`, `icon-loading` and `icon-loading-props` properties to `FormControl`.
 - Add: `loading` state to components using `SharedControlProps`.
 - Add: `field` and `icon` slots to `FormControl`.
 - Update: Replace `duration-300` with `duration-200` across all components.
 
 ## Version 0.0.25 (Experimental)
+
 - Fix: Temporary workaround for `TableStd` typing issues.
 - Fix: Broken builds for partial components.
 
 ## Version 0.0.24 (Experimental)
+
 - Info: Raise the supported Node.js version to v22.
 - Add: `MiruOptions` plugin options handler with `root` as its first option.
 - Add: `$miru` custom property to access Miru options.
@@ -40,31 +44,39 @@ miru. / Chagnelog
 - Fix: `PopoverStd` component.
 
 ## Version 0.0.23 (Experimental)
+
 - Update: Package dependencies.
 
 ## Version 0.0.22 (Experimental)
+
 - Add: `label` slot to Checkbox for HTML content.
 
 ## Version 0.0.21 - Experimental
+
 - Add: `validationMessage` function to `useForm`.
 
 ## Version 0.0.20 (Experimental)
+
 - Fix: Missing `valibot` upgrade and a typing issue.
 
 ## Version 0.0.19 (Experimental)
+
 - Update: Package dependencies.
 
 ## Version 0.0.18 (Experimental)
+
 - Add: `tabindex` property to `FormControl` and control components.
 - Update: Use `SharedControlProps` across control components.
 - Update: Support `disabled`, `required` and `invalid` on `NumberField`.
 
 ## Version 0.0.17 (Experimental)
+
 - Update: Package dependencies.
 - Update: `PopoverStd` and `ContextMenu` components.
 - Fix: Missing directive bundle entries.
 
 ## Version 0.0.16 (Experimental)
+
 - Add: `track` property to `CollapseSupport`.
 - Add: `column` property to `BalloonSelector`.
 - Update: Use `SharedControlProps` on `SelectField` and update its Histoire story to use `FormControl`.
@@ -72,6 +84,7 @@ miru. / Chagnelog
 - Fix: Minor `SelectField` styling issues.
 
 ## Version 0.0.15 (Experimental)
+
 - Add: `FormControl` support component with a basic story.
 - Update: Use `SharedControlProps` on `BalloonSelector` and update its Histoire story to use `FormControl`.
 - Update: Always use the `AdvancedOption` type when iterating over `BalloonSelector` items.
@@ -80,12 +93,15 @@ miru. / Chagnelog
 - Fix: Minor styling issues with `sm` and `lg` sizes of `CheckboxField`.
 
 ## Version 0.0.14 (Experimental)
+
 - Update: Pass the `class` attribute to the main modal element in `DialogStd`.
 
 ## Version 0.0.13 (Experimental)
+
 - Fix: `debounce` invoking its callback immediately.
 
 ## Version 0.0.12 (Experimental)
+
 - Add: `CardXen` component with a basic story.
 - Update: Expose visibility state and `open` / `close` functions on `ConfirmDialog`.
 - Update: Increase `z-index` for `BackdropSupport` and related components.
@@ -98,6 +114,7 @@ miru. / Chagnelog
 - Fix: Return joined error messages instead of the static `'invalid'` string in `useForm`.
 
 ## Version 0.0.11 (Experimental)
+
 - Add: `valibot` validation library to replace `zod`.
 - Add: `ArrowLeft` / `ArrowRight` Lucide icon components.
 - Add: `FormWizard` / `FormWizardPage` components.
@@ -108,6 +125,7 @@ miru. / Chagnelog
 - Fix: Typing issues in the `tooltip` directive.
 
 ## Version 0.0.10 (Experimental)
+
 - Add: `default` slot to `AvatarStd` to replace `props.name` when `props.avatar` is absent.
 - Add: `arrow` and `center` options to `TooltipStd`.
 - Add: `v-tooltip` directive for tooltips without `TooltipStd`.
@@ -143,6 +161,7 @@ miru. / Chagnelog
 - Fix: Styling issues with `lg` sizes of `NumberField` and `PasswordField`.
 
 ## Version 0.0.9 (Experimental)
+
 - Add: `AlertMessage` / `AlertStd` components with a basic story.
 - Add: `AvatarStd` / `AvatarGroup` components with a basic story.
 - Add: `SimplePagination` / `AdvancedPagination` components with a basic story.
@@ -171,35 +190,43 @@ miru. / Chagnelog
 - Fix: Incorrect typing and return type in `reader`.
 
 ## Version 0.0.8 (Experimental)
+
 - Add: MiruStorage class and utility composable.
 - Add: ServiceWorker utility composable.
 - Fix: Remaining `@/` imports in source files.
 - Remove: `@/` aliases from TypeScript and Vite configuration.
 
 ## Version 0.0.7 (Experimental)
+
 - Fix: Minor Histoire issues.
 - Fix: CSS bundling and distribution generation.
 - Fix: Replace absolute imports with relative paths to resolve broken `@/` imports in consuming projects.
 - Remove: Module-relative index.ts exports.
 
 ## Version 0.0.6 (Experimental)
+
 - Info: Switch from Storybook to Histoire.
 - Add: ESLint rules and fix existing issues.
 - Fix: Minor issues.
 - Remove: Storybook dependencies.
 
 ## Version 0.0.5 (Experimental)
+
 - Add: `.vue` files to the distribution bundle.
 
 ## Version 0.0.4 (Experimental)
+
 - Test: GitHub Actions workflow.
 
 ## Version 0.0.3 (Experimental)
+
 - Test: GitHub Actions workflow.
 
 ## Version 0.0.2 (Experimental)
+
 - Add: `waitUntil` support function.
 - Update: Dependencies.
 
 ## Version 0.0.1 (Experimental)
+
 - Initial release.

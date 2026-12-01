@@ -12,7 +12,8 @@
         <slot />
     </footer>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
 const props = withDefaults(defineProps<{ border?: boolean; class?: HTMLAttributes['class'] }>(), {

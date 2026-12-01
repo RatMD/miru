@@ -13,7 +13,7 @@
     </p>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { computed } from 'vue';
 import { useI18n } from '../../composables/useI18n';
 
@@ -43,13 +43,15 @@ const formattedRemaining = computed(() =>
     remaining.value === undefined ? undefined : formatter.value.format(remaining.value),
 );
 const text = computed(() => {
-    if (props.mode === 'remaining' && formattedRemaining.value !== undefined)
+    if (props.mode === 'remaining' && formattedRemaining.value !== undefined) {
         return trans('common.editors.characters_remaining', { count: formattedRemaining.value });
-    if (props.mode === 'limit' && formattedMaximum.value !== undefined)
+    }
+    if (props.mode === 'limit' && formattedMaximum.value !== undefined) {
         return trans('common.editors.characters', {
             count: formattedCount.value,
             max: formattedMaximum.value,
         });
+    }
     return trans('common.editors.characters_count', { count: formattedCount.value });
 });
 </script>

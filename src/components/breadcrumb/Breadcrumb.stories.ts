@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { breadcrumbApiCopy } from '../../stories/breadcrumb-documentation';
-import { BreadcrumbDocs } from '../../stories/BreadcrumbDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { BreadcrumbDocs } from '../../../.storybook/stories/BreadcrumbDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { breadcrumbApiCopy } from '../../../docs/shared/breadcrumb-documentation';
 import { Breadcrumb } from './index';
 const meta = {
     ...componentControls('Breadcrumb'),
@@ -19,7 +19,9 @@ const meta = {
     },
 } satisfies Meta;
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
-    if (!control) continue;
+    if (!control) {
+        continue;
+    }
     const rootDescription = breadcrumbApiCopy.Breadcrumb.props[name];
     const menuDescription = breadcrumbApiCopy.BreadcrumbMenu.props[name];
     const examples: Record<string, string> = {

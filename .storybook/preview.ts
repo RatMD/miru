@@ -2,9 +2,9 @@ import type { Preview } from '@storybook/vue3-vite';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import { setup } from '@storybook/vue3';
 import { ContextProvider } from '../src/components/provider';
-import { ComponentDocs } from '../src/stories/ComponentDocs';
-import './preview.css';
 import { MiruDocsContainer } from './docs-theme';
+import { ComponentDocs } from './stories/ComponentDocs';
+import './preview.css';
 
 // Keep interactive examples quiet without changing library or consumer Vue settings.
 // Opt into diagnostics with VITE_STORYBOOK_VUE_WARNINGS=true; tests keep Vue warnings.
@@ -40,6 +40,10 @@ const preview: Preview = {
     decorators: [
         (story, context) => ({
             components: { story, ContextProvider },
+            /**
+             * Initialize preview state and expose its bindings.
+             * @returns
+             */
             setup: () => ({ locale: context.globals.locale || 'en' }),
             template: '<ContextProvider :locale="locale"><story /></ContextProvider>',
         }),

@@ -1,4 +1,4 @@
-/* Runtime breakpoint tokens; keep aligned with constants/breakpoints.ts. */
+/* Runtime breakpoint tokens; keep aligned with composables/useBreakpoint.ts. */
 :where(:root) {
     --ui-breakpoint-xxs: 364px;
     --ui-breakpoint-xs: 576px;

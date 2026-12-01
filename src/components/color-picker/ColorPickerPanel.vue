@@ -145,7 +145,8 @@
             @pick="emit('pick', $event)" />
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ColorPickerMode, ColorPickerSwatch } from './types';
 import type { Color, ColorChannel, ColorSpace } from 'reka-ui';
 import { IconColorPicker } from '@tabler/icons-vue';
@@ -211,6 +212,10 @@ const channels = computed<{ key: ColorChannel; label: string }[]>(() =>
               ]
             : [],
 );
+
+/**
+ * Schedule a debounced commit of the pending value.
+ */
 function scheduleCommit() {
     void nextTick(() => emit('commit'));
 }

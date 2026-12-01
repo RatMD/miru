@@ -43,13 +43,19 @@ test('accent renders through Buttons, Actions, Shadows, Badges, Avatars, Progres
             { variant: 'accent', title: 'Accent shadow' },
             '--shadow-ink:var(--ui-accent-text, var(--ui-accent))',
         ],
-        ['badge', 'Badge', { variant: 'accent' }, 'bg-accent-600'],
+        ['badge', 'Badge', { variant: 'accent' }, 'bg-accent-800'],
         ['avatar', 'Avatar', { tone: 'accent' }, 'bg-accent'],
         ['progress', 'Progress', { variant: 'accent', modelValue: 50 }, 'bg-accent'],
         ['alert', 'Alert', { variant: 'accent', showIcon: false }, 'ring-accent-300'],
     ]) {
         const html = await renderToString(
-            createSSRApp({ render: () => h(modules[family][component], props, () => 'Accent') }),
+            createSSRApp({
+                /**
+                 * Render the theme example.
+                 * @returns
+                 */
+                render: () => h(modules[family][component], props, () => 'Accent'),
+            }),
         );
         assert.ok(html.includes(expected), `${component} should use accent tokens`);
     }
@@ -59,12 +65,14 @@ test('published CSS contains accent utilities and preserves neutral interaction 
     for (const utility of [
         '.text-accent{',
         '.bg-accent{',
-        '.bg-accent-600{',
+        '.bg-accent-800{',
         '.text-accent-foreground{',
-    ])
+    ]) {
         assert.ok(css.includes(utility), utility);
-    for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950])
+    }
+    for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]) {
         assert.ok(css.includes(`--ui-accent-${step}:`));
+    }
     assert.ok(css.includes('--ui-surface-hover:'));
     assert.ok(css.includes('--ui-menu-hover:var(--ui-surface-hover)'));
 });

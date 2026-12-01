@@ -5,7 +5,7 @@
         :class="cn('pointer-events-none -mx-1 my-1 h-px bg-border', props.class)" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectSeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

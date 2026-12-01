@@ -343,7 +343,8 @@
         </div>
     </article>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { FormLocaleOption } from '../form/types';
 import type { AttachmentItem, AttachmentMetadata } from './types';
 import type { HTMLAttributes } from 'vue';
@@ -435,6 +436,10 @@ const props = withDefaults(
         removable: false,
         editable: false,
         disabled: false,
+        /**
+         * Create an empty locales collection.
+         * @returns
+         */
         locales: () => [],
     },
 );
@@ -445,6 +450,12 @@ const emit = defineEmits<{
     move: [direction: 'previous' | 'next'];
 }>();
 const { trans, locale } = useI18n(() => props.locale);
+
+/**
+ * Convert the supplied dimension to a valid CSS length.
+ * @param value
+ * @returns
+ */
 function cssLength(value: number | string): string {
     return typeof value === 'number' ? `${Math.max(0, value)}px` : value;
 }
@@ -474,10 +485,16 @@ const editingLocale = computed(() => props.activeLocale || internalLocale.value)
 watch(
     () => props.locales,
     (locales) => {
-        if (locales.length && !locales.some((value) => value.value === editingLocale.value))
+        if (locales.length && !locales.some((value) => value.value === editingLocale.value)) {
             selectLocale(props.baseLocale || locales[0]!.value);
+        }
     },
 );
+
+/**
+ * Activate the requested locale for localized fields.
+ * @param value
+ */
 function selectLocale(value: string) {
     internalLocale.value = value;
     emit('update:activeLocale', value);
@@ -507,8 +524,15 @@ const displayDescription = computed(
         props.item.description ||
         '',
 );
+
+/**
+ * Refresh metadata for the active item.
+ * @param patch
+ */
 function updateMetadata(patch: Partial<AttachmentMetadata>) {
-    if (isDisabled.value) return;
+    if (isDisabled.value) {
+        return;
+    }
     const item = props.locales.length
         ? {
               ...props.item,
@@ -523,6 +547,12 @@ function updateMetadata(patch: Partial<AttachmentMetadata>) {
         : { ...props.item, ...patch };
     emit('update:item', item);
 }
+
+/**
+ * Build the nested field name for the active attachment locale.
+ * @param field
+ * @returns
+ */
 function fieldName(field: keyof AttachmentMetadata): string | undefined {
     return props.namePrefix
         ? `${props.namePrefix}.${props.locales.length ? `translations.${editingLocale.value}.` : ''}${field}`
@@ -588,7 +618,13 @@ const mediaIcon = computed(() =>
 const statusIcon = computed(() =>
     status.value === 'success' ? IconCheck : status.value === 'error' ? IconX : IconLoader2,
 );
+
+/**
+ * Remove the selected item and update the collection.
+ */
 function remove() {
-    if (!isDisabled.value) emit('remove', props.item.id);
+    if (!isDisabled.value) {
+        emit('remove', props.item.id);
+    }
 }
 </script>

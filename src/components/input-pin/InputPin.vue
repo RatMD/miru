@@ -16,7 +16,12 @@
         :data-connected="connected"
         :aria-invalid="validation.ariaInvalid"
         :data-valid="validation.valid"
-        :class="cn('flex w-fit max-w-full items-center gap-2 has-disabled:opacity-50', props.wrapperClass)"
+        :class="
+            cn(
+                'flex w-fit max-w-full items-center gap-2 has-disabled:opacity-50',
+                props.wrapperClass,
+            )
+        "
         @update:model-value="updateValue"
         @complete="complete"
         @focusin="onFocus"
@@ -29,7 +34,8 @@
         </slot>
     </PinInputRoot>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InputPinSize, InputPinType } from './types';
 import type { HTMLAttributes } from 'vue';
 import { PinInputRoot } from 'reka-ui';
@@ -105,6 +111,12 @@ const validation = computed(() =>
 const resolvedLength = computed(() =>
     Number.isFinite(props.maxlength) ? Math.max(1, Math.floor(props.maxlength)) : 6,
 );
+
+/**
+ * Normalize PIN characters and limit them to the configured length.
+ * @param value
+ * @returns
+ */
 function characters(value: string) {
     return Array.from(props.type === 'number' ? value.replace(/\D/g, '') : value).slice(
         0,
@@ -132,8 +144,15 @@ provide(
         autofocus: props.autofocus,
     })),
 );
+
+/**
+ * Apply the requested value to the public model.
+ * @param value
+ */
 function updateValue(value: readonly (string | number | undefined)[]) {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     values.value = value
         .slice(0, resolvedLength.value)
         .map((char) => (char === undefined ? '' : String(char)));
@@ -142,34 +161,62 @@ function updateValue(value: readonly (string | number | undefined)[]) {
     emit('update:modelValue', next);
     emit('input', next);
 }
+
+/**
+ * Emit the completed PIN when every position contains an allowed value.
+ * @param value
+ */
 function complete(value: readonly (string | number | undefined)[]) {
     if (
         props.disabled ||
         props.readonly ||
         value.length !== resolvedLength.value ||
         value.some((char) => char === undefined || char === '')
-    )
+    ) {
         return;
+    }
     emit('complete', value.join(''));
 }
+
+/**
+ * Check whether the value lies within the supplied bounds.
+ * @param event
+ * @returns
+ */
 function isWithin(event: FocusEvent) {
     return (
         event.relatedTarget instanceof Node &&
         (event.currentTarget as HTMLElement).contains(event.relatedTarget)
     );
 }
+
+/**
+ * Handle focus events for input pin.
+ * @param event
+ */
 function onFocus(event: FocusEvent) {
-    if (!isWithin(event)) emit('focus', event);
+    if (!isWithin(event)) {
+        emit('focus', event);
+    }
 }
+
+/**
+ * Handle blur events for input pin.
+ * @param event
+ */
 function onBlur(event: FocusEvent) {
-    if (!isWithin(event)) emit('blur', event);
+    if (!isWithin(event)) {
+        emit('blur', event);
+    }
 }
 watch(
     () => props.modelValue,
     (value) => {
         const isEcho = value === lastEmitted;
         lastEmitted = undefined;
-        if (isEcho) return;
+        if (isEcho) {
+            return;
+        }
         values.value = characters(value ?? '');
     },
 );

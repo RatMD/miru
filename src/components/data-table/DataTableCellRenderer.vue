@@ -10,7 +10,7 @@
     <FlexRender v-else :cell="cell" />
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { DataTableCell, DataTableColumnMeta, DataTableRowAction } from './types';
 import type { RowData } from '@tanstack/vue-table';
 import { FlexRender } from '@tanstack/vue-table';

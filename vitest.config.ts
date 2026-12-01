@@ -43,7 +43,9 @@ export default mergeConfig(
                     ],
                     test: {
                         name: 'storybook',
-                        maxWorkers: 2,
+                        // Keep browser pages and simultaneous Vite transforms bounded.
+                        fileParallelism: false,
+                        maxWorkers: 1,
                         testTimeout: 15000,
                         browser: {
                             enabled: true,

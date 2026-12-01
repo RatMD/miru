@@ -20,7 +20,7 @@
     </span>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ToggleVariants } from '.';
 import type { ToggleEmits, ToggleProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

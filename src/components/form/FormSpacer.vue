@@ -2,7 +2,7 @@
     <div aria-hidden="true" :class="[spanClasses, 'hidden md:block', definition.class]" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormSpacerDefinition } from './types';
 import { computed } from 'vue';
 import { formSpanClasses } from './layout';

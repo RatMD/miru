@@ -27,7 +27,10 @@ export { useDataTable } from './useDataTable';
 export { useDataTableQuery } from './useDataTableQuery';
 export { default as DataTablePagination } from './DataTablePagination.vue';
 
-export { adaptLaravelPagination, adaptLaravelList } from './normalization';
-export { adaptLucidPagination, adaptLucidList, serializeLucidQuery } from './normalization';
-export type { LucidQueryOptions } from './normalization';
-export { normalizeDataTableList } from './normalization';
+export {
+    defaultDataTableAdapter,
+    normalizeDataTableList,
+    normalizePagination,
+    serializeMiruQuery,
+} from './normalization';
+export type { ListPaginationInput } from './normalization';

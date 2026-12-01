@@ -28,7 +28,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { ListActionConfiguration } from './contracts';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from '../../composables/useI18n';
@@ -59,6 +59,11 @@ watch(
     },
 );
 
+/**
+ * Check whether the requested item is currently available.
+ * @param action
+ * @returns
+ */
 function isAvailable(action: ListActionConfiguration): boolean {
     return (
         props.selectedCount >= (action.min_selection ?? 1) &&
@@ -66,7 +71,12 @@ function isAvailable(action: ListActionConfiguration): boolean {
     );
 }
 
+/**
+ * Emit the selected bulk action when one is available.
+ */
 function apply(): void {
-    if (selectedAction.value) emit('apply', selectedAction.value);
+    if (selectedAction.value) {
+        emit('apply', selectedAction.value);
+    }
 }
 </script>

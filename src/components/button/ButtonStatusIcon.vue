@@ -10,7 +10,8 @@
         <slot />
     </Indicator>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import { Indicator } from '../indicator';
 withDefaults(
     defineProps<{

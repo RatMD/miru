@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import ScheduleDemo from '../../../.storybook/stories/ScheduleDemo.vue';
 import {
     extensionSummaries,
     extensionDependencyMarkdown,
     describeExtensionControls,
-} from '../../stories/extensions-documentation';
-import ScheduleDemo from '../../stories/ScheduleDemo.vue';
+} from '../../../docs/shared/extensions-documentation';
 import { Schedule } from './index';
 const meta: Meta = {
     title: 'Extensions/Schedule',
@@ -33,6 +33,13 @@ meta.parameters = {
     controls: { ...meta.parameters?.controls, include: Object.keys(meta.argTypes ?? {}) },
 };
 export default meta;
+
+/**
+ * Create the component example for the requested configuration.
+ * @param scenario
+ * @param extra
+ * @returns
+ */
 function example(
     scenario: 'compact' | 'organizer' | 'readonly' | 'marketing' | 'day-details',
     extra: {
@@ -43,8 +50,18 @@ function example(
     } = {},
 ): StoryObj {
     return {
+        /**
+         * Render the schedule example.
+         * @param args
+         * @param param1
+         * @returns
+         */
         render: (args, { globals }) => ({
             components: { ScheduleDemo },
+            /**
+             * Initialize schedule state and expose its bindings.
+             * @returns
+             */
             setup: () => ({
                 args,
                 scenario,

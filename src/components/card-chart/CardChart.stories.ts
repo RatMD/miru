@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { cardApiCopy } from '../../stories/card-documentation';
-import { CardChartDocs } from '../../stories/CardChartDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { CardChartDocs } from '../../../.storybook/stories/CardChartDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { cardApiCopy } from '../../../docs/shared/card-documentation';
 import { CardChart } from './index';
 const meta = {
     ...componentControls('CardChart'),
@@ -18,7 +18,9 @@ const meta = {
     },
 } satisfies Meta;
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
-    if (!control) continue;
+    if (!control) {
+        continue;
+    }
     meta.argTypes[name] = {
         ...control,
         description: cardApiCopy.CardChart.props[name],

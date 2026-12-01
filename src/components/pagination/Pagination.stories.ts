@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
-import { paginationApiCopy } from '../../stories/pagination-documentation';
-import { PaginationDocs } from '../../stories/PaginationDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { PaginationDocs } from '../../../.storybook/stories/PaginationDocs';
+import { paginationApiCopy } from '../../../docs/shared/pagination-documentation';
 import { Pagination } from './index';
 const meta = {
     ...componentControls('Pagination'),

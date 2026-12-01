@@ -44,7 +44,8 @@
         </template>
     </Overlay>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DialogSize } from '../dialog';
 import type { OverlayAction } from '../overlay/action-types';
 import type { Component } from 'vue';
@@ -98,14 +99,27 @@ const primaryIcon = computed(() =>
 const secondaryIcon = computed(() =>
     props.secondary?.icon === undefined ? IconX : props.secondary.icon,
 );
-/** Keep async confirmations open by default so validation errors can be displayed in place. */
+
+/**
+ * Keep async confirmations open by default so validation errors can be displayed in place.
+ */
 function confirm(): void {
-    if (props.loading || props.disabled || props.primary?.disabled) return;
+    if (props.loading || props.disabled || props.primary?.disabled) {
+        return;
+    }
     emit('confirm');
-    if (props.closeOnConfirm) open.value = false;
+    if (props.closeOnConfirm) {
+        open.value = false;
+    }
 }
+
+/**
+ * Cancel the pending interaction and restore its previous state.
+ */
 function cancel(): void {
-    if (props.loading || props.secondary?.disabled) return;
+    if (props.loading || props.secondary?.disabled) {
+        return;
+    }
     open.value = false;
     emit('cancel');
 }

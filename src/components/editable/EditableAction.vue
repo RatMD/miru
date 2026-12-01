@@ -28,7 +28,8 @@
         <TooltipContent>{{ label }}</TooltipContent>
     </Tooltip>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import { IconPencil, IconX, IconCheck } from '@tabler/icons-vue';
 import { EditableEditTrigger, EditableCancelTrigger, EditableSubmitTrigger } from 'reka-ui';
 import { computed } from 'vue';

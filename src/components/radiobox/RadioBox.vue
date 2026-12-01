@@ -4,7 +4,9 @@
         v-bind="rootProps"
         data-slot="radiobox"
         :class="cn('flex items-center gap-2', props.wrapperClass)">
-        <RadioGroupItem :class="props.class" :readonly="readonly"
+        <RadioGroupItem
+            :class="props.class"
+            :readonly="readonly"
             v-bind="$attrs"
             :id="inputId"
             :value="value"
@@ -21,7 +23,8 @@
         </Label>
     </component>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { InlineVariant } from '../inline-variants';
 import type { HTMLAttributes } from 'vue';
 import { RadioGroupRoot } from 'reka-ui';
@@ -58,6 +61,11 @@ const rootProps = computed(() =>
               name: props.name,
               disabled: props.disabled,
               required: props.required,
+              /**
+               * Apply the updated component model value.
+               * @param value
+               * @returns
+               */
               'onUpdate:modelValue': (value: unknown) => emit('update:modelValue', String(value)),
           },
 );

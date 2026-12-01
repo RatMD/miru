@@ -24,7 +24,7 @@
     </TooltipProvider>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { Component } from 'vue';
 import { IconChevronRight } from '@tabler/icons-vue';
 import { computed } from 'vue';
@@ -34,8 +34,20 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../too
 const { trans, transChoice, locale } = useI18n();
 
 interface DataTableExpandableRow {
+    /**
+     * Check whether the current row permits expansion.
+     * @returns
+     */
     getCanExpand: () => boolean;
+    /**
+     * Read whether the current row is expanded.
+     * @returns
+     */
     getIsExpanded: () => boolean;
+    /**
+     * Toggle the current table row expansion state.
+     * @param expanded
+     */
     toggleExpanded: (expanded?: boolean) => void;
 }
 

@@ -66,7 +66,8 @@
         <slot v-else />
     </Button>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { PrimitiveProps } from 'reka-ui';
 import type {
@@ -165,6 +166,12 @@ const colors = computed<CSSProperties>(() => {
     };
 });
 const emit = defineEmits<{ 'timer-end': [] }>();
+
+/**
+ * Resolve the shadow ring color for the selected button variant.
+ * @param color
+ * @returns
+ */
 function ringColor(color: string) {
     return ['default', 'outline', 'ghost', 'ghostly'].includes(color)
         ? 'var(--ui-foreground)'
@@ -186,17 +193,37 @@ const progress = computed(() =>
         ),
     ),
 );
+
+/**
+ * Cancel the active timer and clear its handle.
+ */
 function stopTimer() {
-    if (frame != null) cancelAnimationFrame(frame);
+    if (frame != null) {
+        cancelAnimationFrame(frame);
+    }
     frame = undefined;
     previous = undefined;
 }
+
+/**
+ * Advance the current timer or animation by one step.
+ * @param time
+ */
 function tick(time: number) {
-    if (previous != null) elapsed.value += time - previous;
+    if (previous != null) {
+        elapsed.value += time - previous;
+    }
     previous = time;
-    if (progress.value > 0) frame = requestAnimationFrame(tick);
-    else frame = undefined;
+    if (progress.value > 0) {
+        frame = requestAnimationFrame(tick);
+    } else {
+        frame = undefined;
+    }
 }
+
+/**
+ * Start the timer for the configured duration.
+ */
 function startTimer() {
     stopTimer();
     if (
@@ -205,9 +232,14 @@ function startTimer() {
         props.timerProgress == null &&
         !props.timerPaused &&
         progress.value > 0
-    )
+    ) {
         frame = requestAnimationFrame(tick);
+    }
 }
+
+/**
+ * Restart the timer using its configured duration.
+ */
 function restartTimer() {
     elapsed.value = 0;
     completed = false;
@@ -216,7 +248,9 @@ function restartTimer() {
 watch(() => [props.timerRing, props.timerDuration], restartTimer);
 watch(() => [props.timerProgress, props.timerPaused], startTimer);
 watch(progress, (value) => {
-    if (value > 0) completed = false;
+    if (value > 0) {
+        completed = false;
+    }
     if (props.timerRing && value === 0 && !completed) {
         completed = true;
         emit('timer-end');
@@ -232,6 +266,7 @@ onBeforeUnmount(() => {
 });
 defineExpose({ restartTimer });
 </script>
+
 <style scoped>
 .miru-button-shadow {
     background-color: transparent;

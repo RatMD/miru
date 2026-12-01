@@ -42,7 +42,8 @@
         </Button>
     </Badge>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { FilterBadgeSize } from './types';
 import type { HTMLAttributes } from 'vue';
 import { IconX } from '@tabler/icons-vue';
@@ -73,13 +74,26 @@ const formattedCount = computed(() =>
 const dimensions = computed(
     () => ({ sm: 'h-6 text-[11px]', default: 'h-7 text-xs', lg: 'h-8 text-sm' })[props.size],
 );
+
+/**
+ * Remove the selected item and update the collection.
+ */
 function remove(): void {
-    if (!props.disabled) emit('remove');
+    if (!props.disabled) {
+        emit('remove');
+    }
 }
+
+/**
+ * Select the requested item and update the public value.
+ */
 function select(): void {
-    if (!props.disabled && !props.removable) emit('select');
+    if (!props.disabled && !props.removable) {
+        emit('select');
+    }
 }
 </script>
+
 <style scoped>
 .miru-filter-badge :deep(.filter-badge-remove) {
     color: inherit;

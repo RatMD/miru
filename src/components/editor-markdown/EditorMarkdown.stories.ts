@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { componentDescription } from '../../stories/component-descriptions';
-import EditorExamples from '../../stories/EditorExamples.vue';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import EditorExamples from '../../../.storybook/stories/EditorExamples.vue';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { EditorMarkdown } from './index';
 const meta = {
     title: 'FormFields/EditorMarkdown',
@@ -36,8 +36,17 @@ const meta = {
         toolbar: { control: 'check', options: ['heading', 'bold', 'list', 'ordered', 'divider'] },
         syntaxOptions: { control: 'object' },
     },
+    /**
+     * Render the editor markdown example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { EditorExamples },
+        /**
+         * Initialize editor markdown state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<EditorExamples kind="markdown" :args="args"/>',
     }),

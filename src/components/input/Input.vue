@@ -5,7 +5,7 @@
         :class="cn(inputVariants({ size }), props.class)" />
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { useVModel } from '@vueuse/core';
 import { cn } from '../../support/classNames';

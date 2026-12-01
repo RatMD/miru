@@ -9,7 +9,8 @@
         <slot />
     </ContextMenuLabel>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ContextMenuLabelProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

@@ -84,7 +84,7 @@
     </div>
 </template>
 
-<script setup lang="ts" generic="TData">
+<script lang="ts" generic="TData" setup>
 import type { ListPagination as Pagination } from './contracts';
 import {
     IconChevronLeft,
@@ -101,6 +101,10 @@ const { trans, transChoice, locale } = useI18n();
 withDefaults(
     defineProps<{ pagination: Pagination<TData>; disabled?: boolean; pageSizes?: number[] }>(),
     {
+        /**
+         * Provide the default page sizes options.
+         * @returns
+         */
         pageSizes: () => [10, 15, 25, 50, 100],
     },
 );
@@ -108,11 +112,20 @@ const emit = defineEmits<{
     (event: 'page', page: number): void;
     (event: 'per-page', value: number): void;
 }>();
-/** Format pagination numbers using the active interface language. */
+
+/**
+ * Format pagination numbers using the active interface language.
+ * @param value
+ * @returns
+ */
 function formatPaginationNumber(value: number): string {
     return formatNumber(value, locale.value, { maximumFractionDigits: 0 });
 }
 
+/**
+ * Change the per page for data table pagination.
+ * @param value
+ */
 function changePerPage(value: number): void {
     emit('per-page', value);
 }

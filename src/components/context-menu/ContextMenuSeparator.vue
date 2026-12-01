@@ -4,7 +4,8 @@
         v-bind="delegatedProps"
         :class="cn('bg-border -mx-1 my-1 h-px', props.class)" />
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ContextMenuSeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

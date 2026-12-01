@@ -22,15 +22,12 @@
         </ToastViewport>
     </Teleport>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ToastRecord } from './toast';
 import type { ToasterProps, ToastOffset } from './types';
 import type { CSSProperties } from 'vue';
-import {
-    useMutationObserver,
-    usePreferredDark,
-    useResizeObserver,
-} from '@vueuse/core';
+import { useMutationObserver, usePreferredDark, useResizeObserver } from '@vueuse/core';
 import { ToastViewport, useToastManager } from 'reka-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useBreakpoint } from '../../composables/useBreakpoint';
@@ -44,6 +41,10 @@ const { toasts } = useToastManager<ToastRecord>();
 const orderedToasts = computed(() => [...toasts.value].reverse());
 const viewport = ref<{ $el: HTMLElement }>();
 const expandedHeight = ref(0);
+
+/**
+ * Measure notification heights and update their stack offsets.
+ */
 function measureStack() {
     let height = 0;
     for (const element of viewport.value?.$el.querySelectorAll<HTMLElement>(
@@ -86,6 +87,10 @@ const { matches: mobile } = useBreakpoint({ max: 'sm' });
 const preferredDark = usePreferredDark();
 const html = ref<HTMLElement>();
 const inheritedTheme = ref<'light' | 'dark'>();
+
+/**
+ * Resolve the theme currently applied to the document.
+ */
 function readTheme() {
     const root = html.value;
     inheritedTheme.value =
@@ -108,9 +113,21 @@ const theme = computed(() =>
         ? props.host.theme
         : (inheritedTheme.value ?? (preferredDark.value ? 'dark' : 'light')),
 );
+
+/**
+ * Convert a numeric dimension to pixels while retaining CSS lengths.
+ * @param value
+ * @returns
+ */
 function length(value: number | string | undefined) {
     return typeof value === 'number' ? `${value}px` : value;
 }
+
+/**
+ * Expand a shared edge offset into individual viewport offsets.
+ * @param value
+ * @returns
+ */
 function offsets(value: ToastOffset | undefined) {
     return typeof value === 'object' && value !== null
         ? value

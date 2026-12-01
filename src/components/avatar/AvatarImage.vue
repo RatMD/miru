@@ -8,7 +8,7 @@
     </AvatarImage>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AvatarImageEmits, AvatarImageProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { AvatarImage } from 'reka-ui';

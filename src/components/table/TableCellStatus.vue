@@ -6,7 +6,8 @@
             :translation-prefix="translationPrefix" />
     </TableCell>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { TableAlign, TableStatusDefinition } from './types';
 import TableCell from './TableCell.vue';
 import TableStatusValue from './values/TableStatusValue.vue';

@@ -7,7 +7,8 @@
         <slot />
     </Primitive>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ItemVariants } from '.';
 import type { PrimitiveProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

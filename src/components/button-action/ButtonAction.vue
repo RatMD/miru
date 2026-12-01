@@ -25,7 +25,8 @@
         <span v-if="label">{{ label }}</span>
     </Button>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { ButtonActionColor, ButtonActionBorderless } from './variants';
 import type { PrimitiveProps } from 'reka-ui';
@@ -117,10 +118,11 @@ const colors = computed<CSSProperties>(() => {
         '--action-active-border': neutral ? 'var(--ui-neutral-500)' : 'var(--ui-' + v + '-950)',
         '--action-active-foreground': neutral
             ? 'var(--ui-foreground)'
-            : 'var(--ui-' + v + '-foreground)',
+            : 'var(--ui-' + v + '-active-foreground, var(--ui-' + v + '-foreground))',
     };
 });
 </script>
+
 <style>
 .miru-button-action {
     --action-display-ink: var(--action-ink);

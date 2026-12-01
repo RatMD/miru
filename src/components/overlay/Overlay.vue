@@ -77,7 +77,8 @@
         </component>
     </component>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { DialogSize } from '../dialog';
 import type { Component, HTMLAttributes } from 'vue';
 import { computed, nextTick, watch, provide } from 'vue';
@@ -124,33 +125,76 @@ provide(
     computed(() => desktop.value),
 );
 const controlledOpen = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => open.value,
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     */
     set: (value) => {
-        if (value || (!props.loading && props.dismissible)) open.value = value;
+        if (value || (!props.loading && props.dismissible)) {
+            open.value = value;
+        }
     },
 });
 let opener: HTMLElement | null = null;
 watch(open, (value) => {
-    if (value && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement)
+    if (value && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
         opener = document.activeElement;
+    }
 });
-function updateOpen(value: boolean, details?: { cancel: () => void }): void {
+
+/**
+ * Apply the requested open state.
+ * @param value
+ * @param details
+ */
+function updateOpen(
+    value: boolean,
+    details?: {
+        /**
+         * Cancel the pending interaction and restore its previous state.
+         */
+        cancel: () => void;
+    },
+): void {
     if (!value && (props.loading || !props.dismissible)) {
         details?.cancel();
         return;
     }
     controlledOpen.value = value;
 }
+
+/**
+ * Request closure of the active interface.
+ */
 function requestClose(): void {
     controlledOpen.value = false;
 }
+
+/**
+ * Prevent the current interaction from dismissing the interface.
+ * @param event
+ */
 function preventDismiss(event: Event): void {
-    if (props.loading || !props.dismissible) event.preventDefault();
+    if (props.loading || !props.dismissible) {
+        event.preventDefault();
+    }
 }
+
+/**
+ * Return focus to the element that opened the interface.
+ * @param event
+ */
 function restoreFocus(event: Event): void {
     event.preventDefault();
     void nextTick(() => {
-        if (!open.value && opener?.isConnected) opener.focus();
+        if (!open.value && opener?.isConnected) {
+            opener.focus();
+        }
     });
 }
 </script>

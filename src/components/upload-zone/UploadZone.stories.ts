@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import AttachmentDropzoneDemo from '../../stories/AttachmentDropzoneDemo.vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import EditorExamples from '../../stories/EditorExamples.vue';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { formStory } from '../../stories/form-fixtures';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
-import { imageProcessingStory } from '../../stories/upload-processing';
+import { ref } from 'vue';
+import AttachmentDropzoneDemo from '../../../.storybook/stories/AttachmentDropzoneDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import EditorExamples from '../../../.storybook/stories/EditorExamples.vue';
+import { formStory } from '../../../.storybook/stories/form-fixtures';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { imageProcessingStory } from '../../../.storybook/stories/upload-processing';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
+import { Button } from '../button';
 import { UploadZone } from './index';
 
 const meta: Meta = {
@@ -19,6 +21,11 @@ const meta: Meta = {
     component: UploadZone,
     args: { disabled: false },
     argTypes: {
+        dropTarget: { control: 'select', options: [undefined, 'window'] },
+        overlay: { control: 'boolean' },
+        disabledReason: { control: 'text' },
+        rejectDirectories: { control: 'boolean' },
+        validateFiles: { control: 'boolean' },
         gallery: { control: 'boolean' },
         sortable: { control: 'boolean' },
         showPrimary: { control: 'boolean' },
@@ -44,8 +51,17 @@ export const ImageGallery: StoryObj = {
             },
         },
     },
+    /**
+     * Render the upload zone example.
+     * @param args
+     * @returns
+     */
     render: (args) => ({
         components: { EditorExamples },
+        /**
+         * Initialize upload zone state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args }),
         template: '<EditorExamples kind="gallery" :args="args"/>',
     }),
@@ -62,11 +78,52 @@ export const ImageDimensions: StoryObj = {
 
 export const AttachmentMetadata: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the upload zone example.
+     * @param _
+     * @param param1
+     * @returns
+     */
     render: (_, { globals }) => ({
         components: { AttachmentDropzoneDemo },
+        /**
+         * Initialize upload zone state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ locale: globals.locale || 'en' }),
         template: '<AttachmentDropzoneDemo :locale="locale"/>',
     }),
 };
 
 export const ImageProcessing: StoryObj = imageProcessingStory;
+
+export const PageWideDrop: StoryObj = {
+    args: {
+        dropTarget: 'window',
+        overlay: true,
+        multiple: true,
+        disabledReason: 'This folder is read-only.',
+    },
+    /**
+     * Render a global drop surface with an external file-picker action.
+     * @param args
+     * @returns
+     */
+    render: (args) => ({
+        components: { UploadZone, Button },
+        /**
+         * Create the picker reference and retain accepted file names.
+         * @returns
+         */
+        setup() {
+            return {
+                args,
+                zone: ref<InstanceType<typeof UploadZone> | null>(null),
+                files: ref<File[]>([]),
+                rejection: ref(''),
+            };
+        },
+        template:
+            '<div class="space-y-4"><Button @click="zone?.pick()">Choose files</Button><p>Drop files anywhere on this page.</p><UploadZone ref="zone" v-bind="args" title="Drop files" @files="files = $event" @rejected="rejection = $event" /><output>{{ files.map(file => file.name).join(", ") }}</output><p role="status">{{ rejection }}</p></div>',
+    }),
+};

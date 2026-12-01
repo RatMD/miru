@@ -9,7 +9,7 @@
     </AvatarRoot>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { AvatarVariants } from './variants';
 import type { HTMLAttributes } from 'vue';
 import { AvatarRoot } from 'reka-ui';

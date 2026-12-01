@@ -42,9 +42,24 @@ test('plain table mutations use AJAX and finish on both success and validation f
             browserNavigation.visit('/items/1/move', {
                 method: 'patch',
                 data: { direction: 'up' },
+                /**
+                 * Handle start events for navigation.
+                 * @returns
+                 */
                 onStart: () => events.push('start'),
+                /**
+                 * Handle success events for navigation.
+                 * @returns
+                 */
                 onSuccess: () => events.push('success'),
+                /**
+                 * Handle error events for navigation.
+                 * @returns
+                 */
                 onError: () => events.push('error'),
+                /**
+                 * Handle finish events for navigation.
+                 */
                 onFinish: () => {
                     events.push('finish');
                     resolve();
@@ -60,7 +75,18 @@ test('table queries use the app-local navigation adapter and custom handlers ret
     const visits = [];
     const handled = [];
     const app = createApp({});
-    app.use(createMiruConfig({ navigation: { visit: (...args) => visits.push(args) } }));
+    app.use(
+        createMiruConfig({
+            navigation: {
+                /**
+                 * Navigate to the requested URL using the configured transport.
+                 * @param args
+                 * @returns
+                 */
+                visit: (...args) => visits.push(args),
+            },
+        }),
+    );
     vi.stubGlobal('window', { location: { pathname: '/items' } });
     const options = {
         list: {
@@ -77,6 +103,11 @@ test('table queries use the app-local navigation adapter and custom handlers ret
     const custom = app.runWithContext(() =>
         useDataTableQuery({
             ...options,
+            /**
+             * Handle the requested table query using the host callback.
+             * @param args
+             * @returns
+             */
             queryHandler: (...args) => handled.push(args),
         }),
     );

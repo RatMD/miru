@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import ComboboxFormDemo from '../../stories/ComboboxFormDemo.vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import ComboboxFormDemo from '../../../.storybook/stories/ComboboxFormDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { ComboboxField } from './index';
 const meta = {
     title: 'FormFields/Combobox',
@@ -33,8 +33,18 @@ const meta = {
 describeFormFieldControls('ComboboxField', meta.argTypes);
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+    /**
+     * Render the combobox example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { ComboboxField },
+        /**
+         * Initialize combobox state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             value: ref<string | null>(args.modelValue ?? null),
@@ -62,8 +72,18 @@ export const Disabled: StoryObj<typeof meta> = { ...Default, args: { disabled: t
 
 export const InForm: StoryObj = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the combobox example.
+     * @param _
+     * @param param1
+     * @returns
+     */
     render: (_, { globals }) => ({
         components: { ComboboxFormDemo },
+        /**
+         * Initialize combobox state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ locale: globals.locale || 'en' }),
         template: '<ComboboxFormDemo :locale="locale"/>',
     }),

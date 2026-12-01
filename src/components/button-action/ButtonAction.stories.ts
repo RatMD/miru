@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { buttonApiCopy } from '../../stories/button-documentation';
-import { ButtonActionDocs } from '../../stories/ButtonActionDocs';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { componentDescription } from '../../stories/component-descriptions';
-import { componentStory } from '../../stories/component-fixtures';
+import { ButtonActionDocs } from '../../../.storybook/stories/ButtonActionDocs';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { componentStory } from '../../../.storybook/stories/component-fixtures';
+import { buttonApiCopy } from '../../../docs/shared/button-documentation';
 import { ButtonAction } from './index';
 const meta = {
     ...componentControls('ButtonAction'),
@@ -18,7 +18,9 @@ const meta = {
     },
 } satisfies Meta;
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
-    if (!control) continue;
+    if (!control) {
+        continue;
+    }
     const description = buttonApiCopy.ButtonAction.props[name];
     const category = 'ButtonAction props';
     Object.assign(control, { description, table: { category } });

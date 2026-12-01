@@ -7,7 +7,8 @@
         </NumberFieldIncrement>
     </InputGroupAddon>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { NumberFieldIncrementProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconPlus } from '@tabler/icons-vue';

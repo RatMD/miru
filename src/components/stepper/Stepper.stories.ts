@@ -1,12 +1,12 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { ComponentDocs } from '../../stories/ComponentDocs';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import StepperDemo from '../../../.storybook/stories/StepperDemo.vue';
 import {
     stepperSummaries,
     stepperDependencyMarkdown,
     stepperApiCopy,
-} from '../../stories/stepper-documentation';
-import StepperDemo from '../../stories/StepperDemo.vue';
+} from '../../../docs/shared/stepper-documentation';
 import {
     Stepper,
     StepperList,
@@ -21,7 +21,19 @@ import {
     StepperActions,
 } from './index';
 
+/**
+ * Create the component example for the requested configuration.
+ * @param args
+ * @param inline
+ * @returns
+ */
 function example(args: Record<string, unknown>, inline: boolean) {
+    /**
+     * Resolve the item for the current context.
+     * @param step
+     * @param title
+     * @returns
+     */
     const item = (step: number, title: string) => `    <StepperItem :step="${step}">
       <StepperTrigger>
         <StepperIndicator${args.icons ? ` :icon="${step === 1 ? 'IconUser' : 'IconTruck'}"` : ''} :show-check="${args.showCheck !== false}" />
@@ -101,6 +113,12 @@ const meta: Meta = {
             },
             source: {
                 language: 'html',
+                /**
+                 * Transform the supplied value for the next processing stage.
+                 * @param _source
+                 * @param context
+                 * @returns
+                 */
                 transform: (_source: string, context: StoryContext) =>
                     example(context.args, !!context.parameters.stepperInline),
             },
@@ -180,8 +198,18 @@ const meta: Meta = {
             table: { category: 'Validation' },
         },
     },
+    /**
+     * Render the stepper example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals, parameters }) => ({
         components: { StepperDemo },
+        /**
+         * Initialize stepper state and expose its bindings.
+         * @returns
+         */
         setup: () => ({
             args,
             locale: globals.locale || 'en',
@@ -197,16 +225,42 @@ const meta: Meta = {
 };
 for (const [name, control] of Object.entries(meta.argTypes ?? {})) {
     const description = stepperApiCopy.Stepper.props?.[name];
-    if (description && control) Object.assign(control, { description });
+    if (description && control) {
+        Object.assign(control, { description });
+    }
 }
 meta.parameters = { ...meta.parameters, controls: { include: Object.keys(meta.argTypes ?? {}) } };
 export default meta;
+
+/**
+ * Resolve the currently active value.
+ * @param canvas
+ * @returns
+ */
 const current = (canvas: HTMLElement) => within(canvas).getByTestId('stepper-state');
+
+/**
+ * Advance to the next item in the sequence.
+ * @param canvas
+ * @returns
+ */
 const next = (canvas: HTMLElement) =>
     within(canvas).getByRole('button', { name: /^(Next|Weiter)$/ });
+
+/**
+ * Trigger the requested action or event.
+ * @param canvas
+ * @param step
+ * @returns
+ */
 const trigger = (canvas: HTMLElement, step: number) =>
     canvas.querySelectorAll<HTMLElement>('[data-slot="stepper-trigger"]')[step - 1]!;
 export const Default: StoryObj = {
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await userEvent.click(next(canvasElement));
         await waitFor(() => expect(current(canvasElement)).toHaveTextContent(/(Step|Schritt): 2/));
@@ -228,6 +282,11 @@ export const PageContainer: StoryObj = {
 export const Vertical: StoryObj = {
     args: { orientation: 'vertical', size: 'lg' },
     parameters: { stepperInline: true },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const content = within(canvasElement).getAllByTestId('step-content');
         await expect(content[0]!).toBeVisible();
@@ -252,6 +311,11 @@ export const VerticalBordered: StoryObj = {
 };
 export const NonLinear: StoryObj = {
     args: { linear: false },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         trigger(canvasElement, 1).focus();
         await userEvent.keyboard('{ArrowRight}');
@@ -266,6 +330,11 @@ export const NonLinear: StoryObj = {
 export const Validation: StoryObj = {
     args: { variant: 'bordered' },
     parameters: { stepperValidation: 'required' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(trigger(canvasElement, 2));
@@ -285,6 +354,11 @@ export const Validation: StoryObj = {
 export const AsyncRequest: StoryObj = {
     args: { variant: 'bordered' },
     parameters: { stepperValidation: 'async' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await userEvent.click(
             within(canvasElement).getByRole('button', { name: /Fill example data|Beispieldaten/ }),
@@ -305,6 +379,11 @@ export const AsyncRequest: StoryObj = {
 export const RequestFailure: StoryObj = {
     args: { variant: 'bordered' },
     parameters: { stepperValidation: 'reject' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(
@@ -321,6 +400,11 @@ export const RequestFailure: StoryObj = {
 };
 export const Completion: StoryObj = {
     parameters: { stepperValidation: 'required' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(
@@ -345,15 +429,26 @@ export const Completion: StoryObj = {
 };
 export const Disabled: StoryObj = {
     args: { disabled: true },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
-        for (const button of canvasElement.querySelectorAll('[data-slot="stepper-trigger"]'))
+        for (const button of canvasElement.querySelectorAll('[data-slot="stepper-trigger"]')) {
             await expect(button).toBeDisabled();
+        }
         await expect(next(canvasElement)).toBeDisabled();
     },
 };
 export const LockedPreviousSteps: StoryObj = {
     args: { modelValue: 2 },
     parameters: { stepperGuardPrevious: true },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: /^(Back|Zurück)$/ }));
@@ -368,6 +463,11 @@ export const LockedPreviousSteps: StoryObj = {
 export const CompletionValidation: StoryObj = {
     args: { modelValue: 4, variant: 'bordered' },
     parameters: { stepperValidation: 'required' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(
@@ -390,6 +490,11 @@ export const CompletionValidation: StoryObj = {
 };
 export const BooleanGuard: StoryObj = {
     parameters: { stepperValidation: 'false' },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(
@@ -405,6 +510,11 @@ export const BooleanGuard: StoryObj = {
 };
 export const DisabledStep: StoryObj = {
     args: { disabledStep: 2 },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await expect(trigger(canvasElement, 2)).toBeDisabled();
         await expect(next(canvasElement)).toBeDisabled();
@@ -424,6 +534,11 @@ export const MobileVertical: StoryObj = {
 export const MobileCompact: StoryObj = {
     parameters: { stepperMobile: true },
     args: { mobileLayout: 'compact', variant: 'bordered', descriptions: false, modelValue: 2 },
+    /**
+     * Verify the stepper story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         await expect(
             trigger(canvasElement, 1).querySelector('[data-slot="stepper-title"]'),
@@ -438,6 +553,10 @@ export const MobileScroll: StoryObj = {
     args: { mobileLayout: 'scroll', icons: true },
 };
 export const Colors: StoryObj = {
+    /**
+     * Render the stepper example.
+     * @returns
+     */
     render: () => ({
         components: {
             Stepper,
@@ -449,6 +568,10 @@ export const Colors: StoryObj = {
             StepperLabel,
             StepperSeparator,
         },
+        /**
+         * Initialize stepper state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ colors }),
         template: `<div class="grid max-w-4xl gap-6"><div v-for="color in colors" :key="color"><p class="mb-2 text-xs text-muted-foreground">{{ color }}</p><Stepper :model-value="2" :color="color" :completed-color="color" mobile-layout="same"><StepperList><StepperItem v-for="step in 3" :key="step" :step="step"><StepperTrigger><StepperIndicator /><StepperLabel><StepperTitle>Step {{ step }}</StepperTitle></StepperLabel></StepperTrigger><StepperSeparator v-if="step < 3" /></StepperItem></StepperList></Stepper></div></div>`,
     }),

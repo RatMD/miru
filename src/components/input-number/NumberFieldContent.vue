@@ -3,7 +3,8 @@
         <slot />
     </InputGroup>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { inject } from 'vue';
 import { InputGroup, inputGroupSizeKey } from '../input-group';

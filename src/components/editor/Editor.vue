@@ -22,7 +22,8 @@
         </div>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { Editor as TinyEditor } from 'tinymce';
 import type { HTMLAttributes } from 'vue';
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
@@ -65,6 +66,9 @@ const dark = ref(false);
 const editorRoot = ref<HTMLElement | null>(null);
 let observer: MutationObserver | undefined;
 onMounted(() => {
+    /**
+     * Apply the supplied update to the current state.
+     */
     const update = () => {
         let node: HTMLElement | null = editorRoot.value;
         while (node) {
@@ -101,9 +105,28 @@ const binding = computed(() => ({
     toolbar: props.toolbar,
     placeholder: props.placeholder,
     licenseKey: props.licenseKey,
+    /**
+     * Apply the supplied update to the current state.
+     * @param value
+     * @returns
+     */
     update: (value: string) => emit('update:modelValue', value),
+    /**
+     * Handle focus leaving the active control.
+     * @returns
+     */
     blur: () => emit('blur'),
+    /**
+     * Forward the initialized editor instance to the host.
+     * @param editor
+     * @returns
+     */
     ready: (editor: TinyEditor) => emit('ready', editor),
+    /**
+     * Forward editor initialization errors to the host.
+     * @param error
+     * @returns
+     */
     error: (error: unknown) => emit('error', error),
 }));
 </script>

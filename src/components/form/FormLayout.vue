@@ -78,7 +78,7 @@
                 </aside>
             </div>
             <div
-                v-if="showActions || $slots['floating-app-bar']"
+                v-if="showActions || $slots['app-bar']"
                 ref="dock"
                 data-slot="form-page-dock"
                 class="ui-form-page-dock">
@@ -124,11 +124,11 @@
                     </div>
                 </div>
                 <div
-                    v-if="$slots['floating-app-bar']"
+                    v-if="$slots['app-bar']"
                     data-slot="form-page-floating-bar"
                     class="ui-form-page-floating-bar">
                     <slot
-                        name="floating-app-bar"
+                        name="app-bar"
                         :fixed="false as const"
                         :orientation="'horizontal' as const" />
                 </div>
@@ -172,7 +172,7 @@
     </section>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormPageAction } from '../../layouts/types';
 import type { ButtonVariants } from '../button';
 import type { TabItem } from '../tabs';
@@ -200,7 +200,15 @@ const props = withDefaults(
         showActions?: boolean;
     }>(),
     {
+        /**
+         * Create an empty tabs collection.
+         * @returns
+         */
         tabs: () => [],
+        /**
+         * Create an empty additional actions collection.
+         * @returns
+         */
         additionalActions: () => [],
         loading: false,
         showActions: true,
@@ -215,22 +223,89 @@ const emit = defineEmits<{
 }>();
 const { trans } = useI18n();
 type ActionSlotScope = { surface: 'desktop' | 'mobile'; loading: boolean };
-type AdditionalSlotScope = ActionSlotScope & { close: () => void };
+type AdditionalSlotScope = ActionSlotScope & {
+    /**
+     * Close the active interface and update its open state.
+     */
+    close: () => void;
+};
 const slots = defineSlots<{
+    /**
+     * Render the form default slot.
+     * @param props
+     * @returns
+     */
     default?: (props: { tab?: TabItem }) => VNode[];
+    /**
+     * Render the form header slot.
+     * @returns
+     */
     header?: () => VNode[];
+    /**
+     * Render the form tab action slot.
+     * @param props
+     * @returns
+     */
     'tab-action'?: (props: { tab: TabItem }) => VNode[];
+    /**
+     * Render the form before content slot.
+     * @returns
+     */
     'before-content'?: () => VNode[];
+    /**
+     * Render the form desktop actions slot.
+     * @param props
+     * @returns
+     */
     'desktop-actions'?: (props: { loading: boolean }) => VNode[];
+    /**
+     * Render the form primary action slot.
+     * @param props
+     * @returns
+     */
     'primary-action'?: (props: ActionSlotScope) => VNode[];
+    /**
+     * Render the form secondary action slot.
+     * @param props
+     * @returns
+     */
     'secondary-action'?: (props: ActionSlotScope) => VNode[];
+    /**
+     * Render the form additional actions slot.
+     * @param props
+     * @returns
+     */
     'additional-actions'?: (props: AdditionalSlotScope) => VNode[];
-    'mobile-additional-actions'?: (props: { loading: boolean; close: () => void }) => VNode[];
-    'floating-app-bar'?: (props: { fixed: false; orientation: 'horizontal' }) => VNode[];
+    /**
+     * Render the form mobile additional actions slot.
+     * @param props
+     * @returns
+     */
+    'mobile-additional-actions'?: (props: {
+        loading: boolean;
+        /**
+         * Close the active interface and update its open state.
+         */
+        close: () => void;
+    }) => VNode[];
+    /**
+     * Render the form floating app bar slot.
+     * @param props
+     * @returns
+     */
+    'app-bar'?: (props: { fixed: false; orientation: 'horizontal' }) => VNode[];
 }>();
 const internalTab = ref(props.modelValue ?? props.tabs[0]?.value ?? '');
 const activeTab = computed({
+    /**
+     * Read the controlled value or its local fallback.
+     * @returns
+     */
     get: () => props.modelValue ?? internalTab.value,
+    /**
+     * Store the supplied value in the current state container.
+     * @param value
+     */
     set: (value: string) => {
         internalTab.value = value;
         emit('update:modelValue', value);
@@ -239,7 +314,9 @@ const activeTab = computed({
 watch(
     () => props.tabs.map((tab) => tab.value),
     (values) => {
-        if (!values.includes(activeTab.value)) activeTab.value = values[0] ?? '';
+        if (!values.includes(activeTab.value)) {
+            activeTab.value = values[0] ?? '';
+        }
     },
 );
 const layoutRoot = ref<HTMLElement>();
@@ -250,14 +327,27 @@ const { height: dockHeight } = useElementSize(dock, { width: 0, height: 0 }, { b
 const clearanceStyle = computed<CSSProperties>(() => ({
     '--ui-form-page-dock-height': dockHeight.value + 'px',
 }));
-/** Evaluate slot presence on each render because Vue's slots object is not reactive. */
+
+/**
+ * Evaluate slot presence on each render because Vue's slots object is not reactive.
+ * @returns
+ */
 function hasDesktopAdditionalActions(): boolean {
     return props.additionalActions.length > 0 || !!slots['additional-actions'];
 }
+
+/**
+ * Check whether additional actions applies to the current form layout state.
+ * @returns
+ */
 function hasAdditionalActions(): boolean {
     return hasDesktopAdditionalActions() || !!slots['mobile-additional-actions'];
 }
 const additionalActionsOpen = ref(false);
+
+/**
+ * Close the additional actions for form layout.
+ */
 function closeAdditionalActions(): void {
     additionalActionsOpen.value = false;
 }
@@ -266,7 +356,9 @@ watch(
     closeAdditionalActions,
 );
 onUpdated(() => {
-    if (!hasAdditionalActions()) closeAdditionalActions();
+    if (!hasAdditionalActions()) {
+        closeAdditionalActions();
+    }
 });
 </script>
 
@@ -318,8 +410,8 @@ onUpdated(() => {
     justify-content: center;
     padding-inline: max(0.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
-/* The dock owns the safe area once, including an inline FloatingAppBar. */
-.ui-form-page-floating-bar > .ui-floating-app-bar {
+/* The dock owns the safe area once, including an inline AppBar. */
+.ui-form-page-floating-bar > .ui-app-bar {
     padding-bottom: 1rem;
 }
 @container ui-form-page (min-width: 1024px) {

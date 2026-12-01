@@ -87,7 +87,7 @@
     </Popover>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import { IconClock } from '@tabler/icons-vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from '../../../composables/useI18n';
@@ -123,6 +123,11 @@ const hour = computed(() => validTime.value.slice(0, 2));
 const minute = computed(() => validTime.value.slice(3, 5));
 type Unit = 'hours' | 'minutes';
 
+/**
+ * Resolve the option class for the current input time state.
+ * @param selected
+ * @returns
+ */
 function optionClass(selected: boolean): string {
     return cn(
         'flex h-8 w-full shrink-0 cursor-pointer items-center justify-center rounded-sm font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -132,14 +137,27 @@ function optionClass(selected: boolean): string {
     );
 }
 
+/**
+ * Select the requested item and update the public value.
+ * @param unit
+ * @param value
+ */
 function select(unit: Unit, value: string): void {
-    if (props.disabled) return;
+    if (props.disabled) {
+        return;
+    }
     emit(
         'update:modelValue',
         unit === 'hours' ? value + ':' + minute.value : hour.value + ':' + value,
     );
 }
 
+/**
+ * Find the button representing the selected hour or minute.
+ * @param unit
+ * @param value
+ * @returns
+ */
 function selectedButton(unit: Unit, value: string): HTMLButtonElement | null {
     return (
         (unit === 'hours'
@@ -149,13 +167,24 @@ function selectedButton(unit: Unit, value: string): HTMLButtonElement | null {
     );
 }
 
+/**
+ * Center the selected hour or minute in its scroll column.
+ * @param unit
+ * @param value
+ */
 function center(unit: Unit, value: string): void {
     const column = unit === 'hours' ? hourColumn.value : minuteColumn.value;
     const button = selectedButton(unit, value);
-    if (column && button)
+    if (column && button) {
         column.scrollTop = button.offsetTop - (column.clientHeight - button.offsetHeight) / 2;
+    }
 }
 
+/**
+ * Focus the selected item in the current collection.
+ * @param event
+ * @returns
+ */
 async function focusSelection(event: Event): Promise<void> {
     event.preventDefault();
     await nextTick();
@@ -164,6 +193,13 @@ async function focusSelection(event: Event): Promise<void> {
     selectedButton('hours', hour.value)?.focus({ preventScroll: true });
 }
 
+/**
+ * Apply the requested navigation state.
+ * @param event
+ * @param unit
+ * @param value
+ * @returns
+ */
 async function navigate(event: KeyboardEvent, unit: Unit, value: string): Promise<void> {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
@@ -171,7 +207,9 @@ async function navigate(event: KeyboardEvent, unit: Unit, value: string): Promis
         selectedButton(other, other === 'hours' ? hour.value : minute.value)?.focus();
         return;
     }
-    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+        return;
+    }
     event.preventDefault();
     const values = unit === 'hours' ? hours : minutes;
     const current = Number(value);
@@ -193,7 +231,9 @@ async function navigate(event: KeyboardEvent, unit: Unit, value: string): Promis
 watch(
     () => props.disabled,
     (value) => {
-        if (value) open.value = false;
+        if (value) {
+            open.value = false;
+        }
     },
 );
 

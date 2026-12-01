@@ -19,7 +19,7 @@
     </DropdownMenuRadioItem>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuRadioItemEmits, DropdownMenuRadioItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { IconCircle } from '@tabler/icons-vue';

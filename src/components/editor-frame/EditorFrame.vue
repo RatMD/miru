@@ -73,7 +73,7 @@
     </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type {
     EditorFrameApi,
     EditorFrameCommand,
@@ -112,7 +112,16 @@ const props = withDefaults(
         class?: HTMLAttributes['class'];
         wrapperClass?: HTMLAttributes['class'];
     }>(),
-    { modelValue: '', extensions: () => [], rows: 10, counterMode: 'limit' },
+    {
+        modelValue: '',
+        /**
+         * Create an empty extensions collection.
+         * @returns
+         */
+        extensions: () => [],
+        rows: 10,
+        counterMode: 'limit',
+    },
 );
 const emit = defineEmits<{
     'update:modelValue': [value: string];
@@ -133,12 +142,18 @@ const commands = computed(() => {
     return [...unique.values()];
 });
 
-/** Return the active native text surface, including a custom default slot. */
+/**
+ * Return the active native text surface, including a custom default slot.
+ * @returns
+ */
 function getTextarea(): HTMLTextAreaElement | null {
     return root.value?.querySelector('textarea') || null;
 }
 
-/** Read the current selection without requiring DOM access during setup or SSR. */
+/**
+ * Read the current selection without requiring DOM access during setup or SSR.
+ * @returns
+ */
 function getSelection(): EditorSelection {
     const input = getTextarea();
     return {
@@ -148,7 +163,10 @@ function getSelection(): EditorSelection {
     };
 }
 
-/** Update editable content; native maxlength also applies to extension commands. */
+/**
+ * Update editable content; native maxlength also applies to extension commands.
+ * @param value
+ */
 function setValue(value: string): void {
     if (props.disabled || props.readonly) {
         return;
@@ -159,7 +177,12 @@ function setValue(value: string): void {
     emit('update:modelValue', value);
 }
 
-/** Restore focus and selection after a controlled model update. */
+/**
+ * Restore focus and selection after a controlled model update.
+ * @param start
+ * @param end
+ * @returns
+ */
 async function setSelection(start: number, end = start): Promise<void> {
     await nextTick();
     const input = getTextarea();
@@ -167,7 +190,11 @@ async function setSelection(start: number, end = start): Promise<void> {
     input?.setSelectionRange(start, end);
 }
 
-/** Replace selected text while preserving a useful caret position. */
+/**
+ * Replace selected text while preserving a useful caret position.
+ * @param text
+ * @returns
+ */
 async function replaceSelection(text: string): Promise<void> {
     if (props.disabled || props.readonly) {
         return;
@@ -181,17 +208,28 @@ async function replaceSelection(text: string): Promise<void> {
     await setSelection(before.start + text.length);
 }
 
+/**
+ * Move focus to the relevant interactive element.
+ */
 function focus(): void {
     getTextarea()?.focus();
 }
 
+/**
+ * Check whether the requested item is disabled.
+ * @param command
+ * @returns
+ */
 function isDisabled(command: EditorFrameCommand): boolean {
     return (
         !!props.disabled || !!command.disabled || (!!props.readonly && command.mutates !== false)
     );
 }
 
-/** Execute only commands attached to this frame and allowed by its current state. */
+/**
+ * Execute only commands attached to this frame and allowed by its current state.
+ * @param id
+ */
 function execute(id: string): void {
     const command = commands.value.find((entry) => entry.id === id);
     if (command && !isDisabled(command)) {
@@ -201,12 +239,24 @@ function execute(id: string): void {
 }
 
 const api: EditorFrameApi = {
+    /**
+     * Read the editor value from the public model.
+     * @returns
+     */
     get value() {
         return props.modelValue;
     },
+    /**
+     * Read whether editor interactions are disabled.
+     * @returns
+     */
     get disabled() {
         return !!props.disabled;
     },
+    /**
+     * Read whether the editor is read-only.
+     * @returns
+     */
     get readonly() {
         return !!props.readonly;
     },

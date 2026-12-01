@@ -8,7 +8,7 @@
     </Button>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { InputGroupButtonVariants } from '.';
 import type { ButtonVariants } from '../button';
 import type { HTMLAttributes } from 'vue';

@@ -121,7 +121,8 @@
             :disabled="disabled" />
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { RatingVariant, RatingStep } from './types';
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import {
@@ -202,6 +203,12 @@ const boundedValue = computed(() => {
           : 0;
 });
 const { trans, locale } = useI18n();
+
+/**
+ * Format the supplied value for display.
+ * @param value
+ * @returns
+ */
 const format = (value: number) =>
     new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(value);
 const accessibleValue = computed(() =>
@@ -243,22 +250,38 @@ const votes = [
 ];
 const pulse = ref(0);
 const lastAnimated = ref(0);
+
+/**
+ * Apply the supplied update to the current state.
+ * @param value
+ */
 function update(value: number) {
-    if (props.disabled || props.readonly) return;
+    if (props.disabled || props.readonly) {
+        return;
+    }
     internalValue.value = value;
     lastAnimated.value = props.mode === 'stars' ? Math.ceil(value || boundedValue.value) : value;
     pulse.value++;
     emit('update:modelValue', value);
     emit('change', value);
 }
+
+/**
+ * Handle keyboard navigation and selection in the rating control.
+ * @param event
+ */
 function handleStarsKeydown(event: KeyboardEvent) {
-    if (props.disabled || props.readonly || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (props.disabled || props.readonly || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+    }
     const group = event.currentTarget as HTMLElement;
     const rtl = getComputedStyle(group).direction === 'rtl';
     let next = boundedValue.value;
-    if (event.key === 'Home') next = props.step;
-    else if (event.key === 'End') next = count.value;
-    else if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+    if (event.key === 'Home') {
+        next = props.step;
+    } else if (event.key === 'End') {
+        next = count.value;
+    } else if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
         const increase =
             event.key === 'ArrowUp' ||
             (rtl ? event.key === 'ArrowLeft' : event.key === 'ArrowRight');
@@ -269,7 +292,9 @@ function handleStarsKeydown(event: KeyboardEvent) {
                 Number((next + (increase ? props.step : -props.step)).toFixed(2)),
             ),
         );
-    } else return;
+    } else {
+        return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     // Clear Reka's pointer preview when switching to keyboard input.
@@ -282,12 +307,30 @@ function handleStarsKeydown(event: KeyboardEvent) {
         )?.focus();
     });
 }
+
+/**
+ * Apply the selected rating value.
+ * @param value
+ */
 function updateStars(value: number) {
     update(value);
 }
+
+/**
+ * Apply the selected vote to the public model.
+ * @param value
+ */
 function updateVote(value: unknown) {
-    if (value === -1 || value === 1) update(value);
+    if (value === -1 || value === 1) {
+        update(value);
+    }
 }
+
+/**
+ * Remove the current vote selection.
+ * @param event
+ * @param value
+ */
 function clearVote(event: MouseEvent, value: number) {
     if (props.clearable && boundedValue.value === value && !props.disabled) {
         event.preventDefault();
@@ -296,6 +339,7 @@ function clearVote(event: MouseEvent, value: number) {
     }
 }
 </script>
+
 <style>
 .miru-rating .rating-icon,
 .miru-rating .rating-item {

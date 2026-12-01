@@ -17,7 +17,8 @@
         <slot />
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ButtonVariants } from '../button';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../support/classNames';
@@ -40,6 +41,7 @@ const props = withDefaults(
     { orientation: 'horizontal', size: 'default', shape: 'default' },
 );
 </script>
+
 <style scoped>
 .miru-button-group :deep(> :is(button, a, [role='button'])) {
     position: relative;

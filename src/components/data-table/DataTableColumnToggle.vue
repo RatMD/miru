@@ -62,7 +62,7 @@
     </DropdownMenu>
 </template>
 
-<script setup lang="ts" generic="TData extends RowData">
+<script lang="ts" generic="TData extends RowData" setup>
 import type { DataTableInstance } from './types';
 import type { RowData } from '@tanstack/vue-table';
 import {
@@ -96,26 +96,50 @@ const configurableColumns = computed(() =>
 );
 const order = computed(() => props.table.atoms.columnOrder.get());
 
+/**
+ * Resolve a column label from its metadata, header or identifier.
+ * @param id
+ * @returns
+ */
 function label(id: string): string {
     const column = props.table.getColumn(id);
     const meta = column?.columnDef.meta;
-    if (meta?.label) return toValue(meta.label);
+    if (meta?.label) {
+        return toValue(meta.label);
+    }
     return typeof column?.columnDef.header === 'string' ? column.columnDef.header : id;
 }
 
+/**
+ * Check whether the item is first in the current sequence.
+ * @param id
+ * @returns
+ */
 function isFirst(id: string): boolean {
     return order.value.indexOf(id) <= 0;
 }
 
+/**
+ * Check whether the item is last in the current sequence.
+ * @param id
+ * @returns
+ */
 function isLast(id: string): boolean {
     return order.value.indexOf(id) === order.value.length - 1;
 }
 
+/**
+ * Move the selected item in the requested direction.
+ * @param id
+ * @param offset
+ */
 function move(id: string, offset: number): void {
     const next = [...order.value];
     const from = next.indexOf(id);
     const to = from + offset;
-    if (from < 0 || to < 0 || to >= next.length) return;
+    if (from < 0 || to < 0 || to >= next.length) {
+        return;
+    }
     [next[from], next[to]] = [next[to], next[from]];
     props.table.setColumnOrder(next);
 }

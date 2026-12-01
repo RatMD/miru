@@ -6,7 +6,17 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { test } from 'vitest';
 
+/**
+ * Measure foreground and background contrast ratios.
+ * @param selector
+ * @returns
+ */
 function measureContrasts(selector) {
+    /**
+     * Calculate the relative luminance of a color.
+     * @param color
+     * @returns
+     */
     function luminance(color) {
         const rgb = color
             .match(/[\d.]+/g)
@@ -21,6 +31,12 @@ function measureContrasts(selector) {
         // Canvas converts supported CSS colors (including OKLCH) to sRGB.
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
+
+        /**
+         * Convert the fixture value using the configured display helper.
+         * @param color
+         * @returns
+         */
         const convert = (color) => {
             ctx.fillStyle = color;
             ctx.fillRect(0, 0, 1, 1);
@@ -52,7 +68,9 @@ test(
             appType: 'custom',
         });
         server.middlewares.use(async (request, response, next) => {
-            if (request.url !== '/contracts') return next();
+            if (request.url !== '/contracts') {
+                return next();
+            }
             response.setHeader('Content-Type', 'text/html');
             response.end(
                 await server.transformIndexHtml(
@@ -204,7 +222,9 @@ h('p',{id:'city-help'},'Choose a city')]),
                         const target = page.locator(`[data-test=${id}]`);
                         await target.hover();
                         for (const state of ['hover', 'active']) {
-                            if (state === 'active') await page.mouse.down();
+                            if (state === 'active') {
+                                await page.mouse.down();
+                            }
                             const [result] = await page.evaluate(
                                 measureContrasts,
                                 `[data-test=${id}]`,
@@ -213,14 +233,17 @@ h('p',{id:'city-help'},'Choose a city')]),
                                 result.contrast >= 4.5,
                                 `${scheme} dark=${dark} ${state} ${JSON.stringify(result)}`,
                             );
-                            if (state === 'active') await page.mouse.up();
+                            if (state === 'active') {
+                                await page.mouse.up();
+                            }
                         }
                     }
-                    for (const result of contrasts)
+                    for (const result of contrasts) {
                         assert.ok(
                             result.contrast >= 4.5,
                             `${scheme} dark=${dark} ${JSON.stringify(result)}`,
                         );
+                    }
                 }
             }
             await page.addStyleTag({ content: ':root { --ui-primary-border: rgb(1, 2, 3); }' });

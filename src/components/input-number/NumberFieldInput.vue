@@ -10,7 +10,8 @@
             )
         " />
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { NumberFieldInput } from 'reka-ui';
 import { computed, inject } from 'vue';

@@ -10,7 +10,7 @@ export { createMiru, MiruPlugin, default } from '../miru';
 export type { MiruInstallation, MiruAdapter } from '../miru';
 export { createMiruConfig, installMiruConfig } from '../miru';
 export type { MiruOptions, MiruConfiguration, MiruConfigureContext } from '../miru';
-export { createMiruI18n, installI18n, translateI18n } from './i18n';
+export { createMiruI18n, installI18n, translateI18n, loadLocale } from './i18n';
 export type {
     I18nOptions,
     I18nAdapter,

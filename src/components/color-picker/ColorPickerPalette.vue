@@ -21,12 +21,20 @@
         </ColorSwatchPickerRoot>
     </div>
 </template>
-<script setup lang="ts">
+
+<script lang="ts" setup>
 import type { ColorPickerSwatch } from './types';
 import { ColorSwatchPickerRoot, ColorSwatchPickerItem, ColorSwatchPickerItemSwatch } from 'reka-ui';
 defineProps<{ label: string; value: string; swatches: ColorPickerSwatch[]; disabled: boolean }>();
 const emit = defineEmits<{ pick: [value: string] }>();
+
+/**
+ * Select the requested value from the available choices.
+ * @param value
+ */
 function pick(value: unknown) {
-    if (typeof value === 'string') emit('pick', value);
+    if (typeof value === 'string') {
+        emit('pick', value);
+    }
 }
 </script>

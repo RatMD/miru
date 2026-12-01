@@ -1,5 +1,5 @@
 <template><TableCountValue :value="value" /></template>
-<script setup lang="ts">
+<script lang="ts" setup>
 import TableCountValue from '../table/values/TableCountValue.vue';
 defineOptions({ inheritAttrs: false });
 defineProps<{ value: unknown }>();

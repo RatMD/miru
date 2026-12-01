@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import ColorPickerDemo from '../../stories/ColorPickerDemo.vue';
-import { componentDescription } from '../../stories/component-descriptions';
-import { describeFormFieldControls } from '../../stories/form-fields-api-copy';
-import { FormFieldDocs } from '../../stories/FormFieldDocs';
+import ColorPickerDemo from '../../../.storybook/stories/ColorPickerDemo.vue';
+import { componentDescription } from '../../../.storybook/stories/component-descriptions';
+import { FormFieldDocs } from '../../../.storybook/stories/FormFieldDocs';
+import { describeFormFieldControls } from '../../../docs/shared/form-fields-api-copy';
 import { ColorPicker } from './index';
 
 const meta: Meta = {
@@ -40,8 +40,18 @@ const meta: Meta = {
         showRecent: { control: 'boolean' },
         recentLimit: { control: 'number' },
     },
+    /**
+     * Render the color picker example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { ColorPickerDemo },
+        /**
+         * Initialize color picker state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template: '<ColorPickerDemo :args="args" :locale="locale" />',
     }),
@@ -49,6 +59,12 @@ const meta: Meta = {
 meta.parameters = { ...meta.parameters, controls: { include: Object.keys(meta.argTypes ?? {}) } };
 describeFormFieldControls('ColorPicker', meta.argTypes);
 export default meta;
+
+/**
+ * Open the picker for the current control.
+ * @param canvasElement
+ * @returns
+ */
 const openPicker = async (canvasElement: HTMLElement) => {
     await userEvent.click(
         canvasElement.querySelector<HTMLElement>('[data-slot="color-picker-trigger"]')!,
@@ -58,6 +74,11 @@ const openPicker = async (canvasElement: HTMLElement) => {
     return within(dialog);
 };
 export const Default: StoryObj = {
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const popup = await openPicker(canvasElement);
@@ -91,6 +112,11 @@ export const PresetsAndRecent: StoryObj = {
             { value: '#e11d48', label: 'Rose' },
         ],
     },
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const popup = await openPicker(canvasElement);
@@ -106,6 +132,11 @@ export const PresetsAndRecent: StoryObj = {
 };
 export const WithAlpha: StoryObj = {
     args: { alpha: true, modelValue: '#4f46e580' },
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const popup = await openPicker(canvasElement);
@@ -122,6 +153,11 @@ export const WithAlpha: StoryObj = {
 };
 export const HexOnly: StoryObj = {
     args: { modes: ['hex'], mode: 'hex' },
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const popup = await openPicker(canvasElement);
         await expect(popup.queryByRole('combobox')).not.toBeInTheDocument();
@@ -131,6 +167,11 @@ export const HexOnly: StoryObj = {
 };
 export const HsvOnly: StoryObj = {
     args: { modes: ['hsv'], mode: 'hsv', outputFormat: 'hsv' },
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const popup = await openPicker(canvasElement);
         const brightness = popup.getByLabelText('V %');
@@ -145,6 +186,11 @@ export const HsvOnly: StoryObj = {
 };
 export const RgbOutput: StoryObj = { args: { outputFormat: 'rgb' } };
 export const TypedColor: StoryObj = {
+    /**
+     * Verify the color picker story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const input = canvas.getByRole('textbox');

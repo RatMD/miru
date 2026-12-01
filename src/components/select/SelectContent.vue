@@ -28,7 +28,7 @@
     </SelectPortal>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SelectSize } from './context';
 import type { SelectContentEmits, SelectContentProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';

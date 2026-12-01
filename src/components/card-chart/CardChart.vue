@@ -15,7 +15,7 @@
     </Card>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../card';
 

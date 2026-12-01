@@ -4,7 +4,7 @@
     </DropdownMenuTrigger>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { DropdownMenuTriggerProps } from 'reka-ui';
 import { DropdownMenuTrigger, useForwardProps } from 'reka-ui';
 

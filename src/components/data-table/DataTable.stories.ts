@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import type { ComponentOptions } from 'vue';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
-import { componentControls, controlNames } from '../../stories/component-controls';
-import { ComponentDocs } from '../../stories/ComponentDocs';
-import DataTableAdaptersDemo from '../../stories/DataTableAdaptersDemo.vue';
-import DataTableAdvancedDemo from '../../stories/DataTableAdvancedDemo.vue';
-import DataTableDemo from '../../stories/DataTableDemo.vue';
-import DataTableMigrationDemo from '../../stories/DataTableMigrationDemo.vue';
+import { componentControls, controlNames } from '../../../.storybook/stories/component-controls';
+import { ComponentDocs } from '../../../.storybook/stories/ComponentDocs';
+import DataTableAdaptersDemo from '../../../.storybook/stories/DataTableAdaptersDemo.vue';
+import DataTableAdvancedDemo from '../../../.storybook/stories/DataTableAdvancedDemo.vue';
+import DataTableDemo from '../../../.storybook/stories/DataTableDemo.vue';
+import DataTableMigrationDemo from '../../../.storybook/stories/DataTableMigrationDemo.vue';
 import {
     extensionSummaries,
     extensionDependencyMarkdown,
     describeExtensionControls,
-} from '../../stories/extensions-documentation';
+} from '../../../docs/shared/extensions-documentation';
 import { DataTable } from './index';
 const meta = {
     ...componentControls('DataTable'),
@@ -38,20 +38,40 @@ meta.parameters = {
 };
 export default meta;
 type Story = StoryObj;
+
+/**
+ * Render the data table example.
+ * @param props
+ * @returns
+ */
 const render =
     (props: Record<string, boolean> = {}): Story['render'] =>
     (args, { globals }) => ({
         components: { DataTableDemo },
+        /**
+         * Initialize data table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ locale: globals.locale, props, args }),
         template: '<DataTableDemo :locale="locale" v-bind="{ ...args, ...props }"/>',
     });
 export const SearchFiltersAndSorting: Story = { render: render() };
 export const ExpandableRows: Story = { render: render({ expandable: true }) };
 export const CompactToolbar: Story = { render: render({ compact: true }) };
+
+/**
+ * Create a Storybook renderer for the selected backend adapter.
+ * @param backend
+ * @returns
+ */
 const adapterRender =
     (backend: 'laravel' | 'lucid' | 'custom'): Story['render'] =>
     () => ({
         components: { DataTableAdaptersDemo },
+        /**
+         * Initialize data table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ backend }),
         template: '<DataTableAdaptersDemo :backend="backend" />',
     });
@@ -60,10 +80,19 @@ export const LucidAdapter: Story = { render: adapterRender('lucid') };
 export const CustomAdapter: Story = { render: adapterRender('custom') };
 export const Empty: Story = { render: render({ empty: true }) };
 
+/**
+ * Build the advanced DataTable example with the requested options.
+ * @param scenario
+ * @returns
+ */
 const advanced =
     (scenario: string): Story['render'] =>
     (args, { globals }) => ({
         components: { DataTableAdvancedDemo },
+        /**
+         * Initialize data table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, scenario, locale: globals.locale || 'en' }),
         template: '<DataTableAdvancedDemo v-bind="args" :scenario="scenario" :locale="locale"/>',
     });
@@ -80,8 +109,18 @@ export const Embedded: Story = { render: advanced('embedded') };
 export const CustomContent: Story = { render: advanced('cards') };
 
 export const ActiveFilterOverflow: Story = {
+    /**
+     * Render the data table example.
+     * @param args
+     * @param param1
+     * @returns
+     */
     render: (args, { globals }) => ({
         components: { DataTableDemo },
+        /**
+         * Initialize data table state and expose its bindings.
+         * @returns
+         */
         setup: () => ({ args, locale: globals.locale || 'en' }),
         template:
             '<div class="w-full max-w-2xl"><DataTableDemo v-bind="args" :locale="locale" :initial-filters="{status: \'active\',team: \'MIRU\',search: \'Project\'}"/></div>',
@@ -96,14 +135,28 @@ export const CompactActiveFilterOverflow: Story = {
 /** Exercise the integration contract with real Vue Table, Reka controls and portalled filters. */
 export const LucidSelectionAndFilters: Story = {
     parameters: { controls: { disable: true } },
+    /**
+     * Render the data table example.
+     * @returns
+     */
     render: () => ({
         components: { DataTableMigrationDemo },
         template: '<DataTableMigrationDemo />',
     }),
+    /**
+     * Verify the data table story interactions.
+     * @param param0
+     * @returns
+     */
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const body = within(canvasElement.ownerDocument.body);
         const checkboxes = canvasElement.querySelectorAll<HTMLElement>('[data-slot="checkbox"]');
+
+        /**
+         * Create a row action restricted to the alpha record.
+         * @returns
+         */
         const alphaAction = () =>
             canvas
                 .getByText('Alpha')
@@ -127,8 +180,9 @@ export const LucidSelectionAndFilters: Story = {
         await userEvent.click(canvas.getByRole('button', { name: 'Toggle disabled' }));
         await expect(canvasElement.querySelector('thead button')!).toBeDisabled();
         await expect(alphaAction()).toBeDisabled();
-        for (const checkbox of canvasElement.querySelectorAll('[data-slot="checkbox"]'))
+        for (const checkbox of canvasElement.querySelectorAll('[data-slot="checkbox"]')) {
             await expect(checkbox).toBeDisabled();
+        }
         await expect(canvas.getByTestId('migration-visits')).toHaveTextContent('0');
         await userEvent.click(canvas.getByRole('button', { name: 'Toggle disabled' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Toggle loading' }));

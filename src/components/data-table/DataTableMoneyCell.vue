@@ -2,7 +2,7 @@
     <TableMoneyValue :value="value" :currency="currency" />
 </template>
 
-<script setup lang="ts" generic="TData extends object">
+<script lang="ts" generic="TData extends object" setup>
 import type { DataTableColumn, DataTableColumnMeta } from './types';
 import { computed } from 'vue';
 import TableMoneyValue from '../table/values/TableMoneyValue.vue';
