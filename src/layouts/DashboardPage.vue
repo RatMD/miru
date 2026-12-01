@@ -5,6 +5,7 @@
         :data-sidebar="sidebar"
         :data-scroll="scroll"
         :data-surface="surface"
+        :data-navigation-variant="navigationVariant"
         :class="cn('miru-dashboard-page relative min-w-0 bg-muted text-foreground', props.class)"
         :style="layoutStyle">
         <a
@@ -16,14 +17,35 @@
             v-if="sidebar"
             :id="sidebarId"
             data-slot="dashboard-sidebar"
-            :class="cn('miru-dashboard-sidebar min-h-0 flex-col', sidebarClass)">
+            :class="cn('miru-dashboard-sidebar relative min-h-0 flex-col md:z-30', sidebarClass)">
+            <ButtonAction
+                v-if="collapsible && sidebarTogglePosition === 'sidebar'"
+                class="absolute end-0 top-3 z-30 translate-x-full"
+                variant="default"
+                borderless="yes"
+                :aria-label="
+                    trans(
+                        collapsed
+                            ? 'common.layout.expand_sidebar'
+                            : 'common.layout.collapse_sidebar',
+                    )
+                "
+                :aria-expanded="!collapsed"
+                :aria-controls="sidebarId"
+                @click="collapsed = !collapsed">
+                <IconChevronRight v-if="collapsed" />
+                <IconChevronLeft v-else />
+            </ButtonAction>
             <div v-if="$slots.brand" class="flex h-20 shrink-0 items-center justify-center px-4">
                 <slot name="brand" :collapsed="collapsed" />
             </div>
-            <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+            <div
+                class="miru-dashboard-navigation-region min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
                 <slot name="navigation" :collapsed="collapsed" :close-mobile="closeMobile">
                     <DashboardNavigation
+                        v-model:collapsed-groups="collapsedGroups"
                         :groups="navigation"
+                        :variant="navigationVariant"
                         :rail="collapsed"
                         :label="resolvedNavigationLabel"
                         :link-component="linkComponent"
@@ -43,6 +65,7 @@
                 :class="
                     cn(
                         'miru-dashboard-header z-20 flex shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6',
+                        sidebar && collapsible && sidebarTogglePosition === 'sidebar' && 'md:ps-14',
                         stickyHeader && 'sticky top-0',
                         headerSize === 'sm'
                             ? 'min-h-14'
@@ -63,7 +86,7 @@
                     <IconMenu2 />
                 </ButtonAction>
                 <ButtonAction
-                    v-if="sidebar && collapsible"
+                    v-if="sidebar && collapsible && sidebarTogglePosition === 'header'"
                     class="hidden md:inline-flex"
                     variant="default"
                     borderless="yes"
@@ -158,12 +181,23 @@
             <SheetContent
                 :id="mobileId"
                 side="left"
-                :class="cn('w-[min(22rem,100vw)]! gap-0 p-0', sidebarClass)">
+                :class="
+                    cn(
+                        'gap-0 p-0',
+                        mobileNavigation === 'fullscreen'
+                            ? 'w-full! max-w-none!'
+                            : 'w-[min(22rem,100vw)]!',
+                        mobileSidebarClass,
+                    )
+                ">
                 <SheetHeader class="shrink-0 border-b border-border px-5 py-5 pe-14">
-                    <SheetTitle>{{ resolvedNavigationLabel }}</SheetTitle>
+                    <SheetTitle :class="$slots['mobile-header'] && 'sr-only'">
+                        {{ resolvedNavigationLabel }}
+                    </SheetTitle>
                     <SheetDescription class="sr-only">
                         {{ trans('common.layout.navigation_description') }}
                     </SheetDescription>
+                    <slot name="mobile-header" :close-mobile="closeMobile" />
                 </SheetHeader>
                 <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
                     <div v-if="$slots.brand" class="mb-6">
@@ -171,14 +205,20 @@
                     </div>
                     <slot name="navigation" :collapsed="false" :close-mobile="closeMobile">
                         <DashboardNavigation
+                            v-model:collapsed-groups="collapsedGroups"
                             :groups="navigation"
+                            :variant="navigationVariant"
                             :label="resolvedNavigationLabel"
                             :link-component="linkComponent"
                             @navigate="navigate" />
                     </slot>
                 </div>
-                <div v-if="$slots['sidebar-footer']" class="border-t border-border p-4">
-                    <slot name="sidebar-footer" :collapsed="false" />
+                <div
+                    v-if="$slots['mobile-footer'] || $slots['sidebar-footer']"
+                    class="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                    <slot name="mobile-footer" :close-mobile="closeMobile">
+                        <slot name="sidebar-footer" :collapsed="false" />
+                    </slot>
                 </div>
             </SheetContent>
         </Sheet>
@@ -192,7 +232,7 @@ import type {
     DashboardNavigationItem,
 } from './types';
 import type { Component, CSSProperties, HTMLAttributes } from 'vue';
-import { IconLayoutSidebar, IconMenu2 } from '@tabler/icons-vue';
+import { IconChevronLeft, IconChevronRight, IconLayoutSidebar, IconMenu2 } from '@tabler/icons-vue';
 import { computed, useId, watch } from 'vue';
 import {
     Breadcrumb,
@@ -229,6 +269,10 @@ const props = withDefaults(
         sidebarWidth?: number | string;
         railWidth?: number | string;
         sidebarTone?: 'surface' | 'muted' | 'dark';
+        navigationVariant?: 'default' | 'detailed' | 'compact';
+        sidebarTogglePosition?: 'header' | 'sidebar';
+        mobileNavigation?: 'sheet' | 'fullscreen';
+        mobileSidebarTone?: 'surface' | 'muted' | 'dark';
         surface?: 'flush' | 'inset';
         scroll?: 'content' | 'page';
         /** Mark the actual scroll container for host integrations such as Inertia. */
@@ -256,6 +300,9 @@ const props = withDefaults(
         sidebarWidth: '18rem',
         railWidth: '5.5rem',
         sidebarTone: 'muted',
+        navigationVariant: 'default',
+        sidebarTogglePosition: 'header',
+        mobileNavigation: 'sheet',
         surface: 'inset',
         scroll: 'content',
         scrollRegion: false,
@@ -267,6 +314,13 @@ const props = withDefaults(
 
 const collapsed = defineModel<boolean>('collapsed', { default: false });
 const mobileOpen = defineModel<boolean>('mobileOpen', { default: false });
+const collapsedGroups = defineModel<string[]>('collapsedGroups', {
+    /**
+     * Create an empty collection of collapsed navigation groups.
+     * @returns
+     */
+    default: () => [],
+});
 const emit = defineEmits<{ navigate: [item: DashboardNavigationItem, event: MouseEvent] }>();
 const { trans } = useI18n();
 const id = useId();
@@ -282,13 +336,21 @@ watch(isDesktop, (desktop) => {
 const resolvedNavigationLabel = computed(
     () => props.navigationLabel || trans('common.layout.navigation'),
 );
-const sidebarClass = computed(() =>
-    props.sidebarTone === 'dark'
+const sidebarClass = computed(() => toneClass(props.sidebarTone));
+const mobileSidebarClass = computed(() => toneClass(props.mobileSidebarTone ?? props.sidebarTone));
+
+/**
+ * Resolve the sidebar surface classes.
+ * @param tone
+ * @returns
+ */
+function toneClass(tone: 'surface' | 'muted' | 'dark'): string {
+    return tone === 'dark'
         ? 'dark bg-neutral-950 text-neutral-100'
-        : props.sidebarTone === 'surface'
+        : tone === 'surface'
           ? 'bg-background text-foreground'
-          : 'bg-muted text-foreground',
-);
+          : 'bg-muted text-foreground';
+}
 const layoutStyle = computed<CSSProperties>(() => ({
     '--dashboard-sidebar-width': cssLength(collapsed.value ? props.railWidth : props.sidebarWidth),
 }));
@@ -334,6 +396,9 @@ function navigate(item: DashboardNavigationItem, event: MouseEvent): void {
 }
 .miru-dashboard-sidebar {
     display: none;
+}
+.miru-dashboard-page[data-navigation-variant='detailed'] .miru-dashboard-navigation-region {
+    padding-inline: 0;
 }
 .miru-dashboard-page[data-scroll='content'] .miru-dashboard-content {
     overflow: auto;

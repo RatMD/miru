@@ -258,6 +258,11 @@ import { DashboardPage } from '../../src/layouts';
 const props = withDefaults(
     defineProps<{
         locale?: string;
+        navigationVariant?: 'default' | 'detailed' | 'compact';
+        sidebarTogglePosition?: 'header' | 'sidebar';
+        mobileNavigation?: 'sheet' | 'fullscreen';
+        mobileSidebarTone?: 'surface' | 'muted' | 'dark';
+        collapsible?: boolean;
         collapsed?: boolean;
         sidebar?: boolean;
         surface?: 'flush' | 'inset';
@@ -274,6 +279,9 @@ const props = withDefaults(
     }>(),
     {
         locale: 'en',
+        navigationVariant: 'default',
+        sidebarTogglePosition: 'header',
+        mobileNavigation: 'sheet',
         collapsed: false,
         sidebar: true,
         surface: 'inset',
@@ -389,6 +397,9 @@ const copy = computed(() =>
 const navigation = computed<DashboardNavigationGroup[]>(() => [
     {
         id: 'workspace',
+        label: props.navigationVariant === 'detailed' ? copy.value.workspace : undefined,
+        icon: IconHome,
+        collapsible: props.navigationVariant === 'detailed',
         items: [
             {
                 id: 'overview',
@@ -417,7 +428,11 @@ const navigation = computed<DashboardNavigationGroup[]>(() => [
     {
         id: 'operations',
         label: copy.value.operations,
-        boxed: collapsed.value,
+        icon: IconPackage,
+        collapsible: props.navigationVariant === 'detailed',
+        boxed:
+            props.navigationVariant === 'compact' ||
+            (props.navigationVariant === 'default' && collapsed.value),
         items: [
             {
                 id: 'data',

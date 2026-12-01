@@ -12,7 +12,10 @@
             ref="target"
             data-slot="indicator-target"
             class="inline-flex min-w-0 flex-1 items-center justify-center"
-            :style="maskStyle">
+            :style="[
+                maskStyle,
+                maskStyle ? { padding: '32px', margin: '-32px' } : undefined,
+            ]">
             <slot />
         </span>
         <span

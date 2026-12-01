@@ -30,6 +30,10 @@ const meta = {
     args: {
         collapsed: false,
         sidebar: true,
+        collapsible: true,
+        navigationVariant: 'default',
+        sidebarTogglePosition: 'header',
+        mobileNavigation: 'sheet',
         sidebarTone: 'dark',
         surface: 'inset',
         scroll: 'content',
@@ -43,6 +47,11 @@ const meta = {
     argTypes: {
         collapsed: { control: 'boolean' },
         sidebar: { control: 'boolean' },
+        collapsible: { control: 'boolean' },
+        navigationVariant: { control: 'select', options: ['default', 'detailed', 'compact'] },
+        sidebarTogglePosition: { control: 'select', options: ['header', 'sidebar'] },
+        mobileNavigation: { control: 'select', options: ['sheet', 'fullscreen'] },
+        mobileSidebarTone: { control: 'select', options: [undefined, 'surface', 'muted', 'dark'] },
         sidebarTone: { control: 'select', options: ['surface', 'muted', 'dark'] },
         surface: { control: 'select', options: ['inset', 'flush'] },
         scroll: { control: 'select', options: ['content', 'page'] },
@@ -75,15 +84,88 @@ export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {};
-export const Cockpit: Story = {};
-export const Portal: Story = {
+export const Detailed: Story = {
+    args: { navigationVariant: 'detailed', sidebarTogglePosition: 'sidebar' },
+};
+export const Compact: Story = {
     args: {
         collapsed: true,
+        navigationVariant: 'compact',
+        collapsible: false,
+        mobileNavigation: 'fullscreen',
+        mobileSidebarTone: 'dark',
         sidebarTone: 'muted',
         surface: 'flush',
         headerSize: 'lg',
         headerSearch: false,
         appBar: true,
+    },
+};
+export const CompactExpanded: Story = {
+    args: { ...Compact.args, collapsed: false, collapsible: true },
+};
+export const DetailedFlush: Story = {
+    args: { ...Detailed.args, surface: 'flush' },
+};
+export const DetailedNavigation: Story = {
+    args: Detailed.args,
+    /**
+     * Verify collapsed groups, rail access and keyboard tooltips.
+     * @param param0
+     * @returns
+     */
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const navigation = within(
+            canvas.getByRole('navigation', { name: /^Main navigation$|^Hauptnavigation$/ }),
+        );
+        const groupToggle = navigation.getByRole('button', {
+            name: /^Team workspace$|^Team-Arbeitsbereich$/,
+        });
+        await userEvent.click(groupToggle);
+        await expect(groupToggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(
+            navigation.queryByRole('link', { name: /^Orders|^Aufträge/ }),
+        ).not.toBeInTheDocument();
+        const sidebarToggle = canvas.getByRole('button', {
+            name: /^Collapse sidebar$|^Seitenleiste einklappen$/,
+        });
+        const bounds = sidebarToggle.getBoundingClientRect();
+        await expect(
+            sidebarToggle.contains(
+                document.elementFromPoint(
+                    bounds.x + bounds.width / 2,
+                    bounds.y + bounds.height / 2,
+                ),
+            ),
+        ).toBe(true);
+        await userEvent.click(sidebarToggle);
+        const orders = navigation.getByRole('link', { name: /^Orders|^Aufträge/ });
+        orders.focus();
+        await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent(
+            /Orders|Aufträge/,
+        );
+        await userEvent.click(orders);
+        await expect(orders).toHaveAttribute('aria-current', 'page');
+        await userEvent.click(
+            canvas.getByRole('button', { name: /^Expand sidebar$|^Seitenleiste ausklappen$/ }),
+        );
+        const restoredToggle = navigation.getByRole('button', {
+            name: /^Team workspace$|^Team-Arbeitsbereich$/,
+        });
+        await expect(restoredToggle).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(restoredToggle);
+        await expect(navigation.getByRole('link', { name: /^Orders|^Aufträge/ })).toHaveAttribute(
+            'aria-current',
+            'page',
+        );
+        await userEvent.click(
+            canvas.getByRole('button', { name: /^Collapse sidebar$|^Seitenleiste einklappen$/ }),
+        );
+        navigation.getByRole('link', { name: /^Orders|^Aufträge/ }).focus();
+        await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent(
+            /Orders|Aufträge/,
+        );
     },
 };
 export const LightSidebar: Story = { args: { sidebarTone: 'surface' } };

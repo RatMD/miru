@@ -25,6 +25,8 @@ export interface DashboardNavigationItem {
 export interface DashboardNavigationGroup {
     id: string;
     label?: string;
+    icon?: Component;
+    collapsible?: boolean;
     boxed?: boolean;
     items: readonly DashboardNavigationItem[];
 }

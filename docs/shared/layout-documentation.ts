@@ -32,6 +32,10 @@ const ui: Record<string, [string, string]> = {
     Popover: ['/components/popover', 'overlay-popover'],
     PopoverContent: ['/components/popover/reference#popover-content', 'overlay-popover'],
     PopoverTrigger: ['/components/popover/reference#popover-trigger', 'overlay-popover'],
+    Tooltip: ['/components/tooltip', 'overlay-tooltip'],
+    TooltipProvider: ['/components/tooltip/reference#tooltip-provider', 'overlay-tooltip'],
+    TooltipTrigger: ['/components/tooltip/reference#tooltip-trigger', 'overlay-tooltip'],
+    TooltipContent: ['/components/tooltip/reference#tooltip-content', 'overlay-tooltip'],
     ButtonAction: ['/components/button-action', 'components-buttonaction'],
     Breadcrumb: ['/components/breadcrumb', 'components-breadcrumbs'],
     BreadcrumbList: ['/components/breadcrumb/reference#breadcrumb-list', 'components-breadcrumbs'],
@@ -72,6 +76,10 @@ export function layoutDependencyMarkdown(name: string, storybook = false) {
                 'Popover',
                 'PopoverContent',
                 'PopoverTrigger',
+                'Tooltip',
+                'TooltipProvider',
+                'TooltipTrigger',
+                'TooltipContent',
                 'Breadcrumb',
                 'BreadcrumbList',
                 'BreadcrumbItem',
@@ -195,6 +203,14 @@ export const layoutApiCopy: Record<string, Copy> = {
             sidebarWidth: 'The expanded sidebar width.',
             railWidth: 'The collapsed sidebar width.',
             sidebarTone: 'The sidebar surface: surface, muted or dark.',
+            navigationVariant:
+                'Use default, detailed or compact navigation styling independently of the sidebar tone.',
+            sidebarTogglePosition:
+                'Place the desktop sidebar toggle in the page header or beside the sidebar.',
+            mobileNavigation:
+                'Display mobile navigation in a side sheet or across the full viewport width.',
+            mobileSidebarTone:
+                'Override the mobile sidebar tone; inherits sidebarTone when omitted.',
             surface: 'Use an inset content surface or a flush page.',
             scroll: 'Scroll the content region or the complete page.',
             scrollRegion:
@@ -205,17 +221,23 @@ export const layoutApiCopy: Record<string, Copy> = {
             contentWidth: 'An optional maximum content width.',
             collapsed: 'The desktop sidebar state; bind with v-model:collapsed.',
             mobileOpen: 'The mobile navigation state; bind with v-model:mobileOpen.',
+            collapsedGroups:
+                'IDs of collapsed navigation groups; bind with v-model:collapsedGroups. Rail items remain visible.',
             class: 'Additional CSS classes for the dashboard surface.',
         },
         events: {
             'update:collapsed': 'Emitted when the desktop sidebar expands or collapses.',
             'update:mobileOpen': 'Emitted when mobile navigation opens or closes.',
+            'update:collapsedGroups': 'Emitted when a navigation group expands or collapses.',
             navigate: 'Emitted when a navigation item is activated.',
         },
         slots: {
             brand: 'Application branding; receives collapsed state.',
             navigation: 'Replace navigation; receives collapsed state and closeMobile.',
             'sidebar-footer': 'Content below navigation; receives collapsed state.',
+            'mobile-header':
+                'Optional mobile header content beside the close control; receives closeMobile.',
+            'mobile-footer': 'Replace the mobile sidebar footer; receives closeMobile.',
             header: 'Replace the default page heading.',
             actions: 'Actions beside the page heading.',
             toolbar: 'An additional toolbar below the header.',
