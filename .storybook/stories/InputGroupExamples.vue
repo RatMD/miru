@@ -1,6 +1,46 @@
 <template>
     <div class="grid max-w-xl gap-6">
-        <Field v-if="example === 'email'" :aria-invalid="invalid">
+        <form
+            v-if="example.startsWith('connected')"
+            class="grid gap-6"
+            @submit.prevent="feedback = query.trim()">
+            <Field
+                v-for="size in example === 'connected-sizes'
+                    ? sizes
+                    : [groupProps.size ?? 'default']"
+                :key="size"
+                :data-disabled="example === 'connected-disabled' || undefined">
+                <FieldLabel :for="id + '-search-' + size">
+                    {{ copy.search }}{{ example === 'connected-sizes' ? ' — ' + size : '' }}
+                </FieldLabel>
+                <InputGroup v-bind="groupProps" :size="size" connected>
+                    <Input
+                        v-if="example === 'connected-sizes'"
+                        :id="id + '-search-' + size"
+                        v-model="query"
+                        :size="size"
+                        :placeholder="copy.search" />
+                    <InputGroup v-else :size="size">
+                        <InputGroupAddon><IconBarcode class="size-4" /></InputGroupAddon>
+                        <InputGroupInput
+                            :id="id + '-search-' + size"
+                            v-model="query"
+                            :disabled="example === 'connected-disabled'"
+                            :placeholder="searchPlaceholder" />
+                    </InputGroup>
+                    <Button
+                        type="submit"
+                        variant="outline"
+                        :size="size"
+                        :disabled="example === 'connected-disabled'">
+                        <IconSearch class="size-4" />
+                        {{ copy.search }}
+                    </Button>
+                </InputGroup>
+            </Field>
+            <output role="status" class="text-sm text-muted-foreground">{{ feedback }}</output>
+        </form>
+        <Field v-else-if="example === 'email'" :aria-invalid="invalid">
             <FieldLabel :for="id + '-email'">{{ copy.email }}</FieldLabel>
             <InputGroup v-bind="groupProps">
                 <InputGroupAddon><IconMail class="size-4" /></InputGroupAddon>
@@ -130,9 +170,13 @@ import {
     IconEyeOff,
     IconSend,
     IconInfoCircle,
+    IconBarcode,
+    IconSearch,
 } from '@tabler/icons-vue';
 import { computed, ref, useId } from 'vue';
+import { Button } from '../../src/components/button';
 import { Field, FieldLabel, FieldError } from '../../src/components/field';
+import { Input } from '../../src/components/input';
 import {
     InputGroup,
     InputGroupAddon,
@@ -146,7 +190,16 @@ const props = withDefaults(
     defineProps<{
         locale?: string;
         args?: Record<string, unknown>;
-        example?: 'email' | 'prefix' | 'password' | 'textarea' | 'sizes' | 'disabled';
+        example?:
+            | 'email'
+            | 'prefix'
+            | 'password'
+            | 'textarea'
+            | 'sizes'
+            | 'disabled'
+            | 'connected'
+            | 'connected-sizes'
+            | 'connected-disabled';
         invalid?: boolean;
     }>(),
     {
@@ -161,12 +214,18 @@ const props = withDefaults(
 );
 const id = useId();
 const copy = computed(() => formShowcaseCopy[props.locale === 'de' ? 'de' : 'en']);
+const searchPlaceholder = computed(() =>
+    props.locale === 'de'
+        ? 'Marke und Modell oder EAN, SKU, SUID eingeben'
+        : 'Enter brand and model or EAN, SKU, SUID',
+);
 const groupProps = computed(() => ({
     size: props.args.size as 'sm' | 'default' | 'lg' | undefined,
     class: String(props.args.class || ''),
 }));
 const sizes = ['sm', 'default', 'lg'] as const;
 const email = ref('alex@example.com'),
+    query = ref(''),
     website = ref('miru'),
     amount = ref('25.00'),
     password = ref('MIRU'),

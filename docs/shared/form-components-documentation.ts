@@ -15,7 +15,7 @@ export const formComponentSummaries: Record<string, string> = {
     FieldTitle: 'A styled title for field content that does not require a label association.',
     Label: 'An accessible label for a control, with optional required and validation markers. Inherits validation display state from a surrounding Field when no explicit state is supplied.',
     InputGroup:
-        'A shared border and focus surface for a text control, prefixes, suffixes and actions. Compose its input, add-on and button parts to suit the control.',
+        'A shared border and focus surface for a text control, prefixes, suffixes and actions. Use connected mode to join standalone inputs and buttons with independent interaction states.',
     InputGroupAddon: 'An add-on before, after, above or below a grouped input.',
     InputGroupButton: 'A compact action button within an input group.',
     InputGroupInput: 'A text input styled to share its input group’s border and size.',
@@ -306,7 +306,12 @@ export const formComponentApiCopy: Record<string, Copy> = {
     FieldTitle: { props: classProp, slots: { default: 'The field content title.' } },
     Label: { props: labelProps, slots: { default: 'The visible control label.' } },
     InputGroup: {
-        props: { ...classProp, size: 'Set the group height and the inherited input size.' },
+        props: {
+            ...classProp,
+            size: 'Set the group height and the inherited input size.',
+            connected:
+                'Join standalone inputs, nested input groups and buttons while preserving their own interaction states.',
+        },
         slots: { default: 'The input or textarea, add-ons and grouped actions.' },
     },
     InputGroupAddon: {
